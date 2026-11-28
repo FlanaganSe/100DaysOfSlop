@@ -6,8 +6,7 @@
 //      and the pages still work with JavaScript off.
 // Screenshots of every page land in shots/ for a human or an agent to look at.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright-core";
@@ -46,9 +45,12 @@ const cases: Case[] = [
 
 function contentTests() {
   console.log("Broken content stops the build:");
-  const root = mkdtempSync(join(tmpdir(), "slop-test-"));
+  // Scratch copies live inside the repo: Astro moves files into outDir and cannot cross disks.
+  const root = ".test-tmp";
+  rmSync(root, { recursive: true, force: true });
   for (const c of cases) {
-    const dir = join(root, c.name.replace(/\W+/g, "-"));
+    const slug = c.name.replace(/\W+/g, "-");
+    const dir = join(root, slug, "projects");
     cpSync(FIXTURES, dir, { recursive: true });
     const target = join(dir, c.file);
     mkdirSync(join(target, ".."), { recursive: true });
@@ -58,19 +60,19 @@ function contentTests() {
       rmSync(target + ".bak", { force: true });
       if (r.code) throw new Error(r.out);
     }
-    const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", join(dir, "_dist")], { CONTENT_DIR: dir });
+    const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", join(root, slug, "dist")], { CONTENT_DIR: `./${dir}`, NO_COLOR: "1" });
     if (r.code === 0) bad(c.name, "the build passed but should have failed");
     else if (!c.expect.test(r.out)) bad(c.name, `failed, but the message does not match ${c.expect}:\n${r.out.split("\n").filter((l) => /error|\[content\]|invalid|required/i.test(l)).slice(0, 6).join("\n")}`);
     else ok(c.name);
   }
   {
     // A draft must leave no trace at all.
-    const dir = join(root, "draft");
+    const dir = join(root, "draft", "projects");
     cpSync(FIXTURES, dir, { recursive: true });
     mkdirSync(join(dir, "013-secret-thing"));
     writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true"));
-    const out = join(dir, "_dist");
-    const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: dir });
+    const out = join(root, "draft", "dist");
+    const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: `./${dir}`, NO_COLOR: "1" });
     const hits = run("grep", ["-rli", "-e", "secret-thing", "-e", "Secret Thing", out]).out.trim();
     if (r.code) bad("draft stays hidden", r.out.slice(-600));
     else if (hits) bad("draft stays hidden", `the draft is mentioned in:\n${hits}`);
