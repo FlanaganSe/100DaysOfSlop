@@ -12,4 +12,4 @@ build served from Cloudflare. Each project is one folder in `src/content/project
     pnpm test           # the full run, in Chrome
 
 How to publish a day, record money, and where everything lives: [AGENTS.md](AGENTS.md).
-Deploying: [DEPLOY.md](DEPLOY.md).
+Pushing to `main` deploys: [DEPLOY.md](DEPLOY.md).

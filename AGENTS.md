@@ -22,7 +22,8 @@ A project folder holds:
 | `cover.jpg` | Optional photo (`.png` and `.webp` work too). Reference it in `index.md` as `cover: { src: ./cover.jpg, alt: "..." }`. |
 | `updates/YYYY-MM-DD-short-name.md` | Optional later news, one small file each, with `at` and `headline` in the front matter. Add news here; do not rewrite an old write-up. |
 
-Then remove `draft: true`, run `pnpm build`, and push. A draft leaves no trace on the site.
+Then remove `draft: true`, run `pnpm build`, and push to `main`. The push deploys it (see `DEPLOY.md`);
+`gh run watch` follows the deploy. A draft leaves no trace on the site.
 
 Adding a folder is the whole job. The home page, the list of projects, the feed, the sitemap, the
 share image and the previous day's "next" link all update themselves.
@@ -60,7 +61,7 @@ The site is written by one person, in the first person, plainly.
 | `pnpm build` | Type-checks, builds to `dist/`, then checks the built pages (`scripts/check-dist.ts`). Run before every push. |
 | `pnpm preview` | Serves `dist/` at http://localhost:8787 the way Cloudflare does. |
 | `pnpm test` | Everything: broken content must fail the build, then both the real and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
-| `pnpm ship` | Build and upload to Cloudflare (needs `wrangler login` once). |
+| `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image. |
 
 ## Where things are
 
@@ -73,7 +74,8 @@ The site is written by one person, in the first person, plainly.
 | `src/pages/` | One file per page type: home, project, list of projects, about, 404, feed, sitemap, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `test.ts`, `new-day.ts`, `ledger.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `test.ts`, `new-day.ts`, `ledger.ts`. Plain TypeScript run by Node. |
+| `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
 | `wrangler.jsonc`, `public/_headers` | Cloudflare settings and response headers. |
 

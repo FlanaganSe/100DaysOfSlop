@@ -1,48 +1,52 @@
 # Deploying
 
-The site is plain files in `dist/`, uploaded to Cloudflare as a Worker with static assets and no
-Worker script. `wrangler.jsonc` attaches it to `100daysofslop.com`.
+**Push to `main`. That is the whole deploy.**
 
-## First time
+GitHub Actions (`.github/workflows/deploy.yml`) installs, runs `pnpm build` (type check, build, check
+the built pages), uploads `dist/` to Cloudflare, then runs `pnpm check:live` against
+https://100daysofslop.com. If any step fails the site keeps serving the previous version. A pull
+request runs the build and its checks but does not deploy.
 
-1. Log in and deploy from this machine:
+    git push origin main
+    gh run watch                 # follow the deploy
+    pnpm check:live              # check the live site again, any time
 
-       pnpm exec wrangler login
-       pnpm ship
+To redeploy without a new commit: `gh workflow run deploy.yml`.
+To go back to an earlier version: `git revert <commit> && git push`.
 
-   Wrangler creates the Worker, the DNS record and the certificate for `100daysofslop.com`. If the
-   domain already has an A, AAAA or CNAME record at the root, delete it in the Cloudflare dashboard
-   first or the deploy is refused.
+There is no deploy command to run from a laptop on purpose, so what is live always matches `main`.
 
-2. Check it:
+## How it is set up
 
-       curl -sI https://100daysofslop.com/ | grep -i -E "^HTTP|x-robots-tag"    # 200, and no x-robots-tag line
-       curl -s  https://100daysofslop.com/robots.txt                             # lists the sitemap
-       curl -s -o /dev/null -w "%{http_code}\n" https://100daysofslop.com/nope/  # 404
+| Piece | Where | What it does |
+|---|---|---|
+| The site | Cloudflare Worker `100-days-of-slop`, static files only, no Worker script | Serves `dist/`. Settings are in `wrangler.jsonc`. |
+| Domain | `routes` in `wrangler.jsonc` | Attaches `100daysofslop.com`; Cloudflare manages the DNS record and certificate. |
+| Deploy credentials | GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | The token can deploy this one Worker and edit routes on this one domain, nothing else. |
+| `www` | Cloudflare DNS: proxied `A` record `www` → `192.0.2.1` (a placeholder). Rules → Redirect Rules: "Redirect www to the bare domain" | `www.100daysofslop.com/anything` → `https://100daysofslop.com/anything` (301). |
+| HTTPS | Cloudflare SSL/TLS → Edge Certificates → Always Use HTTPS: on | `http://` → `https://` (301). |
+| Response headers | `public/_headers` | Security headers, a year of caching for hashed files, and `noindex` on any `workers.dev` address. |
+| Visitor counts | Cloudflare Web Analytics, added automatically by Cloudflare | No code in this repo. The security policy in `astro.config.ts` allows its script. |
 
-3. Deploy on every push. In the Cloudflare dashboard: Workers & Pages, open `100-days-of-slop`,
-   Settings, Builds, connect the GitHub repository `FlanaganSe/100DaysOfSlop`, branch `main`.
-   Build command `pnpm build`, deploy command `npx wrangler deploy`. Turn on the build cache.
-   Node comes from `.node-version` and pnpm from `packageManager` in `package.json`.
+The last three rows before analytics (`www`, HTTPS, token) were set by hand in the Cloudflare
+dashboard on 2026-11-28 and are not in this repo. `pnpm check:live` fails if any of them stops working.
 
-4. Send `www` to the bare domain. In DNS add a proxied `AAAA` record, name `www`, value `100::`.
-   Then Rules, Redirect Rules, create from the "Redirect from WWW to root" template.
+## If the token stops working
 
-5. Turn on Web Analytics (Analytics & Logs, Web Analytics, add the site, automatic setup). Then load
-   the home page in a browser and confirm the console shows no content security policy error. The
-   policy in `astro.config.ts` already allows Cloudflare's script.
+Cloudflare dashboard → Workers & Pages → `100-days-of-slop` → Settings → Builds → "API token for
+external CI/CD" → Create token. Then, without pasting it anywhere else:
 
-6. Once day 1 is live, submit `https://100daysofslop.com/sitemap.xml` in Google Search Console and
-   Bing Webmaster Tools.
+    gh secret set CLOUDFLARE_API_TOKEN     # paste the token when asked
 
 ## Turning on the email form
 
 Create a Buttondown newsletter, put its username in `newsletter` in `src/lib/site.ts`, and push.
 Every "Follow along" button becomes an email form. Buttondown is free up to 100 subscribers;
-sending each day automatically from the RSS feed is a paid add-on.
+sending each day automatically from the RSS feed is a paid add-on. The form has not been tested
+against a real Buttondown account.
 
-## Not yet tested
+## After day 1 is live
 
-- A build run by Cloudflare's own build service (step 3). The same commands pass in a clean Linux VM.
-- Web Analytics under the content security policy (step 5).
-- The email form against a real Buttondown account.
+Submit `https://100daysofslop.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+Both need you to prove you own the domain; choose the DNS method and Cloudflare can add the record
+for you.
