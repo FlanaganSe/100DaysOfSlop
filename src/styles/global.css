@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Every colour and font on the site. Change the look here, not page by page. */
+@theme {
+  --color-ink: #161d2b;
+  --color-paper: #fcfcfa;
+  --color-blue: #243fa9;
+  --color-wash: #e5ebff;
+  --color-muted: #546174;
+  --color-rule: #d9dde4;
+  --color-surface: #eff1f3;
+  --color-profit: #18583f;
+  --color-loss: #8d3f2a;
+  --color-tint-blue: #cfdcf5;
+  --color-tint-lime: #d8edaa;
+  --color-tint-peach: #f0b99e;
+  --color-tint-lilac: #d7d1e9;
+  --color-tint-sage: #d7e1d7;
+  --font-serif: var(--font-dm-serif);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-blue; }
+  nav[aria-label='Site'] :focus-visible { @apply outline-white; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1280px] px-[18px] md:px-[52px]; }
+  .label { @apply font-mono text-[12px] font-medium tracking-[0.8px] uppercase; }
+  .label-sm { @apply font-mono text-[11px] font-medium tracking-[0.8px] uppercase; }
+  .display { @apply font-serif leading-[1.05] tracking-[-0.02em]; }
+  .stat { @apply mt-1 font-mono text-[28px] font-semibold tracking-[-0.03em] md:text-[34px]; }
+  .btn { @apply inline-flex h-[46px] items-center rounded-[3px] bg-ink px-[18px] text-[15px] font-semibold text-white hover:bg-blue; }
+  .link { @apply font-semibold text-blue underline-offset-4 hover:underline; }
+  .prose p, .prose ul, .prose ol { @apply my-4 text-[18px] leading-[1.6]; }
+  .prose ul { @apply list-disc pl-6; }
+  .prose ol { @apply list-decimal pl-6; }
+  .prose h2 { @apply mt-10 mb-2 font-serif text-[29px] tracking-[-0.02em]; }
+  .prose h3 { @apply mt-8 mb-1 text-[20px] font-semibold; }
+  .prose a { @apply text-blue underline underline-offset-4; }
+  .prose img { @apply my-6 h-auto max-w-full; }
+  .prose blockquote { @apply my-4 border-l-2 border-blue pl-4 text-muted; }
+  .prose code { @apply rounded-[3px] bg-surface px-1 font-mono text-[0.9em]; }
+}

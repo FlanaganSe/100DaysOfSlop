@@ -1,0 +1,26 @@
+---
+// With JavaScript: the phone's share sheet, or copy the link. Without: the link opens a share page.
+import Icon from "./Icon.astro";
+interface Props { url: string; title: string; label?: string }
+const { url, title, label = "Share" } = Astro.props;
+---
+<a href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} rel="noopener" data-share data-url={url} data-title={title} class="link inline-flex items-center gap-1.5"><span data-share-label>{label}</span><Icon name="arrow-up-right" size={16} /></a>
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-share]")) {
+    a.addEventListener("click", async (e) => {
+      const { url, title } = a.dataset;
+      const label = a.querySelector<HTMLElement>("[data-share-label]");
+      if (!url || !label) return;
+      e.preventDefault();
+      try {
+        if (navigator.share) return await navigator.share({ url, title });
+        await navigator.clipboard.writeText(url);
+        const old = label.textContent;
+        label.textContent = "Link copied";
+        setTimeout(() => (label.textContent = old), 1500);
+      } catch {
+        // Share sheet dismissed, or the clipboard is blocked: nothing to do.
+      }
+    });
+  }
+</script>

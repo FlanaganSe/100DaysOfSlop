@@ -1,0 +1,141 @@
+---
+import Base from "../layouts/Base.astro";
+import DayCard from "../components/DayCard.astro";
+import Follow from "../components/Follow.astro";
+import ProjectIndex from "../components/ProjectIndex.astro";
+import RunGrid from "../components/RunGrid.astro";
+import Share from "../components/Share.astro";
+import SortToggle from "../components/SortToggle.astro";
+import Wordmark from "../components/Wordmark.astro";
+import exampleCover from "../assets/example-day.jpg";
+import { day as fmtDay, loadProjects, pad, path, time, tone, totals, usd } from "../lib/data";
+import { SITE } from "../lib/site";
+
+const projects = await loadProjects();
+const latest = projects[0];
+const sum = totals(projects);
+const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at).slice(0, 3);
+const SHOWN = 10;
+const blocks = SITE.totalDays / 5;
+const home = new URL("/", Astro.site).href;
+
+const rules = [
+  { name: "Something new every day", text: "An app, a 3D print, an eBay flip, a cold email to a stranger. Whatever seems worth a shot that morning." },
+  { name: "The numbers are real", text: "Every dollar spent and every dollar made goes on the project’s page. My time counts as free, which flatters things a bit." },
+  { name: "The flops stay up", text: "If something makes $0, it gets a page that says $0." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
+  ...(projects.length
+    ? [{
+        "@context": "https://schema.org", "@type": "ItemList", name: "Projects", numberOfItems: projects.length,
+        itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.data.title, url: new URL(path(p), Astro.site) })),
+      }]
+    : []),
+];
+---
+<Base title={`${SITE.name}: one new business a day for 100 days`} description={SITE.description} jsonLd={jsonLd} masthead={false}>
+  <div class="-mx-[18px] border-b border-ink md:-mx-[52px]">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 md:py-9">
+      <h1 class="min-w-0"><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full max-w-[622px]" /></h1>
+      <div>
+        <p class="label text-blue">{latest ? <>The run&nbsp;&nbsp;/&nbsp;&nbsp;Day {pad(latest.day)} of {SITE.totalDays}</> : <>No. 000&nbsp;&nbsp;/&nbsp;&nbsp;Before day one</>}</p>
+        {latest && (
+          <div class="my-1.5 flex gap-[3px]" role="img" aria-label={`${projects.length} of ${SITE.totalDays} days done`}>
+            {Array.from({ length: blocks }, (_, i) => <span class={`size-2 ${i < Math.floor(projects.length / 5) ? "bg-blue" : i === Math.floor(projects.length / 5) && projects.length % 5 ? "bg-blue/50" : "bg-rule"}`} />)}
+          </div>
+        )}
+        <p class="text-[16px]">{SITE.tagline}</p>
+      </div>
+    </div>
+  </div>
+
+  {!latest ? (
+    <>
+      <section class="grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_432px]">
+        <div>
+          <h2 class="display text-[39px] md:text-[50px]">A new business every day.<br /><span class="text-blue">Most will probably lose money.</span></h2>
+          <p class="mt-5 max-w-[680px] text-[20px] leading-[1.45]">For 100 days I’m starting something new every day and trying to get a stranger to pay for it. Each one gets a page with what I made, what it cost and what came back.</p>
+          <div class="mt-7 flex flex-wrap items-center gap-5">
+            <Follow cta="Email me on day 1" />
+            <Share url={home} title={`${SITE.name}: one new business a day for 100 days`} label="Send to a friend" />
+          </div>
+        </div>
+        <RunGrid projects={projects} />
+      </section>
+
+      <section class="border-t border-ink py-8" aria-labelledby="rules">
+        <h2 id="rules" class="label text-blue">The rules</h2>
+        <ol class="mt-5 grid gap-8 md:grid-cols-3">
+          {rules.map((r, i) => (
+            <li>
+              <p class="font-mono text-[14px] font-medium text-blue">{String(i + 1).padStart(2, "0")}</p>
+              <h3 class="display mt-1 text-[29px]">{r.name}</h3>
+              <p class="mt-2 text-[17px] leading-[1.5]">{r.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="border-t border-ink py-8" aria-labelledby="example">
+        <h2 id="example" class="display text-[34px] md:text-[42px]">What a day will look like</h2>
+        <p class="mt-1 mb-5 max-w-[680px] text-[17px] text-muted">This one is made up, so you can see the format. The real ones start on day 1.</p>
+        <DayCard example day={1} title="The Bagel Vase" type="3D printing" summary="I printed a vase shaped like a bagel and listed six of them on Etsy for $24 each. Four sold." spent={3200} earned={9600} cover={{ src: exampleCover, alt: "An orange 3D-printed vase shaped like a bagel, holding one dried flower" }}>
+          <a href="/about/" class="link">How the money is counted&nbsp;→</a>
+        </DayCard>
+      </section>
+    </>
+  ) : (
+    <>
+      <div class="pt-7">
+        <DayCard lead day={latest.day} title={latest.data.title} type={latest.data.type} summary={latest.data.summary} spent={latest.money.spent} earned={latest.money.earned} asOf={latest.money.asOf && `${time(latest.money.asOf)}, ${fmtDay(latest.money.asOf)}`} href={path(latest)} cover={latest.data.cover}>
+          <a href={path(latest)} class="btn">Read day {pad(latest.day)}&nbsp;→</a>
+          <Share url={new URL(path(latest), Astro.site).href} title={`Day ${latest.day} of ${SITE.name}: ${latest.data.title}`} label="Share this day" />
+        </DayCard>
+      </div>
+
+      <dl class="mt-8 grid grid-cols-2 gap-y-5 border-y border-ink py-5 md:grid-cols-4">
+        <div><dt class="label-sm text-muted">Businesses started</dt><dd class="stat">{projects.length}<span class="text-muted">/{SITE.totalDays}</span></dd></div>
+        <div><dt class="label-sm text-muted">Spent</dt><dd class="stat">{usd(sum.spent)}</dd></div>
+        <div><dt class="label-sm text-muted">Made</dt><dd class="stat">{usd(sum.earned)}</dd></div>
+        <div><dt class="label-sm text-muted">Net so far</dt><dd class={`stat ${tone(sum.net)}`}>{usd(sum.net, true)}</dd></div>
+      </dl>
+
+      <section id="projects" class="pt-8" aria-labelledby="projects-h">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="projects-h" class="display text-[34px] md:text-[42px]">Every project so far</h2>
+          <SortToggle />
+        </div>
+        <p class="mt-1 mb-4 text-[15px] text-muted">US dollars. Net is money made minus money spent. My time isn’t counted.</p>
+        <ProjectIndex projects={projects} limit={SHOWN} />
+        {projects.length > SHOWN && <p class="mt-4 flex flex-wrap items-center justify-between gap-3"><span class="label-sm text-muted">Showing {SHOWN} of {projects.length}</span><a href="/projects/" class="link">All {projects.length} projects&nbsp;→</a></p>}
+      </section>
+
+      {news.length > 0 && (
+        <section class="mt-10 border-t border-ink pt-6" aria-labelledby="news">
+          <h2 id="news" class="display text-[29px]">Since then</h2>
+          <ul class="mt-2">
+            {news.map(({ p, u }) => (
+              <li class="border-b border-rule py-3 text-[17px]">
+                <a href={`${path(p)}#${u.id.split("/")[1]}`} class="group flex flex-wrap gap-x-3"><span class="font-mono text-[14px] leading-[26px] font-medium text-blue">{pad(p.day)}&nbsp;{p.data.title}</span><span class="group-hover:underline">{u.data.headline}</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="mt-10 grid items-start gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,1fr)_432px]">
+        <div>
+          <h2 class="display text-[34px] md:text-[42px]">{projects.length < SITE.totalDays ? <>{SITE.totalDays - projects.length} to go</> : "That’s all 100"}</h2>
+          <p class="mt-3 max-w-[560px] text-[18px] leading-[1.5]">A new business every day for 100 days. Each one gets a page with what I made, what it cost and what came back. The flops stay up.</p>
+          <div class="mt-6 flex flex-wrap items-center gap-5">
+            <Follow />
+            <a href="/about/" class="link">The rules&nbsp;→</a>
+          </div>
+        </div>
+        <RunGrid projects={projects} />
+      </section>
+    </>
+  )}
+</Base>

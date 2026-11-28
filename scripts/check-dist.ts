@@ -1,0 +1,104 @@
+// Checks the built site in dist/, not the source: every rule here is something a reader, a search
+// engine or a link preview would hit. Run by `pnpm build`. Fix the cause; never loosen a rule to pass.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { SITE } from "../src/lib/site.ts";
+
+const DIST = process.env.DIST ?? "dist";
+const ORIGIN = SITE.url;
+const sampleAllowed = process.env.ALLOW_SAMPLE === "1";
+const errors: string[] = [];
+const err = (file: string, msg: string) => errors.push(`${file}: ${msg}`);
+
+const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+const all = (text: string, re: RegExp) => [...text.matchAll(re)].map((m) => m[1] ?? "");
+const exists = (path: string) => {
+  const p = join(DIST, decodeURIComponent(path.split(/[?#]/)[0] ?? ""));
+  return existsSync(p) && (statSync(p).isFile() || existsSync(join(p, "index.html")));
+};
+
+const files = walk(DIST);
+const pages = files.filter((f) => f.endsWith(".html"));
+const urlOf = (f: string) => "/" + f.slice(DIST.length + 1).replace(/index\.html$/, "");
+const read = (f: string) => readFileSync(f, "utf8");
+
+for (const f of ["robots.txt", "rss.xml", "sitemap.xml", "_headers", "404.html", "favicon.ico", "og/home.jpg"]) if (!existsSync(join(DIST, f))) err(DIST, `${f} is missing`);
+if (errors.length) fail();
+
+const sitemap = new Set(all(read(join(DIST, "sitemap.xml")), /<loc>([^<]+)<\/loc>/g));
+const projectIndex = existsSync(join(DIST, "projects/index.html")) ? new Set(all(read(join(DIST, "projects/index.html")), /href="(\/projects\/[^"]+)"/g)) : new Set<string>();
+const titles = new Map<string, string>();
+const descriptions = new Map<string, string>();
+
+for (const file of pages) {
+  const html = read(file);
+  const url = urlOf(file);
+  const is404 = url === "/404.html";
+
+  const title = all(html, /<title>([^<]*)<\/title>/g);
+  if (title.length !== 1 || !title[0]) err(file, "needs exactly one <title>");
+  else if (title[0].length > 75) err(file, `<title> is ${title[0].length} characters (limit 75): ${title[0]}`);
+  else if (titles.has(title[0])) err(file, `same <title> as ${titles.get(title[0])}`);
+  else titles.set(title[0], file);
+
+  const desc = all(html, /<meta name="description" content="([^"]*)"/g);
+  const d = desc[0] ?? "";
+  if (!is404 && (desc.length !== 1 || d.length < 50 || d.length > 200)) err(file, `description must be 50-200 characters (got ${d.length})`);
+  else if (descriptions.has(d)) err(file, `same description as ${descriptions.get(d)}`);
+  else descriptions.set(d, file);
+
+  if (all(html, /<h1[\s>]([\s\S]*?)<\/h1>/g).length !== 1) err(file, "needs exactly one <h1>");
+  if (!/<html lang="en"/.test(html)) err(file, 'needs <html lang="en">');
+  if (!/<meta http-equiv="content-security-policy"/i.test(html)) err(file, "has no content security policy");
+
+  const canonical = all(html, /<link rel="canonical" href="([^"]*)"/g);
+  if (canonical.length !== 1) err(file, "needs exactly one canonical");
+  else if (!is404 && canonical[0] !== ORIGIN + url) err(file, `canonical is ${canonical[0]}, expected ${ORIGIN + url}`);
+
+  const noindex = /<meta name="robots" content="noindex"/.test(html);
+  if (!noindex && !sitemap.has(ORIGIN + url)) err(file, "indexable page missing from the sitemap");
+  if (noindex && sitemap.has(ORIGIN + url)) err(file, "noindex page is in the sitemap");
+
+  const og = all(html, /<meta property="og:image" content="([^"]*)"/g);
+  if (og.length !== 1 || !og[0]?.startsWith(ORIGIN + "/")) err(file, "needs one absolute og:image");
+  else if (!exists(og[0].slice(ORIGIN.length))) err(file, `og:image file missing: ${og[0]}`);
+
+  for (const block of all(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(block);
+    } catch {
+      err(file, "invalid JSON-LD");
+    }
+  }
+  for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
+    if (!/\balt="/.test(img)) err(file, `img without alt: ${img.slice(0, 80)}`);
+    if (!/\bwidth="/.test(img) || !/\bheight="/.test(img)) err(file, `img without width/height: ${img.slice(0, 80)}`);
+  }
+  const refs = [...all(html, /\shref="([^"]*)"/g), ...all(html, /\ssrc="([^"]*)"/g), ...all(html, /srcset="([^"]*)"/g).flatMap((s) => s.split(",").map((p) => p.trim().split(" ")[0] ?? ""))];
+  for (const ref of refs) {
+    if (!ref.startsWith("/") || ref.startsWith("//")) continue;
+    if (!exists(ref)) err(file, `broken internal link: ${ref}`);
+    const path = ref.split(/[?#]/)[0] ?? "";
+    if (!path.endsWith("/") && !/\.[a-z0-9]+$/i.test(path)) err(file, `internal link without trailing slash: ${ref}`);
+  }
+  if (/data-sample/.test(html) && !sampleAllowed) err(file, "built from the sample projects (CONTENT_DIR is set); the real site must build from src/content/projects");
+  if (url.startsWith("/projects/") && url !== "/projects/" && !projectIndex.has(url)) err(file, "project page is not linked from /projects/");
+}
+
+for (const loc of sitemap) if (!loc.startsWith(ORIGIN + "/") || !exists(loc.slice(ORIGIN.length))) err("sitemap.xml", `lists a page that was not built: ${loc}`);
+for (const link of all(read(join(DIST, "rss.xml")), /<link>([^<]+)<\/link>/g)) if (link !== ORIGIN && link !== ORIGIN + "/" && (!link.startsWith(ORIGIN + "/") || !exists(link.slice(ORIGIN.length)))) err("rss.xml", `links to a page that was not built: ${link}`);
+
+for (const f of files.filter((f) => f.startsWith(join(DIST, "og")))) {
+  const kb = statSync(f).size / 1024;
+  if (kb > 300) err(f, `share image is ${kb.toFixed(0)} KB (limit 300)`);
+}
+const js = files.filter((f) => f.endsWith(".js")).reduce((s, f) => s + statSync(f).size, 0);
+if (js > 30 * 1024) err(DIST, `ships ${(js / 1024).toFixed(0)} KB of JavaScript files (budget 30 KB)`);
+
+if (errors.length) fail();
+console.log(`check-dist: ${pages.length} pages, ${sitemap.size} sitemap URLs, ${files.length} files OK`);
+
+function fail(): never {
+  console.error(`check-dist: ${errors.length} problem(s)\n` + errors.map((e) => "  - " + e).join("\n"));
+  process.exit(1);
+}

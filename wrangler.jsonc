@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "100-days-of-slop",
+  "compatibility_date": "2026-11-28",
+  // Static files only: there is no Worker script, so every request is free.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  },
+  "routes": [{ "pattern": "100daysofslop.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": true
+}

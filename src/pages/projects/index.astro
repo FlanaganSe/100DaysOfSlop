@@ -1,0 +1,28 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProjectIndex from "../../components/ProjectIndex.astro";
+import SortToggle from "../../components/SortToggle.astro";
+import { loadProjects, tone, totals, usd } from "../../lib/data";
+import { SITE } from "../../lib/site";
+const projects = await loadProjects();
+const sum = totals(projects);
+const n = projects.length;
+---
+<Base
+  title={n ? `All ${n} projects and what each one made | ${SITE.name}` : `Projects | ${SITE.name}`}
+  description={n ? `Every business started so far, with what each one made and cost. ${n} of ${SITE.totalDays} done, ${usd(sum.net, true)} net.` : "The list of projects opens with day 1. Nothing has been started yet."}
+  noindex={n === 0}
+>
+  <div class="mt-8 flex flex-wrap items-end justify-between gap-3">
+    <h1 class="display text-[42px]">Every project so far</h1>
+    {n > 1 && <SortToggle />}
+  </div>
+  {n ? (
+    <>
+      <p class="mt-1 mb-4 text-[15px] text-muted">{n} of {SITE.totalDays} done. {usd(sum.earned)} made, {usd(sum.spent)} spent, <span class={`font-semibold ${tone(sum.net)}`}>{usd(sum.net, true)} net</span>. My time isn’t counted.</p>
+      <ProjectIndex projects={projects} />
+    </>
+  ) : (
+    <p class="mt-4 text-[18px]">Nothing yet. The list opens with day 1. <a href="/" class="link">Back to the front page</a></p>
+  )}
+</Base>

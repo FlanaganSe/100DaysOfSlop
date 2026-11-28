@@ -1,0 +1,7 @@
+---
+// The slipped masthead, drawn inline so it needs no font and no extra request.
+import { wordmark } from "../lib/wordmark";
+interface Props { class?: string }
+const { class: cls = "" } = Astro.props;
+---
+<Fragment set:html={wordmark({ ink: "currentColor", slop: "#243fa9" }, `class="${cls}" role="img" aria-hidden="true" focusable="false"`)} />

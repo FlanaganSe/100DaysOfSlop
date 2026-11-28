@@ -1,0 +1,23 @@
+<!-- Hidden until the script runs, so a reader without JavaScript never sees buttons that do nothing. -->
+<div class="inline-flex rounded-[4px] bg-surface p-1" role="group" aria-label="Sort projects" data-sort hidden>
+  <button type="button" data-key="day" aria-pressed="true" class="rounded-[3px] px-3.5 py-1.5 text-[15px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Newest</button>
+  <button type="button" data-key="net" aria-pressed="false" class="rounded-[3px] px-3.5 py-1.5 text-[15px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Most profitable</button>
+</div>
+<script>
+  const group = document.querySelector<HTMLElement>("[data-sort]");
+  const table = document.querySelector<HTMLTableElement>("[data-index]");
+  const body = table?.tBodies[0];
+  if (group && table && body) {
+    group.hidden = false;
+    const limit = Number(table.dataset.limit) || Infinity;
+    group.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-key]");
+      const key = btn?.dataset.key;
+      if (!btn || !key) return;
+      for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === btn));
+      const rows = [...body.rows].sort((a, b) => Number(b.dataset[key]) - Number(a.dataset[key]) || Number(b.dataset.day) - Number(a.dataset.day));
+      rows.forEach((r, i) => (r.hidden = i >= limit));
+      body.append(...rows);
+    });
+  }
+</script>

@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import Follow from "../components/Follow.astro";
+import { SITE } from "../lib/site";
+const url = new URL("/about/", Astro.site);
+const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url } }];
+---
+<Base title={`About | ${SITE.name}`} description="What 100 Days of Slop is, the rules for what counts as a business, how the money is counted, and who is doing it." jsonLd={jsonLd}>
+  <article class="prose mx-auto max-w-[720px] py-8">
+    <p class="label text-blue">About</p>
+    <h1 class="display mt-3 text-[43px] md:text-[55px]">One new business a day, for 100 days</h1>
+    <p>Every day for 100 days I start something new and try to get a stranger to pay for it. An app, a 3D print, an eBay flip, a cold email, an affiliate page. Whatever seems worth a shot that morning.</p>
+    <p>Most of them will probably lose money. A few might not, and I’d like to find out which.</p>
+
+    <h2>The rules</h2>
+    <ol>
+      <li><strong>Something new every day.</strong> It counts once it’s live and someone could give it money.</li>
+      <li><strong>The numbers are real.</strong> Money made is money that actually arrived. Money spent is cash that actually left. Each project’s page lists every entry with its date.</li>
+      <li><strong>My time is free.</strong> It isn’t counted as a cost, which flatters the numbers. Keep that in mind when something shows a $9 profit.</li>
+      <li><strong>The flops stay up.</strong> Nothing gets deleted or quietly rewritten. If something changes later, it’s added as a dated update.</li>
+    </ol>
+
+    <h2>Why “slop”</h2>
+    <p>Because a business built in a day, mostly with AI, is not going to be polished. Calling it slop up front felt more honest than pretending otherwise. This site is built the same way, and <a href={SITE.repo} rel="noopener">the code is public</a>.</p>
+
+    <h2>Who’s doing this</h2>
+    <p>I’m {SITE.author}. It’s just me, with a lot of help from AI.</p>
+
+    <h2>Following along</h2>
+    <p>A new page goes up every day. The <a href="/rss.xml">RSS feed</a> has all of them, plus updates when an older project makes or loses more money.</p>
+  </article>
+  <div class="mx-auto max-w-[720px]"><Follow /></div>
+</Base>

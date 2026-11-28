@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-09T16:00:00.000Z",
+      "kind": "earned",
+      "cents": 2700,
+      "note": "Three subscriptions",
+      "source": "stripe"
+    },
+    {
+      "at": "2026-12-09T21:00:00.000Z",
+      "kind": "spent",
+      "cents": 500,
+      "note": "Email sending",
+      "source": "manual"
+    }
+  ]
+}
