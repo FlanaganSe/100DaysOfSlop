@@ -20,7 +20,7 @@ writeFileSync(
   `${dir}/index.md`,
   `---
 title: ${JSON.stringify(title)}
-summary: "TODO: one or two plain sentences on what it is and what happened. 50 to 170 characters."
+summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
 icon: circle-dot
 publishedAt: ${new Date().toISOString()}

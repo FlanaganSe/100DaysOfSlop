@@ -8,7 +8,7 @@ Worker script. `wrangler.jsonc` attaches it to `100daysofslop.com`.
 1. Log in and deploy from this machine:
 
        pnpm exec wrangler login
-       pnpm deploy
+       pnpm ship
 
    Wrangler creates the Worker, the DNS record and the certificate for `100daysofslop.com`. If the
    domain already has an A, AAAA or CNAME record at the root, delete it in the Cloudflare dashboard
@@ -38,7 +38,7 @@ Worker script. `wrangler.jsonc` attaches it to `100daysofslop.com`.
 ## Turning on the email form
 
 Create a Buttondown newsletter, put its username in `newsletter` in `src/lib/site.ts`, and push.
-Every "Follow by RSS" button becomes an email form. Buttondown is free up to 100 subscribers;
+Every "Follow along" button becomes an email form. Buttondown is free up to 100 subscribers;
 sending each day automatically from the RSS feed is a paid add-on.
 
 ## Not yet tested

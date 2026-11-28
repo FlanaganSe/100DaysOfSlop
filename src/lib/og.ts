@@ -44,8 +44,7 @@ export function renderSiteCard(progress?: string) {
         h("div", { flexDirection: "column" }, [img(daysOfMark(marks), 475, 122), h("div", { marginTop: 14, marginLeft: 16 }, [img(slopMark(marks), 559, 342)])]),
         h("div", { flexDirection: "column", width: 310, marginTop: 30 }, [
           h("div", { ...label, color: C.blue }, (progress ?? host).toUpperCase()),
-          h("div", { borderTop: `2px solid ${C.blue}`, marginTop: 190, paddingTop: 22, fontSize: 40, fontWeight: 600, lineHeight: 1.1, letterSpacing: -1 }, "One new business a day."),
-          h("div", { ...label, color: C.blue, marginTop: 18 }, "YES, EVEN SUNDAYS."),
+          h("div", { borderTop: `2px solid ${C.blue}`, marginTop: 170, paddingTop: 22, fontSize: 40, fontWeight: 600, lineHeight: 1.1, letterSpacing: -1 }, "One new business a day for 100 days."),
         ]),
       ]),
       h("div", { borderTop: `2px solid ${C.ink}`, paddingTop: 16, fontSize: 30, justifyContent: "space-between" }, [h("div", {}, "Most of them will probably lose money."), progress ? h("div", { ...label, color: C.muted, alignSelf: "center" }, host.toUpperCase()) : null]),
@@ -76,12 +75,13 @@ export async function renderDayCard(card: DayCard) {
           h("div", { fontFamily: "Serif", fontSize: titleSize, lineHeight: 1, letterSpacing: -2, marginTop: 12 }, card.title),
           h("div", { fontSize: cover ? 26 : 30, lineHeight: 1.3, marginTop: 20, maxWidth: 860 }, summary),
         ]),
-        h("div", { alignItems: "flex-end", justifyContent: "space-between", background: C.wash, padding: "18px 24px" }, [
+        // Beside a photo the column is narrow, so the made/spent line goes under the net instead of next to it.
+        h("div", { flexDirection: cover ? "column" : "row", alignItems: cover ? "flex-start" : "flex-end", justifyContent: "space-between", background: C.wash, padding: "18px 24px" }, [
           h("div", { alignItems: "baseline" }, [
-            h("div", { fontSize: 68, fontWeight: 600, letterSpacing: -3, lineHeight: 1, color: C[card.netTone] }, card.net),
+            h("div", { fontSize: cover ? 60 : 68, fontWeight: 600, letterSpacing: -3, lineHeight: 1, color: C[card.netTone], whiteSpace: "nowrap" }, card.net),
             h("div", { ...label, color: C.blue, marginLeft: 14 }, "NET"),
           ]),
-          h("div", { ...label, fontSize: 18, paddingBottom: 6 }, `${card.made} MADE  /  ${card.spent} SPENT`),
+          h("div", { ...label, fontSize: 18, paddingBottom: cover ? 0 : 6, marginTop: cover ? 10 : 0, whiteSpace: "nowrap" }, `${card.made} MADE  /  ${card.spent} SPENT`),
         ]),
       ]),
       cover ? { type: "img", props: { src: cover, width: 520, height: 630, style: { objectFit: "cover" } } } : null,

@@ -23,6 +23,9 @@ export default defineConfig({
       ],
     },
   },
+  // Astro's code highlighter writes inline style attributes, which the security policy blocks.
+  // Code blocks are plain; they are styled in global.css.
+  markdown: { syntaxHighlight: false },
   vite: { plugins: [tailwindcss()] },
   fonts: [
     {

@@ -18,3 +18,16 @@ Where it was listed, who saw it and what they said.
 
 - One thing
 - Another thing
+
+## How it works
+
+```js
+const overdue = invoices.filter((i) => !i.paid && daysSince(i.sentAt) > 3 && i.reminders < 5 && !i.client.unsubscribed);
+```
+
+| Plan | Price | Signed up | Still paying after a week |
+|---|---|---|---|
+| Solo | $9 a month | 3 | 3 |
+| Team | $29 a month | 0 | 0 |
+
+The checkout link was https://example.com/a-very-long-checkout-link/with-no-breaks-in-it-at-all/so-it-has-to-wrap-somewhere-on-a-phone-screen.

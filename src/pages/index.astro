@@ -20,8 +20,8 @@ const blocks = SITE.totalDays / 5;
 const home = new URL("/", Astro.site).href;
 
 const rules = [
-  { name: "Something new every day", text: "An app, a 3D print, an eBay flip, a cold email to a stranger. Whatever seems worth a shot that morning." },
-  { name: "The numbers are real", text: "Every dollar spent and every dollar made goes on the project’s page. My time counts as free, which flatters things a bit." },
+  { name: "It has to be for sale", text: "An app, a 3D print, an eBay flip, a cold email. It counts once it’s live and someone could give it money." },
+  { name: "I post the money", text: "Everything I spend and everything I make goes on the project’s page. I don’t count my time, which makes the numbers look better than they are." },
   { name: "The flops stay up", text: "If something makes $0, it gets a page that says $0." },
 ];
 
@@ -40,7 +40,7 @@ const jsonLd = [
     <div class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 md:py-9">
       <h1 class="min-w-0"><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full max-w-[622px]" /></h1>
       <div>
-        <p class="label text-blue">{latest ? <>The run&nbsp;&nbsp;/&nbsp;&nbsp;Day {pad(latest.day)} of {SITE.totalDays}</> : <>No. 000&nbsp;&nbsp;/&nbsp;&nbsp;Before day one</>}</p>
+        <p class="label text-blue">{latest ? <>The run&nbsp;&nbsp;/&nbsp;&nbsp;Day {pad(latest.day)} of {SITE.totalDays}</> : <>Before day one</>}</p>
         {latest && (
           <div class="my-1.5 flex gap-[3px]" role="img" aria-label={`${projects.length} of ${SITE.totalDays} days done`}>
             {Array.from({ length: blocks }, (_, i) => <span class={`size-2 ${i < Math.floor(projects.length / 5) ? "bg-blue" : i === Math.floor(projects.length / 5) && projects.length % 5 ? "bg-blue/50" : "bg-rule"}`} />)}
@@ -55,10 +55,10 @@ const jsonLd = [
     <>
       <section class="grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_432px]">
         <div>
-          <h2 class="display text-[39px] md:text-[50px]">A new business every day.<br /><span class="text-blue">Most will probably lose money.</span></h2>
+          <h2 class="display text-[39px] md:text-[55px]">Most of them will probably lose money.</h2>
           <p class="mt-5 max-w-[680px] text-[20px] leading-[1.45]">For 100 days I’m starting something new every day and trying to get a stranger to pay for it. Each one gets a page with what I built, what it cost and what it made.</p>
           <div class="mt-7 flex flex-wrap items-center gap-5">
-            <Follow cta="Email me on day 1" />
+            <Follow />
             <Share url={home} title={`${SITE.name}: one new business a day for 100 days`} label="Send to a friend" />
           </div>
         </div>
@@ -81,7 +81,7 @@ const jsonLd = [
       <section class="border-t border-ink py-8" aria-labelledby="example">
         <h2 id="example" class="display text-[34px] md:text-[42px]">What a day will look like</h2>
         <p class="mt-1 mb-5 max-w-[680px] text-[17px] text-muted">This one is made up, so you can see the format. The real ones start on day 1.</p>
-        <DayCard example day={1} title="The Bagel Vase" type="3D printing" summary="I printed a vase shaped like a bagel and listed six of them on Etsy for $24 each. Four sold." spent={3200} earned={9600} cover={{ src: exampleCover, alt: "An orange 3D-printed vase shaped like a bagel, holding one dried flower" }}>
+        <DayCard example day={1} title="The Bagel Vase" type="3D printing" summary="I printed a vase shaped like a bagel and listed six of them on Etsy for $24 each. One sold." spent={3200} earned={2400} cover={{ src: exampleCover, alt: "An orange 3D-printed vase shaped like a bagel, holding one dried flower" }}>
           <a href="/about/" class="link">How the money is counted&nbsp;→</a>
         </DayCard>
       </section>
@@ -95,17 +95,19 @@ const jsonLd = [
         </DayCard>
       </div>
 
-      <dl class="mt-8 grid grid-cols-2 gap-y-5 border-y border-ink py-5 md:grid-cols-4">
+{projects.length > 1 && (
+        <dl class="mt-8 grid grid-cols-2 gap-y-5 border-y border-ink py-5 md:grid-cols-4">
         <div><dt class="label-sm text-muted">Businesses started</dt><dd class="stat">{projects.length}<span class="text-muted">/{SITE.totalDays}</span></dd></div>
         <div><dt class="label-sm text-muted">Spent</dt><dd class="stat">{usd(sum.spent)}</dd></div>
         <div><dt class="label-sm text-muted">Made</dt><dd class="stat">{usd(sum.earned)}</dd></div>
         <div><dt class="label-sm text-muted">Net so far</dt><dd class={`stat ${tone(sum.net)}`}>{usd(sum.net, true)}</dd></div>
       </dl>
+      )}
 
       <section id="projects" class="pt-8" aria-labelledby="projects-h">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <h2 id="projects-h" class="display text-[34px] md:text-[42px]">Every project so far</h2>
-          <SortToggle />
+          {projects.length > 1 && <SortToggle />}
         </div>
         <p class="mt-1 mb-4 text-[15px] text-muted">US dollars. Net is money made minus money spent. My time isn’t counted.</p>
         <ProjectIndex projects={projects} limit={SHOWN} />
@@ -114,7 +116,7 @@ const jsonLd = [
 
       {news.length > 0 && (
         <section class="mt-10 border-t border-ink pt-6" aria-labelledby="news">
-          <h2 id="news" class="display text-[29px]">Since then</h2>
+          <h2 id="news" class="display text-[29px]">News on older projects</h2>
           <ul class="mt-2">
             {news.map(({ p, u }) => (
               <li class="border-b border-rule py-3 text-[17px]">

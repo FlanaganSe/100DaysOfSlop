@@ -9,7 +9,7 @@ const sum = totals(projects);
 const n = projects.length;
 ---
 <Base
-  title={n ? `All ${n} projects and what each one made | ${SITE.name}` : `Projects | ${SITE.name}`}
+  title={n === 1 ? `The first project and what it made | ${SITE.name}` : n ? `All ${n} projects and what each one made | ${SITE.name}` : `Projects | ${SITE.name}`}
   description={n ? `Every business started so far, with what each one made and cost. ${n} of ${SITE.totalDays} done, ${usd(sum.net, true)} net.` : "The list of projects opens with day 1. Nothing has been started yet."}
   noindex={n === 0}
 >

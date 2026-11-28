@@ -72,4 +72,4 @@ export function usd(cents: number, signed = false) {
 }
 export const tone = (cents: number) => (cents > 0 ? "text-profit" : cents < 0 ? "text-loss" : "text-muted");
 export const day = (d: Date) => d.toLocaleDateString("en-US", { timeZone: SITE.timeZone, month: "short", day: "numeric", year: "numeric" });
-export const time = (d: Date) => d.toLocaleTimeString("en-US", { timeZone: SITE.timeZone, hour: "numeric", minute: "2-digit" });
+export const time = (d: Date) => d.toLocaleTimeString("en-US", { timeZone: SITE.timeZone, hour: "numeric", minute: "2-digit" }) + " CT";

@@ -15,7 +15,7 @@
     "test": "node scripts/test.ts",
     "new": "node scripts/new-day.ts",
     "ledger": "node scripts/ledger.ts",
-    "deploy": "pnpm build && wrangler deploy"
+    "ship": "pnpm build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

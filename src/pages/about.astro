@@ -5,29 +5,30 @@ import { SITE } from "../lib/site";
 const url = new URL("/about/", Astro.site);
 const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url } }];
 ---
-<Base title={`About | ${SITE.name}`} description="What 100 Days of Slop is, the rules for what counts as a business, how the money is counted, and who is doing it." jsonLd={jsonLd}>
+<Base title={`About | ${SITE.name}`} description="I’m starting a new business every day for 100 days. Here are the rules, how I count the money, and who I am." jsonLd={jsonLd}>
   <article class="prose mx-auto max-w-[720px] py-8">
     <p class="label text-blue">About</p>
     <h1 class="display mt-3 text-[43px] md:text-[55px]">One new business a day, for 100 days</h1>
-    <p>Every day for 100 days I start something new and try to get a stranger to pay for it. An app, a 3D print, an eBay flip, a cold email, an affiliate page. Whatever seems worth a shot that morning.</p>
+    <p>Every day for 100 days I start something new and try to get a stranger to pay for it. An app, a 3D print, an eBay flip, a cold email, an affiliate page.</p>
     <p>Most of them will probably lose money. A few might not, and I’d like to find out which.</p>
 
     <h2>The rules</h2>
     <ol>
-      <li><strong>Something new every day.</strong> It counts once it’s live and someone could give it money.</li>
-      <li><strong>The numbers are real.</strong> Money made is money that actually arrived. Money spent is cash that actually left. Each project’s page lists every entry with its date.</li>
-      <li><strong>My time is free.</strong> It isn’t counted as a cost, which flatters the numbers. Keep that in mind when something shows a $9 profit.</li>
-      <li><strong>The flops stay up.</strong> Nothing gets deleted or quietly rewritten. If something changes later, it’s added as a dated update.</li>
+      <li><strong>It has to be for sale.</strong> A day counts once the thing is live and someone could give it money.</li>
+      <li><strong>I post the money.</strong> Made means the money reached my account. Spent means I paid for something. Each project’s page lists every entry with its date.</li>
+      <li><strong>I don’t count my time.</strong> That makes the numbers look better than they are. Keep it in mind when something shows a $9 profit.</li>
+      <li><strong>The flops stay up.</strong> I leave the ones that fail where they are. If something changes later, I add a dated note instead of editing the page.</li>
     </ol>
 
     <h2>Why “slop”</h2>
-    <p>Because a business built in a day, mostly with AI, isn’t going to be polished, and I’d rather say so up front. This site is built the same way. <a href={SITE.repo} rel="noopener">The code is public</a>.</p>
+    <p>Because a business built in a day, with a lot of help from AI, isn’t going to be polished, and I’d rather say so up front. This site is built the same way. <a href={SITE.repo} rel="noopener">The code is public</a>.</p>
 
     <h2>Who’s doing this</h2>
-    <p>I’m {SITE.author}. It’s just me, with a lot of help from AI.</p>
+    <p>I’m {SITE.author}. It’s just me.</p>
 
-    <h2>Following along</h2>
-    <p>A new page goes up every day. The <a href="/rss.xml">RSS feed</a> has all of them, plus updates when an older project makes or loses more money.</p>
+    <h2 id="follow" class="scroll-mt-4">Following along</h2>
+    <p>A new page goes up every day. {SITE.newsletter ? "You can get each one by email, or use the RSS feed." : "For now the way to keep up is the RSS feed."} It has every day, plus any later news on older projects. Paste this address into a feed reader such as Feedly or NetNewsWire:</p>
+    <p><a href="/rss.xml"><code>{new URL("/rss.xml", Astro.site).href}</code></a></p>
   </article>
-  <div class="mx-auto max-w-[720px]"><Follow /></div>
+  {SITE.newsletter && <div class="mx-auto max-w-[720px]"><Follow /></div>}
 </Base>

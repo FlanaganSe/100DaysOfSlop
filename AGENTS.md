@@ -35,6 +35,9 @@ share image and the previous day's "next" link all update themselves.
 `--ref` is the payment or order id; with it the command is safe to run twice. `--at <ISO date>`
 records a past entry.
 
+Amounts are always positive. Record a sale at the full price and the platform's fee as a separate
+`spent` entry. A refund is a `spent` entry with a note that starts "Refund:".
+
 ## Writing style
 
 The site is written by one person, in the first person, plainly.
@@ -57,14 +60,14 @@ The site is written by one person, in the first person, plainly.
 | `pnpm build` | Type-checks, builds to `dist/`, then checks the built pages (`scripts/check-dist.ts`). Run before every push. |
 | `pnpm preview` | Serves `dist/` at http://localhost:8787 the way Cloudflare does. |
 | `pnpm test` | Everything: broken content must fail the build, then both the real and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
-| `pnpm deploy` | Build and upload to Cloudflare (needs `wrangler login` once). |
+| `pnpm ship` | Build and upload to Cloudflare (needs `wrangler login` once). |
 
 ## Where things are
 
 | Path | What lives there |
 |---|---|
 | `src/lib/site.ts` | Site name, address, description, author, newsletter setting. |
-| `src/styles/global.css` | Every colour and font. Change the look here, not page by page. |
+| `src/styles/global.css` | Every colour and font. Change the look here, not page by page. The share images (`src/lib/og.ts`), the wordmark (`src/components/Wordmark.astro`), `theme-color` in `src/layouts/Base.astro` and `src/pages/site.webmanifest.ts` repeat a few of these hex values; change them together. |
 | `src/content.config.ts` | The allowed fields in content files. |
 | `src/lib/data.ts` | Loads projects, adds up money, formats dollars and dates. |
 | `src/pages/` | One file per page type: home, project, list of projects, about, 404, feed, sitemap, share images. |
@@ -83,7 +86,9 @@ The site is written by one person, in the first person, plainly.
   banner and fails the check unless `ALLOW_SAMPLE=1` is set, which only the tests do.
 - Do not loosen a check in `scripts/check-dist.ts` or `scripts/test.ts` to get a build through. Fix the cause.
 - The author's name appears only in the footer, the about page and the structured data.
+- Images in a write-up must be files in the project folder (`![alt](./photo.jpg)`). The security policy blocks images from other sites.
+- After publishing, open the new page and its share image (`dist/og/<folder>.jpg`) and look at them.
 - Dates in content files are ISO with an offset or `Z`. Pages show US Central time.
 - TypeScript stays on 5.9: `astro check` does not support 7 yet.
 - The email form appears when `newsletter` in `src/lib/site.ts` is set to a Buttondown username.
-  Until then the site offers the RSS feed.
+  Until then the button reads "Follow along" and points at the RSS section of the about page.

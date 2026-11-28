@@ -7,7 +7,7 @@ import { CONTENT_DIR, SITE } from "../../lib/site";
 // One share image per project, plus /og/home.jpg for every other page.
 export const getStaticPaths: GetStaticPaths = async () => {
   const projects = await loadProjects();
-  return [{ params: { id: "home" }, props: { count: projects.length } }, ...projects.map((p) => ({ params: { id: p.id }, props: { p } }))];
+  return [{ params: { id: "home" }, props: { count: projects[0]?.day ?? 0 } }, ...projects.map((p) => ({ params: { id: p.id }, props: { p } }))];
 };
 
 // The share image is built from the original photo beside index.md, which must be named cover.<ext>.

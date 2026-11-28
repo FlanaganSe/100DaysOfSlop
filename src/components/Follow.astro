@@ -1,10 +1,10 @@
 ---
 // How a reader keeps up. With SITE.newsletter set this is a plain HTML form that posts to Buttondown
-// (no JavaScript needed). Without it, the RSS feed.
+// (no JavaScript needed). Without it, a link to the part of the about page that explains the RSS feed.
 import Icon from "./Icon.astro";
 import { SITE } from "../lib/site";
 interface Props { cta?: string }
-const { cta = "Email me each day" } = Astro.props;
+const { cta = "Get it by email" } = Astro.props;
 ---
 {SITE.newsletter ? (
   <form action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.newsletter}`} method="post" class="flex flex-wrap gap-2">
@@ -14,5 +14,5 @@ const { cta = "Email me each day" } = Astro.props;
     <button class="btn">{cta}&nbsp;→</button>
   </form>
 ) : (
-  <a href="/rss.xml" class="btn gap-2"><Icon name="rss" size={16} />Follow by RSS</a>
+  <a href="/about/#follow" class="btn gap-2"><Icon name="rss" size={16} />Follow along</a>
 )}

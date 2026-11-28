@@ -81,6 +81,7 @@ for (const file of pages) {
     const path = ref.split(/[?#]/)[0] ?? "";
     if (!path.endsWith("/") && !/\.[a-z0-9]+$/i.test(path)) err(file, `internal link without trailing slash: ${ref}`);
   }
+  if (/\bTODO\b/.test(html)) err(file, "a TODO placeholder is still on the page");
   if (/data-sample/.test(html) && !sampleAllowed) err(file, "built from the sample projects (CONTENT_DIR is set); the real site must build from src/content/projects");
   if (url.startsWith("/projects/") && url !== "/projects/" && !projectIndex.has(url)) err(file, "project page is not linked from /projects/");
 }

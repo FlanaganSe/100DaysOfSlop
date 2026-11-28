@@ -20,7 +20,9 @@ const { title, description, image, type = "website", publishedAt, modifiedAt, js
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const img = new URL(image?.path ?? "/og/home.jpg", Astro.site);
 const alt = image?.alt ?? `${SITE.name}. ${SITE.tagline}`;
-const shipped = (await loadProjects()).length;
+const projects = await loadProjects();
+const shipped = projects.length;
+const latestDay = projects[0]?.day ?? 0;
 ---
 <!doctype html>
 <html lang="en" data-sample={IS_SAMPLE || undefined}>
@@ -61,7 +63,7 @@ const shipped = (await loadProjects()).length;
       {IS_SAMPLE && <p class="label-sm bg-loss py-1 text-center text-white">Sample projects from tests/fixtures. Not the real site.</p>}
       <nav aria-label="Site" class="bg-ink text-white">
         <div class="wrap label flex h-12 items-center justify-between">
-          <a href="/" class="hover:underline">{masthead ? SITE.name : "One new business a day"}</a>
+          <a href="/" class="hover:underline">{SITE.name}</a>
           <span class="flex gap-6 md:gap-10">
             {shipped > 0 && <a href="/projects/" class="hover:underline">All projects</a>}
             <a href="/about/" class="hover:underline">About</a>
@@ -72,7 +74,7 @@ const shipped = (await loadProjects()).length;
         <div class="border-b border-ink">
           <div class="wrap flex items-center justify-between gap-4 py-5">
             <a href="/" aria-label={`${SITE.name}, home`}><Wordmark class="h-auto w-[230px] md:w-[300px]" /></a>
-            <p class="label text-blue max-sm:hidden">{shipped ? `Day ${String(shipped).padStart(3, "0")} of ${SITE.totalDays}` : "Before day one"}</p>
+            <p class="label text-blue max-sm:hidden">{latestDay ? `Day ${String(latestDay).padStart(3, "0")} of ${SITE.totalDays}` : "Before day one"}</p>
           </div>
         </div>
       )}

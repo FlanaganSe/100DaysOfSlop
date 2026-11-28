@@ -111,7 +111,7 @@ async function audit(browser: Browser, state: string, paths: string[]) {
       for (const v of axe.violations) problems.push(`accessibility: ${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.target}`);
       await page.screenshot({ path: `shots/${state}-${size}${path.replace(/\//g, "_")}.png`, fullPage: true });
       const name = `${state} ${size} ${path}`;
-      if (problems.length) bad(name, problems.join("\n"));
+      if (problems.length) bad(name, [...new Set(problems.map((p) => p.slice(0, 300)))].join("\n"));
       else ok(name);
       await page.close();
     }
@@ -158,7 +158,7 @@ async function browserTests() {
   try {
     for (const [state, env, paths] of [
       ["real", {}, ["/", "/about/", "/nope/"]],
-      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-bagel-vase/", "/projects/001-menu-fix/", "/projects/011-yard-sale-map/", "/about/"]],
+      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-bagel-vase/", "/projects/001-menu-fix/", "/projects/011-yard-sale-map/", "/projects/009-invoice-nag/", "/about/"]],
     ] as const) {
       console.log(`Built site, ${state} content:`);
       const b = run("pnpm", ["build"], env);
