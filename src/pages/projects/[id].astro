@@ -58,10 +58,10 @@ const jsonLd = [
           <thead class="sr-only"><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
           <tbody>
             {p.money.entries.map((e) => (
-              <tr class="border-t border-ink/20"><td class="py-2 pr-3 font-mono text-[13px] font-medium whitespace-nowrap text-muted">{day(e.at)}</td><td class="py-2">{e.note}</td><td class={`pl-3 text-right font-mono font-medium ${e.kind === "earned" ? "text-profit" : ""}`}>{usd(e.kind === "earned" ? e.cents : -e.cents, true)}</td></tr>
+              <tr class="border-t border-ink/20"><td class="py-2 pr-3 align-top font-mono text-[13px] leading-[22px] font-medium whitespace-nowrap text-muted">{day(e.at)}</td><td class="py-2">{e.note}</td><td class={`py-2 pl-3 text-right align-top font-mono font-medium whitespace-nowrap ${e.kind === "earned" ? "text-profit" : ""}`}>{usd(e.kind === "earned" ? e.cents : -e.cents, true)}</td></tr>
             ))}
           </tbody>
-          <tfoot><tr class="border-t border-ink font-semibold"><td class="py-2" colspan="2">{usd(p.money.earned)} made, {usd(p.money.spent)} spent</td><td class={`text-right font-mono ${tone(p.money.net)}`}>{usd(p.money.net, true)}</td></tr></tfoot>
+          <tfoot><tr class="border-t border-ink font-semibold"><td class="py-2" colspan="2">{usd(p.money.earned)} made, {usd(p.money.spent)} spent</td><td class={`text-right font-mono whitespace-nowrap ${tone(p.money.net)}`}>{usd(p.money.net, true)}</td></tr></tfoot>
         </table>
       )}
     </section>

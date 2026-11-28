@@ -56,7 +56,7 @@ const jsonLd = [
       <section class="grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_432px]">
         <div>
           <h2 class="display text-[39px] md:text-[50px]">A new business every day.<br /><span class="text-blue">Most will probably lose money.</span></h2>
-          <p class="mt-5 max-w-[680px] text-[20px] leading-[1.45]">For 100 days I’m starting something new every day and trying to get a stranger to pay for it. Each one gets a page with what I made, what it cost and what came back.</p>
+          <p class="mt-5 max-w-[680px] text-[20px] leading-[1.45]">For 100 days I’m starting something new every day and trying to get a stranger to pay for it. Each one gets a page with what I built, what it cost and what it made.</p>
           <div class="mt-7 flex flex-wrap items-center gap-5">
             <Follow cta="Email me on day 1" />
             <Share url={home} title={`${SITE.name}: one new business a day for 100 days`} label="Send to a friend" />
@@ -128,7 +128,7 @@ const jsonLd = [
       <section class="mt-10 grid items-start gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,1fr)_432px]">
         <div>
           <h2 class="display text-[34px] md:text-[42px]">{projects.length < SITE.totalDays ? <>{SITE.totalDays - projects.length} to go</> : "That’s all 100"}</h2>
-          <p class="mt-3 max-w-[560px] text-[18px] leading-[1.5]">A new business every day for 100 days. Each one gets a page with what I made, what it cost and what came back. The flops stay up.</p>
+          <p class="mt-3 max-w-[560px] text-[18px] leading-[1.5]">A new business every day for 100 days. Each one gets a page with what I built, what it cost and what it made. The flops stay up.</p>
           <div class="mt-6 flex flex-wrap items-center gap-5">
             <Follow />
             <a href="/about/" class="link">The rules&nbsp;→</a>
