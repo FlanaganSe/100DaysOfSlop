@@ -1,5 +1,5 @@
 ---
-// With JavaScript: the phone's share sheet, or copy the link. Without: the link opens a share page.
+// With JavaScript: the phone's share sheet, or copy the link. If both fail, the address appears so it can be copied by hand.
 import Icon from "./Icon.astro";
 interface Props { url: string; title: string; label?: string }
 const { url, title, label = "Share" } = Astro.props;
@@ -12,14 +12,24 @@ const { url, title, label = "Share" } = Astro.props;
       const label = a.querySelector<HTMLElement>("[data-share-label]");
       if (!url || !label) return;
       e.preventDefault();
+      const say = (t: string) => {
+        const old = label.textContent;
+        label.textContent = t;
+        setTimeout(() => (label.textContent = old), 1500);
+      };
       try {
         if (navigator.share) return await navigator.share({ url, title });
         await navigator.clipboard.writeText(url);
-        const old = label.textContent;
-        label.textContent = "Link copied";
-        setTimeout(() => (label.textContent = old), 1500);
-      } catch {
-        // Share sheet dismissed, or the clipboard is blocked: nothing to do.
+        say("Link copied");
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return;
+        const box = document.createElement("input");
+        box.readOnly = true;
+        box.value = url;
+        box.setAttribute("aria-label", "Link to copy");
+        box.className = "h-[36px] w-[260px] max-w-full rounded-[3px] border border-muted bg-white px-2 font-mono text-[13px]";
+        a.replaceWith(box);
+        box.select();
       }
     });
   }

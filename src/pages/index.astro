@@ -40,7 +40,7 @@ const jsonLd = [
     <div class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 md:py-9">
       <h1 class="min-w-0"><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full max-w-[622px]" /></h1>
       <div>
-        <p class="label text-blue">{latest ? <>The run&nbsp;&nbsp;/&nbsp;&nbsp;Day {pad(latest.day)} of {SITE.totalDays}</> : <>Before day one</>}</p>
+        <p class="label text-blue">{latest ? <>The run&nbsp;&nbsp;/&nbsp;&nbsp;Day {pad(latest.day)} of {SITE.totalDays}</> : <>Starts Monday, Nov 30</>}</p>
         {latest && (
           <div class="my-1.5 flex gap-[3px]" role="img" aria-label={`${projects.length} of ${SITE.totalDays} days done`}>
             {Array.from({ length: blocks }, (_, i) => <span class={`size-2 ${i < Math.floor(projects.length / 5) ? "bg-blue" : i === Math.floor(projects.length / 5) && projects.length % 5 ? "bg-blue/50" : "bg-rule"}`} />)}
@@ -95,6 +95,24 @@ const jsonLd = [
         </DayCard>
       </div>
 
+      <section class="mt-6 grid items-start gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_auto]">
+        <p class="max-w-[640px] text-[18px] leading-[1.5]"><strong>New here?</strong> I’m Sean, a software engineer with a 3D printer. Every day for 100 days I ship one new thing a stranger can use or buy, and post what it cost and what it made. <a href="/about/" class="link">The rules&nbsp;→</a></p>
+        <Follow />
+      </section>
+
+      {news.length > 0 && (
+        <section class="mt-8 border-t border-ink pt-5" aria-labelledby="news">
+          <h2 id="news" class="label text-blue">What changed on older days</h2>
+          <ul class="mt-1">
+            {news.map(({ p, u }) => (
+              <li class="border-b border-rule py-3 text-[17px]">
+                <a href={`${path(p)}#${u.id.split("/")[1]}`} class="group flex flex-wrap gap-x-3"><span class="font-mono text-[14px] leading-[26px] font-medium text-muted">{fmtDay(u.data.at).replace(/, \d{4}$/, "")}</span><span class="font-semibold group-hover:underline">{u.data.headline}</span><span class="text-muted">Day {p.day}, {p.data.title}</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
 {projects.length > 1 && (
         <dl class="mt-8 grid grid-cols-2 gap-y-5 border-y border-ink py-5 md:grid-cols-4">
         <div><dt class="label-sm text-muted">Businesses started</dt><dd class="stat">{projects.length}<span class="text-muted">/{SITE.totalDays}</span></dd></div>
@@ -114,23 +132,11 @@ const jsonLd = [
         {projects.length > SHOWN && <p class="mt-4 flex flex-wrap items-center justify-between gap-3"><span class="label-sm text-muted">Showing {SHOWN} of {projects.length}</span><a href="/projects/" class="link">All {projects.length} projects&nbsp;→</a></p>}
       </section>
 
-      {news.length > 0 && (
-        <section class="mt-10 border-t border-ink pt-6" aria-labelledby="news">
-          <h2 id="news" class="display text-[29px]">News on older projects</h2>
-          <ul class="mt-2">
-            {news.map(({ p, u }) => (
-              <li class="border-b border-rule py-3 text-[17px]">
-                <a href={`${path(p)}#${u.id.split("/")[1]}`} class="group flex flex-wrap gap-x-3"><span class="font-mono text-[14px] leading-[26px] font-medium text-blue">{pad(p.day)}&nbsp;{p.data.title}</span><span class="group-hover:underline">{u.data.headline}</span></a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section class="mt-10 grid items-start gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,1fr)_432px]">
         <div>
           <h2 class="display text-[34px] md:text-[42px]">{projects.length < SITE.totalDays ? <>{SITE.totalDays - projects.length} to go</> : "That’s all 100"}</h2>
-          <p class="mt-3 max-w-[560px] text-[18px] leading-[1.5]">A new business every day for 100 days. Each one gets a page with what I built, what it cost and what it made. The flops stay up.</p>
+          <p class="mt-3 max-w-[560px] text-[18px] leading-[1.5]">Green made money, red lost it. Every square links to its page, and the red ones stay up.</p>
           <div class="mt-6 flex flex-wrap items-center gap-5">
             <Follow />
             <a href="/about/" class="link">The rules&nbsp;→</a>

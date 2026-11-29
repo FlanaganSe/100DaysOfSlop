@@ -26,6 +26,14 @@ const projects = defineCollection({
       cover: z.strictObject({ src: image(), alt: z.string().min(10), caption: z.string().max(80).optional() }).optional(),
       // Where a reader can see or buy the thing.
       url: z.url().optional(),
+      // What the link does, as a button: "Install the extension", "See the Etsy listing".
+      action: z.string().min(4).max(32).optional(),
+      // The search and share title when the name alone says nothing: "I tried selling a 3D-printed vase on Etsy".
+      headline: z.string().min(20).max(56).optional(),
+      // Hours I put in. Shown, never priced.
+      hours: z.number().positive().max(24).optional(),
+      // Results that are not money: installs, stars, visitors.
+      counts: z.array(z.strictObject({ label: z.string().min(2).max(18), value: z.string().min(1).max(10) })).max(3).optional(),
       draft: z.boolean().default(false),
     }),
 });

@@ -1,18 +1,21 @@
 ---
-// How a reader keeps up. With SITE.newsletter set this is a plain HTML form that posts to Buttondown
-// (no JavaScript needed). Without it, a link to the part of the about page that explains the RSS feed.
-import Icon from "./Icon.astro";
+// How a reader keeps up: an email form when SITE.newsletter is set, then the accounts, then RSS.
 import { SITE } from "../lib/site";
-interface Props { cta?: string }
-const { cta = "Get it by email" } = Astro.props;
+interface Props { cta?: string; compact?: boolean }
+const { cta = "Get the weekly tally", compact = false } = Astro.props;
 ---
-{SITE.newsletter ? (
-  <form action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.newsletter}`} method="post" class="flex flex-wrap gap-2">
-    <input type="hidden" name="embed" value="1" />
-    <label class="sr-only" for="email">Email address</label>
-    <input id="email" name="email" type="email" required autocomplete="email" placeholder="Your email address" class="h-[46px] w-[280px] max-w-full rounded-[3px] border border-muted bg-white px-3.5 text-[15px]" />
-    <button class="btn">{cta}&nbsp;→</button>
-  </form>
-) : (
-  <a href="/about/#follow" class="btn gap-2"><Icon name="rss" size={16} />Follow along</a>
-)}
+<div class="flex flex-col gap-3">
+  {SITE.newsletter && (
+    <form action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.newsletter}`} method="post" class="flex flex-wrap gap-2">
+      <input type="hidden" name="embed" value="1" />
+      <label class="sr-only" for="email">Email address</label>
+      <input id="email" name="email" type="email" required autocomplete="email" placeholder="Your email address" class="h-[46px] w-[260px] max-w-full rounded-[3px] border border-muted bg-white px-3.5 text-[15px]" />
+      <button class="btn">{cta}&nbsp;→</button>
+    </form>
+  )}
+  <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
+    {!compact && <span class="text-muted">{SITE.newsletter ? "One email on Sundays. Or daily on" : "A new one every day on"}</span>}
+    {SITE.accounts.map((a) => <a href={a.url} rel="noopener me" class="link">{a.name}&nbsp;↗</a>)}
+    <a href="/rss.xml" class="link">RSS</a>
+  </p>
+</div>

@@ -11,6 +11,11 @@ export const SITE = {
   repo: "https://github.com/FlanaganSe/100DaysOfSlop",
   // Buttondown username. Leave empty and the site offers the RSS feed instead of an email form.
   newsletter: "",
+  // Where the daily posts go. Empty ones are left out everywhere.
+  accounts: [
+    { name: "X", handle: "@100daysofslop", url: "https://x.com/100daysofslop" },
+    { name: "YouTube", handle: "@100daysofslop", url: "https://www.youtube.com/@100daysofslop" },
+  ],
 } as const;
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.
