@@ -22,10 +22,10 @@ const left = SITE.totalDays - n;
 const home = new URL("/", Astro.site).href;
 const premise = "I’m Sean. I write software for a living. For 100 days I’m making one new thing a day and posting what it cost and what it made.";
 const each = [
-  { name: "My guess", text: "What I think will happen, written down before anyone sees it." },
-  { name: "What happened", text: "Next to the guess, with the time. Later news goes underneath." },
-  { name: "The money", text: "Every dollar in and every dollar out. Fees count as costs." },
-  { name: "The hours", text: "I don’t pay myself, so you can do that sum yourself." },
+  { name: "My guess", text: "Before anyone sees it, I write down what I think will happen." },
+  { name: "What happened", text: "I put the result next to the guess. If something changes later, I add a note with the date." },
+  { name: "The money", text: "I list what I spent and what it earned, and I count the fees as costs." },
+  { name: "The hours", text: "I post how long it took, because I don’t pay myself for the time." },
 ];
 
 const jsonLd = [
@@ -80,12 +80,12 @@ const jsonLd = [
       <div>
         <h2 id="new-here" class="label text-on-ink">{n === 1 ? "New here? So is everyone." : "New here?"}</h2>
         <p class="mt-3.5 font-serif text-[22px] leading-[1.28] tracking-[-0.01em] md:text-[29px] md:leading-[1.25]">{premise}</p>
-        <p class="mt-3.5 text-[15px] leading-[1.5] text-on-ink md:text-[16px]">{n === 1 ? `This is the first one. There are ${left} to go.` : "The name is a joke. I’m trying to make each one good."}</p>
+        <p class="mt-3.5 text-[15px] leading-[1.5] text-on-ink md:text-[16px]">{n === 1 ? `This is the first one. There are ${left} to go.` : "Hopefully the name ends up being a joke. Ideally each one is good."}</p>
         <p class="mt-3.5"><a href="/about/" class="inline-flex items-center gap-[5px] text-[15px] font-semibold underline-offset-4 hover:underline">The rules<Icon name="arrow-right" size={15} /></a></p>
       </div>
       <div class="flex flex-col gap-3.5">
         <h3 class="text-[18px] font-semibold">{SITE.newsletter ? "One email, on Sundays" : "Following along"}</h3>
-        <p class="text-[15px] leading-[1.5] text-on-ink">{SITE.newsletter ? "What I made that week and what happened to each. Nothing else." : "I post each one when it goes out, and the feed has every page in full."}</p>
+        <p class="text-[15px] leading-[1.5] text-on-ink">{SITE.newsletter ? "It covers what I made that week and what happened to each one." : "I post each one when it goes out, and the feed has every page in full."}</p>
         <Follow dark cta="Sign up" />
       </div>
     </div>
@@ -95,7 +95,7 @@ const jsonLd = [
     <section class="wrap pt-7 md:pt-12" aria-labelledby="news">
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b border-ink pb-3 md:pb-3.5">
         <h2 id="news" class="display text-[26px] md:text-[36px]">Meanwhile, on older days</h2>
-        <p class="text-[15px] text-muted max-md:hidden">Nothing here gets rewritten. News goes underneath, with a date.</p>
+        <p class="text-[15px] text-muted max-md:hidden">I don’t rewrite old pages. When something changes, I add a note with the date.</p>
       </div>
       <News news={news.slice(0, 3)} />
       {news.length > 3 && <p class="mt-3.5"><a href="/updates/" class="link">All {news.length} updates<Icon name="arrow-right" size={15} /></a></p>}
@@ -107,7 +107,7 @@ const jsonLd = [
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-md:border-b max-md:border-ink max-md:pb-3">
         <div>
           <h2 id="days-h" class="display text-[26px] md:text-[44px]">Every day so far</h2>
-          <p class="mt-1.5 text-[15px] text-muted max-md:hidden">{n === 1 ? "That’s one. It’ll look better with more rows." : "US dollars. After costs is money in minus money out. My hours aren’t paid for."}</p>
+          <p class="mt-1.5 text-[15px] text-muted max-md:hidden">{n === 1 ? "That’s one. It’ll look better with more rows." : "Amounts are in US dollars. After costs means money in minus money out, and I don’t pay myself for the hours."}</p>
         </div>
         {n > 2 && <div class="max-md:hidden"><SortToggle /></div>}
       </div>

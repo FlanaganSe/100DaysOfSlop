@@ -47,7 +47,7 @@ export function renderSiteCard(progress?: string) {
           h("div", { borderTop: `2px solid ${C.blue}`, marginTop: 170, paddingTop: 22, fontSize: 38, fontWeight: 600, lineHeight: 1.1, letterSpacing: -1 }, "One new thing a day for 100 days."),
         ]),
       ]),
-      h("div", { borderTop: `2px solid ${C.ink}`, paddingTop: 16, fontSize: 30, justifyContent: "space-between" }, [h("div", {}, "What each one cost and what it made."), progress ? h("div", { ...label, color: C.muted, alignSelf: "center" }, host.toUpperCase()) : null]),
+      h("div", { borderTop: `2px solid ${C.ink}`, paddingTop: 16, fontSize: 30, justifyContent: "space-between" }, [h("div", {}, "I post what each one cost and what it made."), progress ? h("div", { ...label, color: C.muted, alignSelf: "center" }, host.toUpperCase()) : null]),
     ]),
   );
 }
