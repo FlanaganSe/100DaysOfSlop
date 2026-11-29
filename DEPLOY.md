@@ -4,7 +4,7 @@
 
 GitHub Actions (`.github/workflows/deploy.yml`) installs, runs `pnpm build` (type check, build, check
 the built pages), uploads `dist/` to Cloudflare, then runs `pnpm check:live` against
-https://100daysofslop.com. If any step fails the site keeps serving the previous version. A pull
+https://100daysofslop.com and tells Bing and the other IndexNow search engines what changed. If any step fails the site keeps serving the previous version. A pull
 request runs the build and its checks but does not deploy.
 
     git push origin main
@@ -27,6 +27,8 @@ There is no deploy command to run from a laptop on purpose, so what is live alwa
 | HTTPS | Cloudflare SSL/TLS → Edge Certificates → Always Use HTTPS: on | `http://` → `https://` (301). |
 | Response headers | `public/_headers` | Security headers, a year of caching for hashed files, and `noindex` on any `workers.dev` address. |
 | Visitor counts | Cloudflare Web Analytics, added automatically by Cloudflare | No code in this repo. The security policy in `astro.config.ts` allows its script. |
+| Where visitors came from, and clicks | Umami Cloud, free plan (100,000 events a month). The id is `analytics` in `src/lib/site.ts` | Reads `utm_source` and `utm_campaign` on links you post, and counts clicks on the product button, share, follow and Reddit links. It only records on the real domain. |
+| IndexNow | `indexNow` in `src/lib/site.ts`, and the file of the same name in `public/` | `scripts/indexnow.ts` sends pages changed in the last two days. Google does not use it. |
 
 The last three rows before analytics (`www`, HTTPS, token) were set by hand in the Cloudflare
 dashboard on 2026-11-28 and are not in this repo. `pnpm check:live` fails if any of them stops working.
@@ -41,7 +43,9 @@ external CI/CD" → Create token. Then, without pasting it anywhere else:
 ## Turning on the email form
 
 Create a Buttondown newsletter, put its username in `newsletter` in `src/lib/site.ts`, and push.
-Every "Follow along" button becomes an email form. Buttondown is free up to 100 subscribers;
+The email form then appears on the home page, every day page and the rules page, and the button in
+the header reads "Sunday email". Before relying on it, subscribe from a fresh address and check the
+confirmation email, a sent email, a reply and unsubscribing. Buttondown is free up to 100 subscribers;
 sending each day automatically from the RSS feed is a paid add-on. The form has not been tested
 against a real Buttondown account.
 

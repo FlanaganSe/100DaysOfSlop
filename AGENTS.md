@@ -1,6 +1,6 @@
 # 100 Days of Slop
 
-One new business a day for 100 days, each with a page showing what it cost and what it made.
+One new thing a day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
 Live at https://100daysofslop.com. This repo is the whole site.
 
 It is a static Astro site served from Cloudflare as plain files. There is no database, no server code
@@ -35,8 +35,11 @@ Costs that belong to no single day (domain, email tool, AI bills) go in the `000
 `pnpm ledger 000-day-zero spent 10.44 "100daysofslop.com, one year"`. They count in every total. The push deploys it (see `DEPLOY.md`);
 `gh run watch` follows the deploy. A draft leaves no trace on the site.
 
-Adding a folder is the whole job. The home page, the list of projects, the feed, the sitemap, the
-share image and the previous day's "next" link all update themselves.
+Adding a folder is the whole job. The home page, the strip of 100 cells, the list of days, the feed,
+the sitemap, the share image and the previous day's "next" link all update themselves.
+
+Leave `outcome` out until there is a result. The day then shows as "no result yet" (a blue cell) instead
+of as a loss. Add it, with the time, when you know; rewrite it as things change.
 
 ## Record money
 
@@ -83,11 +86,12 @@ The site is written by one person, in the first person, plainly.
 | Command | What it does |
 |---|---|
 | `pnpm dev` | The site with the real content, live-reloading. |
-| `pnpm dev:sample` | The same with the 12 sample projects from `tests/fixtures/projects`, to see a full site. |
+| `pnpm dev:sample` | The same with the 12 sample projects from `tests/fixtures/projects`, to see a full site. The samples span the kinds of thing the site covers; keep it that way. |
 | `pnpm build` | Type-checks, builds to `dist/`, then checks the built pages (`scripts/check-dist.ts`). Run before every push. |
 | `pnpm preview` | Serves `dist/` at http://localhost:8787 the way Cloudflare does. |
-| `pnpm test` | Everything: broken content must fail the build, then both the real and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
-| `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image. |
+| `pnpm test` | Everything: broken content must fail the build, then the real site, a one-day site and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
+| `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image, and that the newest published day in this checkout is the one that is live. |
+| `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
 ## Where things are
 
@@ -97,11 +101,12 @@ The site is written by one person, in the first person, plainly.
 | `src/styles/global.css` | Every colour and font. Change the look here, not page by page. The share images (`src/lib/og.ts`), the wordmark (`src/components/Wordmark.astro`), `theme-color` in `src/layouts/Base.astro` and `src/pages/site.webmanifest.ts` repeat a few of these hex values; change them together. |
 | `src/content.config.ts` | The allowed fields in content files. |
 | `src/lib/data.ts` | Loads projects, adds up money, formats dollars and dates. |
-| `src/pages/` | One file per page type: home, project, list of projects, about, 404, feed, sitemap, share images. |
+| `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `check-live.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`. Plain TypeScript run by Node. |
 | `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
+| `.github/workflows/test.yml` | Runs `pnpm test` when templates, styles, scripts or samples change. It does not block a deploy. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
 | `wrangler.jsonc`, `public/_headers` | Cloudflare settings and response headers. |
 
@@ -113,10 +118,11 @@ The site is written by one person, in the first person, plainly.
 - Sample projects never go in `src/content/projects/`. A build made from the samples carries a red
   banner and fails the check unless `ALLOW_SAMPLE=1` is set, which only the tests do.
 - Do not loosen a check in `scripts/check-dist.ts` or `scripts/test.ts` to get a build through. Fix the cause.
-- The author's name appears only in the footer, the about page and the structured data.
+- The author's full name appears only in the footer, the rules page and the structured data. Elsewhere it is "I'm Sean".
 - Images in a write-up must be files in the project folder (`![alt](./photo.jpg)`). The security policy blocks images from other sites.
 - After publishing, open the new page and its share image (`dist/og/<folder>.jpg`) and look at them.
 - Dates in content files are ISO with an offset or `Z`. Pages show US Central time.
 - TypeScript stays on 5.9: `astro check` does not support 7 yet.
 - The email form appears when `newsletter` in `src/lib/site.ts` is set to a Buttondown username.
-  Until then the button reads "Follow along" and points at the RSS section of the about page.
+  Until then there is no form: the button reads "Follow" and the follow blocks show the three accounts and RSS.
+- "After costs" is the only name for money in minus money out. Do not add a second label for the same number.
