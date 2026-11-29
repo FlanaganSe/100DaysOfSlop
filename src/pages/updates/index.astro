@@ -1,21 +1,16 @@
 ---
 // Every later update, newest first: the page for a returning reader who wants to know what changed.
 import Base from "../../layouts/Base.astro";
-import { day, loadProjects, pad, updatePath } from "../../lib/data";
+import News from "../../components/News.astro";
+import { loadProjects } from "../../lib/data";
 import { SITE } from "../../lib/site";
 const projects = await loadProjects();
 const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at);
 ---
-<Base title={`What happened next: every update | ${SITE.name}`} description={news.length ? `What happened to each project after its day was over: ${news.length} dated updates, newest first.` : "Updates on older projects will be listed here once there are some."} noindex={news.length === 0}>
-  <h1 class="display mt-8 text-[42px]">What happened next</h1>
-  <p class="mt-1 mb-4 text-[15px] text-muted">A project gets one day. Then it either keeps going or it doesn’t, and this is where that gets written down.</p>
-  {news.length ? (
-    <ul>
-      {news.map(({ p, u }) => (
-        <li class="border-b border-rule py-3 text-[17px]">
-          <a href={updatePath(p, u)} class="group flex flex-wrap gap-x-3"><time datetime={u.data.at.toISOString()} class="font-mono text-[14px] leading-[26px] font-medium text-muted">{day(u.data.at)}</time><span class="font-semibold group-hover:underline">{u.data.headline}</span><span class="text-muted">Day {pad(p.day)}, {p.data.title}</span></a>
-        </li>
-      ))}
-    </ul>
-  ) : <p class="text-[18px]">Nothing yet. <a href="/" class="link">Back to the front page</a></p>}
+<Base title={`What happened next: every update | ${SITE.name}`} description={news.length ? `What happened to each thing after its day was over: ${news.length} dated updates, newest first.` : "News about older days will be listed here once there is some."} noindex={news.length === 0}>
+  <div class="wrap pt-8 md:pt-14">
+    <h1 class="display text-[34px] md:text-[48px]">Meanwhile, on older days</h1>
+    <p class="mt-2 border-b border-ink pb-3.5 text-[15px] text-muted">Nothing here gets rewritten. News goes underneath, with a date.</p>
+    {news.length ? <News news={news} /> : <p class="mt-5 text-[18px]">Nothing yet. <a href="/" class="font-semibold text-blue underline-offset-4 hover:underline">Back to the front page</a></p>}
+  </div>
 </Base>

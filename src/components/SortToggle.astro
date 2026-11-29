@@ -1,7 +1,8 @@
 <!-- Hidden until the script runs, so a reader without JavaScript never sees buttons that do nothing. -->
-<div class="inline-flex rounded-[4px] bg-surface p-1" role="group" aria-label="Sort projects" data-sort hidden>
-  <button type="button" data-key="day" aria-pressed="true" class="rounded-[3px] px-3.5 py-1.5 text-[15px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Newest</button>
-  <button type="button" data-key="net" aria-pressed="false" class="rounded-[3px] px-3.5 py-1.5 text-[15px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Most profitable</button>
+<div class="inline-flex rounded-[3px] bg-surface p-[3px]" role="group" aria-label="Sort the days" data-sort hidden>
+  <button type="button" data-key="newest" aria-pressed="true" class="rounded-[2px] px-3 py-2 text-[14px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Newest</button>
+  <button type="button" data-key="most" aria-pressed="false" class="rounded-[2px] px-3 py-2 text-[14px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Made the most</button>
+  <button type="button" data-key="least" aria-pressed="false" class="rounded-[2px] px-3 py-2 text-[14px] font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">Lost the most</button>
 </div>
 <script>
   const group = document.querySelector<HTMLElement>("[data-sort]");
@@ -10,12 +11,13 @@
   if (group && table && body) {
     group.hidden = false;
     const limit = Number(table.dataset.limit) || Infinity;
+    const num = (r: HTMLTableRowElement, k: "day" | "net") => Number(r.dataset[k]);
     group.addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-key]");
       const key = btn?.dataset.key;
       if (!btn || !key) return;
       for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === btn));
-      const rows = [...body.rows].sort((a, b) => Number(b.dataset[key]) - Number(a.dataset[key]) || Number(b.dataset.day) - Number(a.dataset.day));
+      const rows = [...body.rows].sort((a, b) => (key === "most" ? num(b, "net") - num(a, "net") : key === "least" ? num(a, "net") - num(b, "net") : 0) || num(b, "day") - num(a, "day"));
       rows.forEach((r, i) => (r.hidden = i >= limit));
       body.append(...rows);
     });

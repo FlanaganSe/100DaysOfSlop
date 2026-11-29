@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { day as fmtDay, loadProjects, pad, slug, usd, type Project } from "../../lib/data";
+import { loadProjects, net, short, slug, type Project } from "../../lib/data";
 import { renderDayCard, renderSiteCard } from "../../lib/og";
 import { CONTENT_DIR, SITE } from "../../lib/site";
 
@@ -8,8 +8,8 @@ import { CONTENT_DIR, SITE } from "../../lib/site";
 export const getStaticPaths: GetStaticPaths = async () => {
   const projects = await loadProjects();
   return [{ params: { id: "home" }, props: { count: projects[0]?.day ?? 0 } }, ...projects.map((p) => ({ params: { id: p.id }, props: { p } })),
-    // An update gets the project's card with the news as its text, so a shared update shows what changed.
-    ...projects.flatMap((p) => p.updates.map((u) => ({ params: { id: `${p.id}--${slug(u)}` }, props: { p, news: `${fmtDay(u.data.at).replace(/, \d{4}$/, "")}: ${u.data.headline}` } }))),
+    // An update gets its own card, so a shared update shows what changed.
+    ...projects.flatMap((p) => p.updates.map((u) => ({ params: { id: `${p.id}--${slug(u)}` }, props: { p, news: { headline: u.data.headline, at: short(u.data.at) } } }))),
   ];
 };
 
@@ -21,22 +21,22 @@ function coverFile(id: string) {
   return `${dir}/${name}`;
 }
 
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
 export const GET: APIRoute = async ({ props }) => {
   const p = props.p as Project | undefined;
   const count = props.count as number | undefined;
-  const news = props.news as string | undefined;
+  const news = props.news as { headline: string; at: string } | undefined;
   const jpeg = p
     ? await renderDayCard({
-        day: p.day,
-        type: news ? "Update" : p.data.type,
-        title: p.data.title,
-        summary: news ?? p.data.summary,
-        net: usd(p.money.net, true),
+        label: news ? `Day ${p.day} / News, ${news.at}` : `Day ${p.day} of ${SITE.totalDays}`,
+        headline: news ? news.headline : (p.data.headline ?? p.data.title),
+        quiet: news ? p.data.title : `My guess: ${/^I\b/.test(p.data.guess!.text) ? p.data.guess!.text : lower(p.data.guess!.text)}`,
+        loud: news ? undefined : (p.data.outcome?.text ?? "No result yet."),
+        net: net(p.money.net),
         netTone: p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "muted",
-        made: usd(p.money.earned),
-        spent: usd(p.money.spent),
-        coverPath: p.data.cover ? coverFile(p.id) : undefined,
+        coverPath: coverFile(p.id),
       })
-    : await renderSiteCard(count ? `Day ${pad(count)} of ${SITE.totalDays}` : undefined);
+    : await renderSiteCard(count ? `Day ${count} of ${SITE.totalDays}` : undefined);
   return new Response(jpeg, { headers: { "Content-Type": "image/jpeg" } });
 };

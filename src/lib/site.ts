@@ -4,7 +4,7 @@ export const SITE = {
   url: "https://100daysofslop.com",
   tagline: "One new thing a day for 100 days.",
   description:
-    "I’m making one new thing a day for 100 days and putting each in front of strangers. Every day gets a page with what it cost, what it made and how long it took.",
+    "I’m making one new thing a day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
   totalDays: 100,
   author: "Sean Flanagan",
   timeZone: "America/Chicago",
@@ -17,9 +17,13 @@ export const SITE = {
     { name: "YouTube", url: "https://www.youtube.com/channel/UC495ke3kYAtCGEYaE9SgtBQ" },
     { name: "Reddit", url: "https://www.reddit.com/r/100daysofslop/" },
   ],
+  // Named on link previews on X.
+  xHandle: "@flanagse",
   // The folder that holds what the experiment itself costs (domain, email tool, AI bills). It has a
   // ledger.json and no write-up, counts in every total, and is not one of the 100 days.
   overhead: "000-day-zero",
+  // IndexNow key (public: it is also the name of a file in public/). Tells Bing and others a page changed.
+  indexNow: "41dc0016a9443e925549bb257567b5c2",
   // Umami Cloud website id (public: it is in every page). Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
   analytics: process.env.UMAMI_ID ?? "28641582-0e2a-43b1-88eb-798e3ea0b671",
 } as const;

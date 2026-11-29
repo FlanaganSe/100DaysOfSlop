@@ -2,7 +2,7 @@ import rss from "@astrojs/rss";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { render, type CollectionEntry } from "astro:content";
 import type { APIContext } from "astro";
-import { loadProjects, path, updatePath, usd } from "../lib/data";
+import { loadProjects, net, path, updatePath, usd } from "../lib/data";
 import { SITE } from "../lib/site";
 
 // The feed carries each write-up in full. It is what feed readers show and what the email service sends,
@@ -19,10 +19,11 @@ export async function GET(context: APIContext) {
   const items = (
     await Promise.all(
       projects.map(async (p) => {
-        const money = `<p><strong>${usd(p.money.net, true)} cash net</strong>: ${usd(p.money.earned)} made, ${usd(p.money.spent)} spent as of this email. <a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
+        const money = `<p><strong>${net(p.money.net)} after costs</strong>: ${usd(p.money.earned)} made, ${usd(p.money.spent)} spent as of this email. <a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
+        const guess = `<p>My guess: ${p.data.guess!.text}<br><strong>So far: ${p.data.outcome?.text ?? "No result yet."}</strong></p>`;
         const link = p.data.url ? `<p><a href="${p.data.url}">${p.data.action ?? "See it live"}</a></p>` : "";
         return [
-          { title: `Day ${p.day}: ${p.data.headline ?? p.data.title}`, description: `${p.data.summary} Net so far: ${usd(p.money.net, true)}.`, content: `<p>${p.data.summary}</p>${link}${await html(p as unknown as CollectionEntry<"projects">)}${money}`, pubDate: p.data.publishedAt, link: abs(path(p)) },
+          { title: `Day ${p.day}: ${p.data.headline ?? p.data.title}`, description: `${p.data.summary} After costs so far: ${net(p.money.net)}.`, content: `<p>${p.data.summary}</p>${link}${guess}${await html(p as unknown as CollectionEntry<"projects">)}${money}`, pubDate: p.data.publishedAt, link: abs(path(p)) },
           ...(await Promise.all(p.updates.map(async (u) => ({ title: `Day ${p.day} update: ${u.data.headline}`, description: `An update on ${p.data.title}.`, content: `${await html(u)}<p>From <a href="${abs(path(p))}">day ${p.day}, ${p.data.title}</a>.</p>`, pubDate: u.data.at, link: abs(updatePath(p, u)) })))),
         ];
       }),

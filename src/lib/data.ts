@@ -3,11 +3,8 @@ import { SITE } from "./site";
 
 export type Money = { earned: number; spent: number; net: number; asOf?: Date; entries: CollectionEntry<"ledgers">["data"]["entries"] };
 type Entry = CollectionEntry<"projects">;
-export type Project = Omit<Entry, "data"> & { data: Entry["data"] & { publishedAt: Date } } & { day: number; tint: Tint; money: Money; updates: CollectionEntry<"updates">[]; modifiedAt: Date; counts: Count[]; version: string };
+export type Project = Omit<Entry, "data"> & { data: Entry["data"] & { publishedAt: Date } } & { day: number; money: Money; updates: CollectionEntry<"updates">[]; modifiedAt: Date; counts: Count[]; version: string };
 export type Count = { label: string; value: number; at: Date; history: { at: Date; value: number }[] };
-
-const TINTS = ["blue", "lime", "peach", "lilac", "sage"] as const;
-export type Tint = (typeof TINTS)[number];
 
 const ID = /^(\d{3})-[a-z0-9]+(-[a-z0-9]+)*$/;
 const fail = (msg: string): never => {
@@ -80,7 +77,7 @@ async function load(): Promise<Project[]> {
       const modifiedAt = new Date(Math.max(+publishedAt, +(asOf ?? 0), +(mine[0]?.data.at ?? 0), +(readings.at(-1)?.at ?? 0)));
       // Changes whenever the share image would: link previews are cached by address, so the address carries this.
       const version = (earned - spent + 1e9).toString(36) + (+modifiedAt / 1000).toString(36);
-      return { ...p, data: { ...p.data, publishedAt }, day, tint: TINTS[(day - 1) % TINTS.length]!, money: { earned, spent, net: earned - spent, asOf, entries }, updates: mine, modifiedAt, counts, version };
+      return { ...p, data: { ...p.data, publishedAt }, day, money: { earned, spent, net: earned - spent, asOf, entries }, updates: mine, modifiedAt, counts, version };
     })
     .sort((a, b) => b.day - a.day);
 }
@@ -107,13 +104,27 @@ export const updatePath = (p: { id: string }, u: { id: string }) => `/projects/$
 export const pad = (day: number) => String(day).padStart(3, "0");
 export const path = (p: { id: string }) => `/projects/${p.id}/`;
 
-/** 6400 -> "$64", 1150 -> "$11.50". With `signed`, "+$64" or "−$9"; zero is never signed. */
-export function usd(cents: number, signed = false) {
+/** 6400 -> "$64", 1150 -> "$11.50". For amounts inside a sentence. */
+export function usd(cents: number) {
   const abs = Math.abs(cents) / 100;
-  const body = "$" + (Number.isInteger(abs) ? abs.toLocaleString("en-US") : abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-  if (!signed || cents === 0) return (cents < 0 ? "\u2212" : "") + body;
-  return (cents < 0 ? "\u2212" : "+") + body;
+  return (cents < 0 ? "\u2212" : "") + "$" + (Number.isInteger(abs) ? abs.toLocaleString("en-US") : abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }
+/** What is left after costs, always signed and to the cent: "+$14.88", "\u2212$12.00". Zero is "$0.00". */
+export const net = (cents: number) => (cents > 0 ? "+" : cents < 0 ? "\u2212" : "") + "$" + (Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const tone = (cents: number) => (cents > 0 ? "text-profit" : cents < 0 ? "text-loss" : "text-muted");
-export const day = (d: Date) => d.toLocaleDateString("en-US", { timeZone: SITE.timeZone, month: "short", day: "numeric", year: "numeric" });
-export const time = (d: Date) => d.toLocaleTimeString("en-US", { timeZone: SITE.timeZone, hour: "numeric", minute: "2-digit" }) + " CT";
+
+/** How a day went. With no `outcome` written yet it is still waiting, whatever the ledger says. */
+export type Result = "waiting" | "profit" | "loss" | "even";
+export const result = (p: Project): Result => (!p.data.outcome ? "waiting" : p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "even");
+export const fill: Record<Result, string> = { waiting: "bg-blue", profit: "bg-profit", loss: "bg-loss", even: "bg-muted" };
+export const said: Record<Result, string> = { waiting: "no result yet", profit: "made money", loss: "lost money", even: "broke even" };
+
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", { timeZone: SITE.timeZone, ...o });
+/** "Dec 12, 2026" */
+export const day = (d: Date) => fmt(d, { month: "short", day: "numeric", year: "numeric" });
+/** "Dec 12" */
+export const short = (d: Date) => fmt(d, { month: "short", day: "numeric" });
+/** "Dec 12, 8:16 AM", in US Central time. */
+export const stamp = (d: Date) => fmt(d, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+/** "7 hours", "1 hour", "2.5 hours" */
+export const hrs = (n: number) => `${n} ${n === 1 ? "hour" : "hours"}`;

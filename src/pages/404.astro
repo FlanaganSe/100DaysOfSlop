@@ -5,9 +5,9 @@ import { SITE } from "../lib/site";
 const any = (await loadProjects()).length > 0;
 ---
 <Base title={`Page not found | ${SITE.name}`} description="That page doesn’t exist." noindex>
-  <div class="py-20">
+  <div class="wrap py-16 md:py-24">
     <p class="label text-blue">404</p>
-    <h1 class="display mt-3 text-[43px] md:text-[55px]">Page not found</h1>
-    <p class="mt-4 text-[18px]">Nothing lives at this address. {any ? <a class="link" href="/projects/">See the ones that did</a> : <a class="link" href="/">Back to the front page</a>}</p>
+    <h1 class="display mt-4 text-[34px] md:text-[50px]">Nothing got made here</h1>
+    <p class="mt-4 text-[18px]">There is no page at this address. {any ? <a class="font-semibold text-blue underline-offset-4 hover:underline" href="/projects/">See the days that did happen</a> : <a class="font-semibold text-blue underline-offset-4 hover:underline" href="/">Back to the front page</a>}</p>
   </div>
 </Base>

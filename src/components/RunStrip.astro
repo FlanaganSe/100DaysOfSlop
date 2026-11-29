@@ -1,0 +1,17 @@
+---
+// All 100 days as one strip of cells, coloured by how each day went. It is a picture, not navigation:
+// at this size a cell is too small to tap, and the list of days does that job.
+import { fill, loadProjects, net, result, said } from "../lib/data";
+import { SITE } from "../lib/site";
+interface Props { big?: boolean }
+const { big = false } = Astro.props;
+const projects = await loadProjects();
+const byDay = new Map(projects.map((p) => [p.day, p]));
+const latest = projects[0]?.day ?? 0;
+---
+<div class={`flex gap-px md:gap-[2px] ${big ? "h-[10px] md:h-[18px]" : "h-[5px] md:h-[8px]"}`} role="img" aria-label={`${projects.length} of ${SITE.totalDays} days done.`}>
+  {Array.from({ length: SITE.totalDays }, (_, i) => {
+    const p = byDay.get(i + 1);
+    return <span class={`flex-1 ${p ? fill[result(p)] : "bg-rule"} ${p && i + 1 === latest ? "outline outline-1 outline-ink" : ""}`} title={p ? `Day ${p.day}, ${p.data.title}: ${net(p.money.net)}, ${said[result(p)]}` : undefined} />;
+  })}
+</div>

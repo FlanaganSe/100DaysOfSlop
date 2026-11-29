@@ -1,21 +1,29 @@
 ---
-// How a reader keeps up: an email form when SITE.newsletter is set, then the accounts, then RSS.
+// How a reader keeps up: the Sunday email when SITE.newsletter is set, then the accounts and the feed.
+// Without a newsletter there is no form, only the links.
 import { SITE } from "../lib/site";
-interface Props { cta?: string; compact?: boolean }
-const { cta = "Get the weekly tally", compact = false } = Astro.props;
+interface Props {
+  /** On the dark block the links are white. */
+  dark?: boolean;
+  cta?: string;
+  /** A page can hold more than one form; each needs its own field id. */
+  n?: number;
+}
+const { dark = false, cta = "Get the Sunday email", n = 1 } = Astro.props;
+const a = dark ? "font-semibold text-white underline-offset-4 hover:underline" : "font-semibold text-blue underline-offset-4 hover:underline";
 ---
 <div class="flex flex-col gap-3">
   {SITE.newsletter && (
-    <form action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.newsletter}`} method="post" class="flex flex-wrap gap-2">
+    <form action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.newsletter}`} method="post" class="flex h-12 items-center rounded-[3px] border border-ink bg-white pr-[5px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue" data-umami-event="subscribe">
       <input type="hidden" name="embed" value="1" />
-      <label class="sr-only" for="email">Email address</label>
-      <input id="email" name="email" type="email" required autocomplete="email" placeholder="Your email address" class="h-[46px] w-[260px] max-w-full rounded-[3px] border border-muted bg-white px-3.5 text-[15px]" />
-      <button class="btn">{cta}&nbsp;→</button>
+      <label class="sr-only" for={`email-${n}`}>Email address</label>
+      <input id={`email-${n}`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[15px] text-ink outline-none placeholder:text-muted" />
+      <button class="btn-blue">{cta}</button>
     </form>
   )}
-  <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
-    {!compact && <span class="text-muted">{SITE.newsletter ? "One email on Sundays. Or daily on" : "A new one every day on"}</span>}
-    {SITE.accounts.map((a) => <a href={a.url} rel="noopener me" class="link">{a.name}&nbsp;↗</a>)}
-    <a href="/rss.xml" class="link">RSS</a>
+  <p class={`flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] ${dark ? "text-on-ink" : "text-muted"}`}>
+    <span>{SITE.newsletter ? "Or follow on" : "Follow on"}</span>
+    {SITE.accounts.map((acc) => <a href={acc.url} rel="noopener me" class={a} data-umami-event="follow" data-umami-event-on={acc.name}>{acc.name}</a>)}
+    <a href="/rss.xml" class={a}>RSS</a>
   </p>
 </div>

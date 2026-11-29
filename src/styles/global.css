@@ -6,16 +6,16 @@
   --color-paper: #fcfcfa;
   --color-blue: #243fa9;
   --color-wash: #e5ebff;
+  --color-wash-rule: #c5d0f2;
   --color-muted: #546174;
   --color-rule: #d9dde4;
   --color-surface: #eff1f3;
   --color-profit: #18583f;
   --color-loss: #8d3f2a;
-  --color-tint-blue: #cfdcf5;
-  --color-tint-lime: #d8edaa;
-  --color-tint-peach: #f0b99e;
-  --color-tint-lilac: #d7d1e9;
-  --color-tint-sage: #d7e1d7;
+  /* The same three for text on the dark blocks. */
+  --color-on-ink: #a9b3c6;
+  --color-profit-bright: #7fd9a8;
+  --color-loss-bright: #f0a78c;
   --font-serif: var(--font-dm-serif);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-plex-mono);
@@ -25,32 +25,37 @@
   html { color-scheme: light; }
   body { @apply bg-paper font-sans text-ink antialiased; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-blue; }
-  nav[aria-label='Site'] :focus-visible { @apply outline-white; }
+  .on-ink :focus-visible { @apply outline-white; }
+  summary { @apply cursor-pointer list-none; }
+  summary::-webkit-details-marker { display: none; }
 }
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1280px] px-[18px] md:px-[52px]; }
-  .label { @apply font-mono text-[12px] font-medium tracking-[0.8px] uppercase; }
+  .label { @apply font-mono text-[12px] font-medium tracking-[0.8px] uppercase max-md:text-[11px]; }
   .label-sm { @apply font-mono text-[11px] font-medium tracking-[0.8px] uppercase; }
   .display { @apply font-serif leading-[1.05] tracking-[-0.02em]; }
-  .stat { @apply mt-1 font-mono text-[28px] font-semibold tracking-[-0.03em] md:text-[34px]; }
-  .btn { @apply inline-flex h-[46px] items-center rounded-[3px] bg-ink px-[18px] text-[15px] font-semibold text-white hover:bg-blue; }
-  .link { @apply font-semibold text-blue underline-offset-4 hover:underline; }
-  .prose p, .prose ul, .prose ol { @apply my-4 text-[18px] leading-[1.6]; }
+  .num { @apply font-mono font-semibold tracking-[-0.03em] whitespace-nowrap; }
+  .btn { @apply inline-flex h-[46px] items-center justify-center gap-2 rounded-[3px] bg-ink px-[18px] text-[15px] font-semibold text-white hover:bg-blue; }
+  .btn-blue { @apply inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-[3px] bg-blue px-[14px] text-[15px] font-semibold text-white hover:bg-ink; }
+  .link { @apply inline-flex items-center gap-[5px] text-[15px] font-semibold text-blue underline-offset-4 hover:underline; }
+  .prose p, .prose ul, .prose ol { @apply my-5 text-[17px] leading-[1.6] md:text-[18px] md:leading-[1.65]; }
+  .prose > :first-child { @apply mt-0; }
+  .prose > :last-child { @apply mb-0; }
   .prose ul { @apply list-disc pl-6; }
   .prose ol { @apply list-decimal pl-6; }
-  .prose h2 { @apply mt-10 mb-2 font-serif text-[29px] tracking-[-0.02em]; }
+  .prose h2 { @apply mt-10 mb-2 font-serif text-[24px] leading-[1.25] tracking-[-0.01em] md:text-[30px]; }
   .prose h3 { @apply mt-8 mb-1 text-[20px] font-semibold; }
   .prose a { @apply text-blue underline underline-offset-4; }
   .prose { overflow-wrap: break-word; }
   /* Code and tables wrap instead of scrolling sideways, so nothing needs a scrollbar on a phone. */
-  .prose pre { @apply my-4 rounded-[3px] bg-surface p-4 text-[14px] whitespace-pre-wrap; }
+  .prose pre { @apply my-5 rounded-[3px] bg-surface p-4 text-[14px] whitespace-pre-wrap; }
   .prose pre code { @apply bg-transparent p-0; }
-  .prose table { @apply my-4 w-full text-[16px]; }
+  .prose table { @apply my-5 w-full text-[16px]; }
   .prose th, .prose td { @apply border-b border-rule py-2 pr-3 text-left align-top; }
   /* A video in a write-up fills the column at 16:9 instead of the browser's 300 x 150 default. */
   .prose iframe { @apply my-6 aspect-video h-auto w-full border-0; }
-  .prose img { @apply my-6 h-auto max-w-full; }
-  .prose blockquote { @apply my-4 border-l-2 border-blue pl-4 text-muted; }
+  .prose img { @apply my-6 h-auto max-w-full border border-rule; }
+  .prose blockquote { @apply my-5 border-l-2 border-blue pl-4 text-muted; }
   .prose code { @apply rounded-[3px] bg-surface px-1 font-mono text-[0.9em]; }
 }

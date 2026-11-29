@@ -1,0 +1,33 @@
+---
+// A list of money in and out, newest first. Past four entries the older ones fold away.
+import { net, short, type Money } from "../lib/data";
+interface Props { money: Money }
+const { money } = Astro.props;
+const SHOWN = 4;
+const entries = [...money.entries].reverse();
+const all = entries.length <= SHOWN;
+const head = all ? entries : entries.slice(0, SHOWN - 1);
+const rest = all ? [] : entries.slice(SHOWN - 1);
+---
+{[head, rest].map((rows, i) => {
+  if (!rows.length) return null;
+  const table = (
+    <table class="w-full text-[15px] leading-[1.35]">
+      <tbody>
+        {rows.map((e) => (
+          <tr class="border-t border-wash-rule">
+            <td class="w-[72px] py-3 align-top font-mono text-[13px] leading-[20px] whitespace-nowrap text-muted">{short(e.at)}</td>
+            <td class="py-3">{e.note}</td>
+            <td class={`num py-3 pl-3 text-right align-top text-[15px] ${e.kind === "earned" ? "text-profit" : "text-loss"}`}>{net(e.kind === "earned" ? e.cents : -e.cents)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  return i === 0 ? table : (
+    <details class="group border-t border-wash-rule">
+      <summary class="link py-3 text-[14px] group-open:hidden">Show all {entries.length} entries</summary>
+      {table}
+    </details>
+  );
+})}

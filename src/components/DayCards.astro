@@ -1,0 +1,23 @@
+---
+// Picture cards for a few recent days. Wide screens only; on a phone the list below does the job.
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import { net, pad, path, tone, type Project } from "../lib/data";
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+---
+<ul class="grid grid-cols-3 gap-6 max-md:hidden">
+  {projects.map((p) => (
+    <li class="relative flex min-w-0 flex-col gap-3.5">
+      <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[400, 800]} sizes="(min-width: 1280px) 376px, 30vw" loading="lazy" class="h-[240px] w-full border border-ink object-cover object-top" />
+      <p class="flex items-end justify-between gap-3">
+        <span class="flex min-w-0 items-baseline gap-2.5"><span class="font-mono text-[13px] text-muted">{pad(p.day)}</span><a href={path(p)} class="display truncate text-[28px] after:absolute after:inset-0 hover:text-blue">{p.data.title}</a></span>
+        <span class={`num text-[20px] ${tone(p.money.net)}`}>{net(p.money.net)}</span>
+      </p>
+      <p class="line-clamp-2 text-[16px] leading-[1.5]">{p.data.summary}</p>
+      <p class="mt-auto flex items-center gap-2.5 border-t border-rule pt-2.5 text-[14px] text-muted">
+        <span class="label-sm">Guess</span><span class="truncate">{p.data.guess!.text}</span><Icon name="arrow-right" size={13} class="shrink-0" /><span class="sr-only">then</span><span class={`truncate ${p.data.outcome ? "font-semibold text-ink" : ""}`}>{p.data.outcome?.text ?? "No result yet."}</span>
+      </p>
+    </li>
+  ))}
+</ul>

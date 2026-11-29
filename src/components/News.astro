@@ -1,0 +1,21 @@
+---
+// Rows of later news about older days, each linking to the update's own page.
+import { short, updatePath, type Project } from "../lib/data";
+import type { CollectionEntry } from "astro:content";
+interface Props { news: { p: Project; u: CollectionEntry<"updates"> }[] }
+const { news } = Astro.props;
+---
+<ul>
+  {news.map(({ p, u }) => (
+    <li class="border-b border-rule">
+      <a href={updatePath(p, u)} class="group grid gap-x-5 gap-y-1 py-3.5 md:grid-cols-[72px_minmax(0,1fr)_auto] md:py-[18px]">
+        <span class="label text-muted md:pt-[7px]"><time datetime={u.data.at.toISOString()}>{short(u.data.at)}</time><span class="md:hidden">&nbsp;&nbsp;/&nbsp;&nbsp;Day {p.day}, {p.data.title}</span></span>
+        <span>
+          <span class="block font-serif text-[20px] leading-[1.2] tracking-[-0.01em] group-hover:text-blue md:text-[24px]">{u.data.headline}</span>
+          {u.body && <span class="mt-[3px] line-clamp-2 text-[16px] leading-[1.5] text-muted">{u.body.trim().split(/\n\s*\n/)[0]}</span>}
+        </span>
+        <span class="pt-2 text-[14px] font-semibold text-blue max-md:hidden">Day {p.day}, {p.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ul>

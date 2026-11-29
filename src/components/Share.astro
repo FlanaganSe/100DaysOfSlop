@@ -1,15 +1,31 @@
 ---
-// With JavaScript: the phone's share sheet, or copy the link. If both fail, the address appears so it can be copied by hand.
+// Sending a page to someone. With JavaScript: the phone's share sheet, or the link is copied.
+// Without it, or when copying is refused, the address is on the page to copy by hand.
+//   <Share url text />        a link, for the top of a page
+//   <Share url text box />    the sentence, the address and a Copy button
 import Icon from "./Icon.astro";
-interface Props { url: string; title: string; label?: string }
-const { url, title, label = "Share" } = Astro.props;
+interface Props { url: string; text: string; box?: boolean; label?: string }
+const { url, text, box = false, label = "Send it to someone" } = Astro.props;
+const shown = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const intent = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 ---
-<a href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} rel="noopener" data-share data-url={url} data-title={title} class="link inline-flex items-center gap-1.5"><span data-share-label>{label}</span><Icon name="arrow-up-right" size={16} /></a>
+{box ? (
+  <div class="flex flex-col gap-2.5">
+    <p class="text-[15px] leading-[1.5]">“{text}”</p>
+    <div class="flex h-[42px] items-center justify-between gap-2 rounded-[3px] bg-surface pr-1 pl-3">
+      <span class="truncate font-mono text-[13px] select-all" data-share-address>{shown}</span>
+      <button type="button" hidden data-share data-copy data-url={url} data-text={text} data-umami-event="share" class="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[2px] bg-ink px-3 text-[13px] font-semibold text-white hover:bg-blue"><Icon name="copy" size={13} /><span data-share-label>Copy</span></button>
+    </div>
+  </div>
+) : (
+  <a href={intent} rel="noopener" data-share data-url={url} data-text={text} data-umami-event="share" class="link"><span data-share-label>{label}</span><Icon name="share" size={15} /></a>
+)}
 <script>
-  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-share]")) {
-    a.addEventListener("click", async (e) => {
-      const { url, title } = a.dataset;
-      const label = a.querySelector<HTMLElement>("[data-share-label]");
+  for (const el of document.querySelectorAll<HTMLElement>("[data-share]")) {
+    el.hidden = false;
+    el.addEventListener("click", async (e) => {
+      const { url, text } = el.dataset;
+      const label = el.querySelector<HTMLElement>("[data-share-label]");
       if (!url || !label) return;
       e.preventDefault();
       const say = (t: string) => {
@@ -18,18 +34,25 @@ const { url, title, label = "Share" } = Astro.props;
         setTimeout(() => (label.textContent = old), 1500);
       };
       try {
-        if (navigator.share) return await navigator.share({ url, title });
+        // The Copy button always copies. The link opens the share sheet where there is one.
+        if (navigator.share && !("copy" in el.dataset)) return await navigator.share({ url, text });
         await navigator.clipboard.writeText(url);
-        say("Link copied");
+        say(el.dataset.copy === undefined ? "Link copied" : "Copied");
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
-        const box = document.createElement("input");
-        box.readOnly = true;
-        box.value = url;
-        box.setAttribute("aria-label", "Link to copy");
-        box.className = "h-[36px] w-[260px] max-w-full rounded-[3px] border border-muted bg-white px-2 font-mono text-[13px]";
-        a.replaceWith(box);
-        box.select();
+        // Copying was refused: put the address where it can be copied by hand.
+        const address = el.parentElement?.querySelector<HTMLElement>("[data-share-address]");
+        if (address) {
+          getSelection()?.selectAllChildren(address);
+          return say("Select it");
+        }
+        const field = document.createElement("input");
+        field.readOnly = true;
+        field.value = url;
+        field.setAttribute("aria-label", "Link to copy");
+        field.className = "h-[36px] w-[260px] max-w-full rounded-[3px] border border-muted bg-white px-2 font-mono text-[13px]";
+        el.replaceWith(field);
+        field.select();
       }
     });
   }

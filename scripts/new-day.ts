@@ -22,7 +22,6 @@ writeFileSync(
 title: ${JSON.stringify(title)}
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
-icon: circle-dot
 url: "TODO where a stranger can use or buy it; at the least, the GitHub repo"
 hours: 0
 guess: { text: "TODO what I think will happen", at: ${new Date().toISOString()} }

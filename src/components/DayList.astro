@@ -1,0 +1,68 @@
+---
+// Every day as a table: what it was, the guess beside what happened, the hours and what was left after costs.
+// On a phone each row folds to the name, the guess and the money.
+import Icon from "./Icon.astro";
+import { fill, net, pad, path, result, said, tone, type Money, type Project } from "../lib/data";
+interface Props {
+  projects: Project[];
+  limit?: number;
+  /** The running costs and the grand total, as the last two rows. */
+  overhead?: Money;
+  total?: { net: number; hours: number };
+}
+const { projects, limit, overhead, total } = Astro.props;
+const th = "py-2.5 text-left font-medium";
+---
+<table class="w-full table-fixed border-collapse text-left" data-index data-limit={limit}>
+  <thead class="label-sm bg-surface text-muted max-md:sr-only">
+    <tr>
+      <th scope="col" class={`${th} w-[72px] pl-3`}>Day</th>
+      <th scope="col" class={th}>What I made</th>
+      <th scope="col" class={`${th} w-[166px] max-lg:hidden`}>Kind</th>
+      <th scope="col" class={`${th} w-[286px] max-lg:hidden`}>Guess, then what happened</th>
+      <th scope="col" class={`${th} w-[66px] text-right`}>Hours</th>
+      <th scope="col" class={`${th} w-[118px] pr-3 text-right`}>After costs</th>
+    </tr>
+  </thead>
+  <tbody>
+    {projects.map((p, i) => {
+      const r = result(p);
+      return (
+        <tr class="border-b border-rule max-md:relative max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-2.5 max-md:py-[13px]" data-day={p.day} data-net={p.money.net} hidden={limit !== undefined && i >= limit}>
+          <td class="font-mono text-[13px] whitespace-nowrap text-muted max-md:row-span-2 md:py-[15px] md:pl-3 md:text-[14px]"><span class={`mr-2 inline-block size-2 ${fill[r]}`} /><span class="sr-only">Day </span>{pad(p.day)}<span class="sr-only">, {said[r]}</span></td>
+          <th scope="row" class="truncate font-normal max-md:col-start-2 md:py-[15px] md:pr-4">
+            <a href={path(p)} class="text-[16px] font-semibold hover:text-blue max-md:after:absolute max-md:after:inset-0 md:text-[17px]">{p.data.title}</a>
+            <span class="ml-2 text-[15px] text-muted max-md:hidden">{p.data.summary}</span>
+          </th>
+          <td class="truncate pr-4 text-[14px] text-muted max-lg:hidden">{p.data.type}</td>
+          <td class="pr-4 text-[13px] text-muted max-md:col-start-2 max-md:row-start-2 md:text-[14px] md:max-lg:hidden">
+            <span class="flex items-center gap-1.5"><span class="min-w-[25%] truncate">{p.data.guess!.text}</span><Icon name="arrow-right" size={12} class="shrink-0" /><span class="sr-only">then</span><span class={`max-w-[70%] shrink-0 truncate ${p.data.outcome ? "md:font-semibold md:text-ink" : ""}`}>{p.data.outcome?.text ?? "No result yet."}</span></span>
+          </td>
+          <td class="text-right font-mono text-[14px] whitespace-nowrap text-muted max-md:hidden">{p.data.hours} h<span class="sr-only">ours</span></td>
+          <td class={`num text-right text-[15px] max-md:col-start-3 max-md:row-span-2 max-md:row-start-1 md:pr-3 md:text-[16px] ${tone(p.money.net)}`}>{net(p.money.net)}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+  {total && (
+    <tfoot>
+      {overhead && overhead.entries.length > 0 && (
+        <tr class="bg-surface max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-2.5 max-md:px-2 max-md:py-[13px]">
+          <td class="font-mono text-[13px] whitespace-nowrap text-muted md:py-[15px] md:pl-3 md:text-[14px]"><span class={`mr-2 inline-block size-2 ${overhead.net < 0 ? "bg-loss" : "bg-muted"}`} />000</td>
+          <th scope="row" class="truncate font-normal md:py-[15px] md:pr-4">
+            <a href="/about/#day-0" class="text-[16px] font-semibold hover:text-blue md:text-[17px]">Day 0</a>
+            <span class="ml-2 text-[15px] text-muted max-md:hidden">What it costs to run this at all</span>
+          </th>
+          <td class="max-lg:hidden"></td><td class="max-lg:hidden"></td><td class="max-md:hidden"></td>
+          <td class={`num text-right text-[15px] md:pr-3 md:text-[16px] ${tone(overhead.net)}`}>{net(overhead.net)}</td>
+        </tr>
+      )}
+      <tr class="border-b border-ink max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:py-[14px]">
+        <th scope="row" colspan="2" class="py-4 pl-3 text-[16px] font-semibold max-md:py-0 max-md:pl-0 md:text-[17px]">All of it, so far</th>
+        <td class="max-lg:hidden"></td><td class="max-lg:hidden"></td>
+        <td class="text-right font-mono text-[14px] whitespace-nowrap text-muted max-md:hidden">{total.hours} h<span class="sr-only">ours</span></td>
+        <td class={`num text-right text-[15px] md:pr-3 md:text-[16px] ${tone(total.net)}`}>{net(total.net)}</td>
+      </tr>
+    </tfoot>
+  )}
+</table>

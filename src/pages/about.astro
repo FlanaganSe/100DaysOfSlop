@@ -1,34 +1,64 @@
 ---
 import Base from "../layouts/Base.astro";
 import Follow from "../components/Follow.astro";
+import Ledger from "../components/Ledger.astro";
+import { loadOverhead, net, tone } from "../lib/data";
 import { SITE } from "../lib/site";
 const url = new URL("/about/", Astro.site);
-const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url } }];
+const overhead = await loadOverhead();
+const feed = new URL("/rss.xml", Astro.site).href;
+const rules = [
+  { name: "It has to ship.", text: "By midnight a stranger can use it, order it or buy it. A waitlist doesn’t count. Neither does an email asking whether anyone would want it. If I miss a day, the next one takes its number. A hundred things, however long that takes." },
+  { name: "I guess first.", text: "Before each one goes out I write down what I think will happen, with the time. The guess stays on the page next to what actually happened." },
+  { name: "I post the money.", text: "Every dollar in and every dollar out, with a date. A sale counts in full when it happens. The fees go in as costs." },
+  { name: "I post the hours too.", text: "I don’t pay myself, so the numbers look better than they are. The hours are there so you can do that sum yourself." },
+  { name: "The flops stay up.", text: "A day that makes $0 gets a page that says $0. If something changes later, I add a note underneath with the date. I don’t go back and fix the story." },
+];
+const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url, sameAs: [SITE.accounts[0].url, SITE.accounts[1].url, "https://github.com/FlanaganSe"] } }];
+const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
-<Base title={`About | ${SITE.name}`} description="I’m starting a new business every day for 100 days. Here are the rules, how I count the money, and who I am." jsonLd={jsonLd}>
-  <article class="prose mx-auto max-w-[720px] py-8">
-    <p class="label text-blue">About</p>
-    <h1 class="display mt-3 text-[43px] md:text-[55px]">One new business a day, for 100 days</h1>
-    <p>Every day for 100 days I start something new and try to get a stranger to pay for it. An app, a 3D print, an eBay flip, a cold email, an affiliate page.</p>
-    <p>Most of them will probably lose money. A few might not, and I’d like to find out which.</p>
+<Base title={`The rules | ${SITE.name}`} description="I’m making one new thing a day for 100 days. Here are the five rules, how I count the money, why it’s called slop and who I am." jsonLd={jsonLd}>
+  <article class="wrap pt-8 md:pt-14">
+    <div class="mx-auto flex max-w-[760px] flex-col gap-10">
+      <div>
+        <h1 class="display text-[34px] md:text-[48px]">One new thing a day, for 100 days</h1>
+        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}. I write software for a living, and for years I’ve had a list of things I meant to build and didn’t. This is me working through the list with a deadline too short to stall on.</p>
+        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">Some will be apps. Some will be things you can hold. Some will be me doing a job for someone. Most will lose money. I’d like to find out which ones don’t.</p>
+      </div>
 
-    <h2>The rules</h2>
-    <ol>
-      <li><strong>It has to be for sale.</strong> A day counts once the thing is live and someone could give it money.</li>
-      <li><strong>I post the money.</strong> Made means the money reached my account. Spent means I paid for something. Each project’s page lists every entry with its date.</li>
-      <li><strong>I don’t count my time.</strong> That makes the numbers look better than they are. Keep it in mind when something shows a $9 profit.</li>
-      <li><strong>The flops stay up.</strong> I leave the ones that fail where they are. If something changes later, I add a dated note instead of editing the page.</li>
-    </ol>
+      <section aria-labelledby="rules">
+        <h2 id="rules" class="display border-b border-ink pb-3.5 text-[26px] md:text-[32px]">The rules</h2>
+        <ol>
+          {rules.map((r, i) => (
+            <li class="flex gap-4 border-b border-rule py-[22px] md:gap-6">
+              <span class="w-8 shrink-0 font-serif text-[32px] leading-none text-blue md:w-10 md:text-[40px]" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="font-serif text-[22px] leading-[1.08] tracking-[-0.01em] md:text-[26px]">{r.name}</h3>
+                <p class="mt-1.5 text-[17px] leading-[1.6] md:text-[18px]">{r.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-    <h2>Why “slop”</h2>
-    <p>Because a business built in a day, with a lot of help from AI, isn’t going to be polished, and I’d rather say so up front. This site is built the same way. <a href={SITE.repo} rel="noopener">The code is public</a>.</p>
+      <section aria-labelledby="why">
+        <h2 id="why" class="display text-[26px] md:text-[32px]">Why “slop”</h2>
+        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call things made quickly with AI, and that is how these are made. I use AI for nearly all of it: the code, some of the writing, most of the mistakes. I’d rather say so here than have you work it out.</p>
+        <p class="mt-5 text-[17px] leading-[1.65] md:text-[18px]">So the name is a joke at my own expense. I’m still trying to make each one good. You can tell me whether I managed.</p>
+      </section>
 
-    <h2>Who’s doing this</h2>
-    <p>I’m {SITE.author}. It’s just me.</p>
+      <section id="day-0" class="scroll-mt-4 bg-wash p-[18px] md:p-6" aria-labelledby="day-0-h">
+        <h2 id="day-0-h" class="label flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-blue"><span>Day 0&nbsp;&nbsp;/&nbsp;&nbsp;What it costs to run this at all</span><span class={`num text-[18px] tracking-[-0.03em] ${tone(overhead.net)}`}>{net(overhead.net)}</span></h2>
+        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "These don’t belong to any one day, so they get their own list. They count in the total at the top of the site." : "The domain, the tools and the AI bills don’t belong to any one day, so they get their own list. Nothing is on it yet."}</p>
+        <Ledger money={overhead} />
+      </section>
 
-    <h2 id="follow" class="scroll-mt-4">Following along</h2>
-    <p>A new page goes up every day. {SITE.newsletter ? "You can get each one by email, or use the RSS feed." : "For now the way to keep up is the RSS feed."} It has every day, plus any later news on older projects. Paste this address into a feed reader such as Feedly or NetNewsWire:</p>
-    <p><a href="/rss.xml"><code>{new URL("/rss.xml", Astro.site).href}</code></a></p>
+      <section id="follow" class="scroll-mt-4 border-t border-ink pt-7" aria-labelledby="follow-h">
+        <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
+        <p class="mt-3.5 mb-3.5 text-[17px] leading-[1.65] md:text-[18px]">{SITE.newsletter ? "The easiest way is the Sunday email: what I made that week and what happened to each. If you’d rather see each one as it goes out, I post them on X, YouTube and Reddit." : "I post each one on X, YouTube and Reddit when it goes out."}</p>
+        <div class="max-w-[440px]"><Follow /></div>
+        <p class="mt-5 text-[15px] leading-[1.6] text-muted">The feed has every page in full. Paste <a href="/rss.xml" class={a}>{feed.replace("https://", "")}</a> into a feed reader. Every number on the site is also in <a href="/data.json" class={a}>one file</a>, if you want to check my sums, and <a href={SITE.repo} rel="noopener" class={a}>the code for this site</a> is public.</p>
+      </section>
+    </div>
   </article>
-  {SITE.newsletter && <div class="mx-auto max-w-[720px]"><Follow /></div>}
 </Base>

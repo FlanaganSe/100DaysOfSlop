@@ -21,8 +21,6 @@ const projects = defineCollection({
       type: z.string().min(2).max(24),
       // Set by `pnpm ship` when the day goes live. A draft has none.
       publishedAt: z.coerce.date().optional(),
-      // Any icon name from lucide.dev/icons.
-      icon: z.string().regex(/^[a-z0-9-]+$/),
       status: z.enum(["running", "ended"]).default("running"),
       cover: z.strictObject({ src: image(), alt: z.string().min(10), caption: z.string().max(80).optional() }).optional(),
       // Where a reader can see or buy the thing.
@@ -37,7 +35,8 @@ const projects = defineCollection({
       links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
       // What I expected, written before it went out, and when I wrote it. Stays on the page for good.
       guess: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),
-      // What actually happened, in the same plain terms as the guess. Rewrite it as things change; `at` is when it was last true.
+      // What actually happened, in the same plain terms as the guess. Leave it out until there is a result: the day shows as
+      // "no result yet". Rewrite it as things change; `at` is when it was last true.
       outcome: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),
       // One sentence a reader could send a friend: "He built an app that nags your clients until they pay. Three people bought it."
       shareLine: z.string().min(20).max(120).optional(),
