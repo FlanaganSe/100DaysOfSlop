@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-07T16:00:00.000Z",
+      "kind": "spent",
+      "cents": 2400,
+      "note": "Sample bandanas, two designs",
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-07T17:01:00.000Z",
+      "kind": "earned",
+      "cents": 1800,
+      "note": "One bandana",
+      "source": "etsy"
+    },
+    {
+      "at": "2026-12-07T18:02:00.000Z",
+      "kind": "spent",
+      "cents": 600,
+      "note": "Printing and Etsy fees on one order",
+      "source": "manual"
+    }
+  ]
+}

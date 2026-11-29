@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-02T16:00:00.000Z",
+      "kind": "spent",
+      "cents": 900,
+      "note": "Text-message credit",
+      "source": "manual"
+    }
+  ]
+}

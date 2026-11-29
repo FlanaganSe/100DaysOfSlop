@@ -1,29 +1,22 @@
 ---
 title: "Tab Nap"
-summary: "A Chrome extension that puts tabs to sleep after an hour. I charged $3 for it and six people paid."
-type: Browser extension
-icon: moon
-publishedAt: 2026-12-03T15:00:00.000Z
+summary: "A browser extension that closes your tabs at 6pm and gives them back at 9am. It costs $3 and six people bought it."
+type: "Browser extension"
+publishedAt: 2026-12-03T20:10:00.000Z
+url: https://example.com/tab-nap
+action: "Install it"
+headline: "I made an extension that closes your tabs at 6pm"
+hours: 6
 cover:
   src: ./cover.jpg
-  alt: "A sample photo standing in for this project"
-url: https://example.com/tab-nap
-guess: { text: "Two sales, both to people I know.", at: 2026-12-03T13:00:00.000Z }
-hours: 5
+  alt: "A sample picture standing in for Tab Nap"
+guess: { text: "50 installs.", at: 2026-12-03T14:16:00.000Z }
+outcome: { text: "212 installs.", at: 2026-12-04T15:02:00.000Z }
 ---
 
-## What I made
+## I had 94 tabs open when I started and that was the whole brief.
 
-Test write-up for day 3. On the real site this is where I say what I built and how long it took.
+Sample write-up for day 3. On the real site this is where I say what I made, who it was for and what a stranger can do with it today.
 
-## Who I showed it to
+This paragraph pads the sample write-up so it clears the minimum length the build asks of a real day. It says nothing true and exists only in the test fixtures. A real write-up opens with the one detail I could not have written the day before, then says who saw the thing and what they did about it, and ends with what I would change.
 
-Where it was listed, who saw it and what they said.
-
-## What I'd do differently
-
-- One thing
-- Another thing
-
-
-This paragraph pads the sample write-up so it clears the minimum length the build now asks of a real day. It says nothing true and exists only in the test fixtures. A real write-up would open with the one detail I could not have written the day before, then say who saw the thing and what they did about it.

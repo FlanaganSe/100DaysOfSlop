@@ -1,0 +1,22 @@
+{
+  "readings": [
+    {
+      "at": "2026-12-10T21:00:00.000Z",
+      "label": "Installs",
+      "value": 40,
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-11T21:01:00.000Z",
+      "label": "Installs",
+      "value": 90,
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-11T21:02:00.000Z",
+      "label": "Stars",
+      "value": 12,
+      "source": "manual"
+    }
+  ]
+}

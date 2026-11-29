@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-05T16:00:00.000Z",
+      "kind": "earned",
+      "cents": 1600,
+      "note": "Four sheets at $4",
+      "source": "gumroad"
+    },
+    {
+      "at": "2026-12-05T17:01:00.000Z",
+      "kind": "spent",
+      "cents": 500,
+      "note": "Gumroad fees and label paper",
+      "source": "manual"
+    }
+  ]
+}

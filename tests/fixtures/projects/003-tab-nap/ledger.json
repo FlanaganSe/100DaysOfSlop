@@ -6,6 +6,20 @@
       "cents": 1800,
       "note": "Six $3 licences",
       "source": "stripe"
+    },
+    {
+      "at": "2026-12-03T17:01:00.000Z",
+      "kind": "spent",
+      "cents": 600,
+      "note": "Refund: two licences",
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-03T18:02:00.000Z",
+      "kind": "earned",
+      "cents": 600,
+      "note": "Two more licences",
+      "source": "stripe"
     }
   ]
 }

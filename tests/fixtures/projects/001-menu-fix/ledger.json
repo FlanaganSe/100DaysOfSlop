@@ -3,8 +3,8 @@
     {
       "at": "2026-12-01T16:00:00.000Z",
       "kind": "spent",
-      "cents": 1200,
-      "note": "Domain for the demo page",
+      "cents": 1400,
+      "note": "Printing two copies of the menu",
       "source": "manual"
     }
   ]

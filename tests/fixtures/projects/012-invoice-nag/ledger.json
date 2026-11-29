@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-12T16:00:00.000Z",
+      "kind": "spent",
+      "cents": 1044,
+      "note": "invoicenag.com, one year",
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-12T17:01:00.000Z",
+      "kind": "earned",
+      "cents": 1800,
+      "note": "Two sales",
+      "source": "stripe"
+    },
+    {
+      "at": "2026-12-12T18:02:00.000Z",
+      "kind": "spent",
+      "cents": 168,
+      "note": "Stripe fees on three sales",
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-12T19:03:00.000Z",
+      "kind": "earned",
+      "cents": 900,
+      "note": "Third sale",
+      "source": "stripe"
+    }
+  ]
+}
