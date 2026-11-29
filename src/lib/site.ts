@@ -16,6 +16,8 @@ export const SITE = {
     { name: "X", handle: "@100daysofslop", url: "https://x.com/100daysofslop" },
     { name: "YouTube", handle: "@100daysofslop", url: "https://www.youtube.com/@100daysofslop" },
   ],
+  // Umami website id. Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
+  analytics: process.env.UMAMI_ID ?? "",
 } as const;
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.

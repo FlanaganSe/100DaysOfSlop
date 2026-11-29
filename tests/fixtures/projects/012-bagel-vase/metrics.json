@@ -1,0 +1,28 @@
+{
+  "readings": [
+    {
+      "at": "2026-12-12T20:00:00.000Z",
+      "label": "Etsy views",
+      "value": 120,
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-13T20:00:00.000Z",
+      "label": "Etsy views",
+      "value": 412,
+      "source": "etsy"
+    },
+    {
+      "at": "2026-12-13T20:00:00.000Z",
+      "label": "Favourites",
+      "value": 19,
+      "source": "manual"
+    },
+    {
+      "at": "2026-12-13T21:00:00.000Z",
+      "label": "Sold",
+      "value": 5,
+      "source": "manual"
+    }
+  ]
+}

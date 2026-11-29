@@ -15,7 +15,9 @@
     "test": "node scripts/test.ts",
     "new": "node scripts/new-day.ts",
     "ledger": "node scripts/ledger.ts",
-    "check:live": "node scripts/check-live.ts"
+    "check:live": "node scripts/check-live.ts",
+    "ship": "node scripts/ship.ts",
+    "metric": "node scripts/metric.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

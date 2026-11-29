@@ -8,7 +8,7 @@ import Share from "../components/Share.astro";
 import SortToggle from "../components/SortToggle.astro";
 import Wordmark from "../components/Wordmark.astro";
 import exampleCover from "../assets/example-day.jpg";
-import { day as fmtDay, loadProjects, pad, path, time, tone, totals, usd } from "../lib/data";
+import { day as fmtDay, loadProjects, pad, path, time, tone, totals, updatePath, usd } from "../lib/data";
 import { SITE } from "../lib/site";
 
 const projects = await loadProjects();
@@ -27,12 +27,6 @@ const rules = [
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
-  ...(projects.length
-    ? [{
-        "@context": "https://schema.org", "@type": "ItemList", name: "Projects", numberOfItems: projects.length,
-        itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.data.title, url: new URL(path(p), Astro.site) })),
-      }]
-    : []),
 ];
 ---
 <Base title={`${SITE.name}: one new business a day for 100 days`} description={SITE.description} jsonLd={jsonLd} masthead={false}>
@@ -96,7 +90,7 @@ const jsonLd = [
       </div>
 
       <section class="mt-6 grid items-start gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_auto]">
-        <p class="max-w-[640px] text-[18px] leading-[1.5]"><strong>New here?</strong> I’m Sean, a software engineer with a 3D printer. Every day for 100 days I ship one new thing a stranger can use or buy, and post what it cost and what it made. <a href="/about/" class="link">The rules&nbsp;→</a></p>
+        <p class="max-w-[640px] text-[18px] leading-[1.5]"><strong>New here?</strong> I’m Sean. Every day for 100 days I ship one new thing a stranger can use or buy, and post what it cost and what it made. <a href="/about/" class="link">The rules&nbsp;→</a></p>
         <Follow />
       </section>
 
@@ -106,7 +100,7 @@ const jsonLd = [
           <ul class="mt-1">
             {news.map(({ p, u }) => (
               <li class="border-b border-rule py-3 text-[17px]">
-                <a href={`${path(p)}#${u.id.split("/")[1]}`} class="group flex flex-wrap gap-x-3"><span class="font-mono text-[14px] leading-[26px] font-medium text-muted">{fmtDay(u.data.at).replace(/, \d{4}$/, "")}</span><span class="font-semibold group-hover:underline">{u.data.headline}</span><span class="text-muted">Day {p.day}, {p.data.title}</span></a>
+                <a href={updatePath(p, u)} class="group flex flex-wrap gap-x-3"><span class="font-mono text-[14px] leading-[26px] font-medium text-muted">{fmtDay(u.data.at).replace(/, \d{4}$/, "")}</span><span class="font-semibold group-hover:underline">{u.data.headline}</span><span class="text-muted">Day {p.day}, {p.data.title}</span></a>
               </li>
             ))}
           </ul>

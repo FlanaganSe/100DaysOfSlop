@@ -19,7 +19,8 @@ const projects = defineCollection({
       summary: z.string().min(50).max(170),
       // What kind of business: "3D printing", "eBay resale", "Browser extension".
       type: z.string().min(2).max(24),
-      publishedAt: z.coerce.date(),
+      // Set by `pnpm ship` when the day goes live. A draft has none.
+      publishedAt: z.coerce.date().optional(),
       // Any icon name from lucide.dev/icons.
       icon: z.string().regex(/^[a-z0-9-]+$/),
       status: z.enum(["running", "ended"]).default("running"),
@@ -32,8 +33,10 @@ const projects = defineCollection({
       headline: z.string().min(20).max(56).optional(),
       // Hours I put in. Shown, never priced.
       hours: z.number().positive().max(24).optional(),
-      // Results that are not money: installs, stars, visitors.
-      counts: z.array(z.strictObject({ label: z.string().min(2).max(18), value: z.string().min(1).max(10) })).max(3).optional(),
+      // Where people talked about it or where the code is: the Reddit thread, the video, the repo.
+      links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
+      // What I expected before the result was in: "Two sales, both from people I know."
+      guess: z.string().min(8).max(90).optional(),
       draft: z.boolean().default(false),
     }),
 });
@@ -61,4 +64,13 @@ const updates = defineCollection({
   schema: z.strictObject({ at: z.coerce.date(), headline: z.string().min(10).max(90) }),
 });
 
-export const collections = { projects, ledgers, updates };
+// Dated readings of anything that is not money: installs, views, units sold. One file per project,
+// appended to like the ledger, so the page shows the latest value and the history is kept.
+const metrics = defineCollection({
+  loader: glob({ pattern: "*/metrics.json", base, generateId: folder }),
+  schema: z.strictObject({
+    readings: z.array(z.strictObject({ at: z.coerce.date(), label: z.string().min(2).max(18), value: z.number().nonnegative(), source: z.string().regex(/^[a-z0-9-]+$/).default("manual") })),
+  }),
+});
+
+export const collections = { projects, ledgers, updates, metrics };

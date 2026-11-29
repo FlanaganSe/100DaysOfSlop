@@ -32,9 +32,15 @@ if (cents <= 0) die("amount must be more than zero");
 
 const file = `${dir}/ledger.json`;
 const ledger: { entries: Entry[] } = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { entries: [] };
-if (ref && ledger.entries.some((e) => e.ref === ref)) {
-  console.log(`ledger: ${ref} already recorded, nothing added`);
-  process.exit(0);
+const same = ref ? ledger.entries.find((e) => e.ref === ref) : undefined;
+if (same) {
+  // The same event again is safe to skip. A different amount or kind under the same ref is a mistake
+  // (a fee recorded with its sale's order id, say), and skipping it would silently lose money.
+  if (same.kind === kind && same.cents === cents) {
+    console.log(`ledger: ${ref} already recorded, nothing added`);
+    process.exit(0);
+  }
+  die(`--ref ${ref} is already used by a different entry (${same.kind} $${(same.cents / 100).toFixed(2)}, "${same.note}"). Give this one its own ref, e.g. ${ref}-fee`);
 }
 ledger.entries.push({ at: new Date(at).toISOString(), kind: kind as string, cents, note: note as string, source, ...(ref ? { ref } : {}) });
 ledger.entries.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));

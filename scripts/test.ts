@@ -6,7 +6,7 @@
 //      and the pages still work with JavaScript off.
 // Screenshots of every page land in shots/ for a human or an agent to look at.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright-core";
@@ -25,17 +25,23 @@ const run = (cmd: string, args: string[], env: Record<string, string> = {}) => {
 
 // ---------- 1. broken content ----------
 type Case = { name: string; expect: RegExp; file: string; content?: string; edit?: [string | RegExp, string] };
-const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\nicon: circle-dot\npublishedAt: 2026-12-20T15:00:00Z\n---\n\nBody.\n`;
+const body = "This write-up exists only to test what the build does when one of the files beside it is wrong. ".repeat(6);
+const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\nicon: circle-dot\npublishedAt: 2026-12-20T15:00:00Z\nurl: https://example.com/extra\ncover:\n  src: ./cover.jpg\n  alt: "A sample photo standing in for this project"\n---\n\n${body}\n`;
 const cases: Case[] = [
   { name: "missing field", file: "013-extra/index.md", content: good.replace(/^summary:.*\n/m, ""), expect: /summary/ },
-  { name: "unknown field", file: "013-extra/index.md", content: good.replace("type: Test", "type: Test\nheadline: nope"), expect: /headline/ },
+  { name: "unknown field", file: "013-extra/index.md", content: good.replace("type: Test", "type: Test\nsubtitle: nope"), expect: /subtitle/ },
   { name: "summary too long", file: "013-extra/index.md", content: good.replace(/summary: ".*"/, `summary: "${"word ".repeat(40)}"`), expect: /summary/ },
   { name: "bad date", file: "013-extra/index.md", content: good.replace("2026-12-20T15:00:00Z", "last tuesday"), expect: /publishedAt/ },
   { name: "unknown icon", file: "013-extra/index.md", content: good.replace("circle-dot", "not-an-icon"), expect: /unknown icon "not-an-icon"/ },
   { name: "bad folder name", file: "13_Extra/index.md", content: good, expect: /must look like 018-bagel-vase/ },
   { name: "duplicate day", file: "012-extra/index.md", content: good, expect: /day 12 is used by both/ },
   { name: "day out of range", file: "101-extra/index.md", content: good, expect: /day must be 1-100/ },
-  { name: "missing cover photo", file: "013-extra/index.md", content: good.replace("type: Test", 'type: Test\ncover:\n  src: ./cover.jpg\n  alt: "A photo that is not there"'), expect: /cover/ },
+  { name: "missing cover photo", file: "013-extra/index.md", content: good.replace("./cover.jpg", "./not-there.jpg"), expect: /cover|not-there/ },
+  { name: "published day without a cover", file: "013-extra/index.md", content: good.replace(/cover:\n.*\n.*\n/, ""), expect: /needs a cover photo/ },
+  { name: "published day without a link", file: "013-extra/index.md", content: good.replace(/^url:.*\n/m, ""), expect: /needs "url"/ },
+  { name: "published day with headings but no story", file: "013-extra/index.md", content: good.replace(body, "## What I made\n\n## Who I showed it to\n\n## What happened"), expect: /write-up is 0 words/ },
+  { name: "published day with no date", file: "013-extra/index.md", content: good.replace(/^publishedAt:.*\n/m, ""), expect: /no publishedAt/ },
+  { name: "metrics without a project", file: "013-ghost/metrics.json", content: `{"readings":[]}`, expect: /has no index\.md beside it/ },
   { name: "ledger without a project", file: "013-ghost/ledger.json", content: `{"entries":[]}`, expect: /has no index\.md beside it/ },
   { name: "cents not a whole number", file: "001-menu-fix/ledger.json", edit: ["1200", "12.5"], expect: /cents/ },
   { name: "bad ledger kind", file: "001-menu-fix/ledger.json", edit: ['"spent"', '"lost"'], expect: /kind/ },
@@ -55,6 +61,7 @@ function contentTests() {
     const target = join(dir, c.file);
     mkdirSync(join(target, ".."), { recursive: true });
     if (c.content !== undefined) writeFileSync(target, c.content);
+    if (c.file.endsWith("index.md")) cpSync(join(FIXTURES, "002-tape-deck/cover.jpg"), join(target, "../cover.jpg"));
     else if (c.edit) {
       const r = run("sed", ["-i.bak", "-e", `s/${c.edit[0]}/${c.edit[1]}/`, target]);
       rmSync(target + ".bak", { force: true });
@@ -70,13 +77,49 @@ function contentTests() {
     const dir = join(root, "draft", "projects");
     cpSync(FIXTURES, dir, { recursive: true });
     mkdirSync(join(dir, "013-secret-thing"));
-    writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true"));
+    // A draft may be unfinished: no date, no photo, no link, no story.
+    writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true").replace(/^publishedAt:.*\n/m, "").replace(/^url:.*\n/m, "").replace(/cover:\n.*\n.*\n/, "").replace(body, ""));
     const out = join(root, "draft", "dist");
     const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: `./${dir}`, NO_COLOR: "1" });
     const hits = run("grep", ["-rli", "-e", "secret-thing", "-e", "Secret Thing", out]).out.trim();
     if (r.code) bad("draft stays hidden", r.out.slice(-600));
     else if (hits) bad("draft stays hidden", `the draft is mentioned in:\n${hits}`);
     else ok("draft stays hidden");
+  }
+  {
+    // The command-line tools: ship stamps the date, and the ledger refuses a reused reference.
+    const dir = join(root, "cli", "projects");
+    cpSync(FIXTURES, dir, { recursive: true });
+    const env = { CONTENT_DIR: `./${dir}` };
+    const made = run("node", ["scripts/new-day.ts", "cli-test", "CLI Test"], env);
+    const draft = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
+    if (made.code || /publishedAt/.test(draft) || !/draft: true/.test(draft)) bad("new day is an undated draft", made.out + draft);
+    else ok("new day is an undated draft");
+    const early = run("node", ["scripts/ship.ts", "013-cli-test"], env);
+    if (early.code === 0 || !/TODO/.test(early.out)) bad("ship refuses a draft with TODOs", early.out);
+    else ok("ship refuses a draft with TODOs");
+    writeFileSync(join(dir, "013-cli-test/index.md"), draft.replace(/TODO[^"]*/g, "A filled-in line that is long enough to pass the summary length rule.").replace('type: "A filled-in line that is long enough to pass the summary length rule."', "type: Test"));
+    const before = Date.now();
+    const shipped = run("node", ["scripts/ship.ts", "013-cli-test"], env);
+    const after = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
+    const at = Date.parse(/publishedAt: (\S+)/.exec(after)?.[1] ?? "");
+    if (shipped.code || /draft/.test(after) || !(at >= before - 1000 && at <= Date.now())) bad("ship stamps the date at publish time", shipped.out + after);
+    else ok("ship stamps the date at publish time");
+    const again = run("node", ["scripts/ship.ts", "013-cli-test"], env);
+    if (again.code === 0) bad("ship refuses a page that is already published", again.out);
+    else ok("ship refuses a page that is already published");
+
+    const led = (...a: string[]) => run("node", ["scripts/ledger.ts", "012-bagel-vase", ...a], env);
+    const count = () => (JSON.parse(readFileSync(join(dir, "012-bagel-vase/ledger.json"), "utf8")) as { entries: unknown[] }).entries.length;
+    const n = count();
+    const sale = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
+    const repeat = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
+    const fee = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77");
+    const fee2 = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77-fee");
+    if (sale.code || repeat.code || count() !== n + 2) bad("ledger: the same entry twice is added once", sale.out + repeat.out);
+    else ok("ledger: the same entry twice is added once");
+    if (fee.code === 0 || !/already used by a different entry/.test(fee.out) || fee2.code) bad("ledger: a fee under its sale's ref is refused, not dropped", fee.out + fee2.out);
+    else ok("ledger: a fee under its sale's ref is refused, not dropped");
   }
   rmSync(root, { recursive: true, force: true });
 }
@@ -144,6 +187,31 @@ async function behave(browser: Browser) {
     check("share copies the day's link", said && copied === "https://100daysofslop.com/projects/012-bagel-vase/", `copied=${copied} said=${said}`);
   }
   {
+    // No share sheet and the clipboard refused: the address must appear so it can be copied by hand.
+    const page = await (await browser.newContext()).newPage();
+    await page.goto(BASE + "/projects/012-bagel-vase/");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => Promise.reject(new DOMException("no", "NotAllowedError")) } });
+    });
+    await page.click("[data-share]");
+    const shown = await page.waitForSelector('input[aria-label="Link to copy"]', { timeout: 2000 }).then((el) => el.inputValue(), () => "");
+    check("share shows the link when copying is blocked", shown === "https://100daysofslop.com/projects/012-bagel-vase/", `shown=${shown}`);
+
+    // Short addresses, as Cloudflare serves them.
+    const hop = async (from: string) => (await fetch(BASE + from, { redirect: "manual" })).headers.get("location");
+    const [n, today] = [await hop("/12"), await hop("/today")];
+    check("short addresses /12 and /today reach the day", n === "/projects/012-bagel-vase/" && today === "/projects/012-bagel-vase/", `/12 -> ${n}, /today -> ${today}`);
+
+    // An update has its own page, its own share picture, and the day page links to it.
+    await page.goto(BASE + "/projects/012-bagel-vase/2026-12-13-follow-up/");
+    const og = await page.getAttribute('meta[property="og:image"]', "content");
+    const title = await page.title();
+    check("an update has its own title and share picture", /fifth vase/i.test(title) && /012-bagel-vase--2026-12-13-follow-up\.jpg\?v=/.test(og ?? ""), `${title} ${og}`);
+    const img = await fetch(BASE + new URL(og ?? "", BASE).pathname + new URL(og ?? "", BASE).search);
+    check("a versioned share picture address still loads", img.status === 200 && img.headers.get("content-type") === "image/jpeg", `status ${img.status}`);
+  }
+  {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
     await page.goto(BASE + "/");
     check("no JavaScript: sort buttons are hidden", !(await page.isVisible("[data-sort]")), "sort buttons visible");
@@ -160,7 +228,7 @@ async function browserTests() {
   try {
     for (const [state, env, paths] of [
       ["real", {}, ["/", "/about/", "/nope/"]],
-      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-bagel-vase/", "/projects/001-menu-fix/", "/projects/011-yard-sale-map/", "/projects/009-invoice-nag/", "/about/"]],
+      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-bagel-vase/", "/projects/001-menu-fix/", "/projects/011-yard-sale-map/", "/projects/009-invoice-nag/", "/projects/012-bagel-vase/2026-12-13-follow-up/", "/updates/", "/about/"]],
     ] as const) {
       console.log(`Built site, ${state} content:`);
       const b = run("pnpm", ["build"], env);

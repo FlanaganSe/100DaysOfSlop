@@ -32,7 +32,7 @@ const latestDay = projects[0]?.day ?? 0;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="max-image-preview:large" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -55,6 +55,7 @@ const latestDay = projects[0]?.day ?? 0;
     <Font cssVariable="--font-dm-serif" preload />
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-plex-mono" />
+    {SITE.analytics && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={SITE.analytics} data-domains={new URL(SITE.url).host}></script>}
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />)}
   </head>
   <body class="flex min-h-screen flex-col">

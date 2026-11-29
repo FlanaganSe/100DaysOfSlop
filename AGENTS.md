@@ -11,7 +11,7 @@ and no client framework. Everything a reader sees comes from the folders in `src
     pnpm new sticker-club "Sticker Club"
 
 That creates `src/content/projects/NNN-sticker-club/index.md` for the next day number, marked as a
-draft. The folder name is the day number and the page address, so never rename a published folder.
+draft with no date. The folder name is the day number and the page address, so never rename a published folder.
 
 A project folder holds:
 
@@ -19,10 +19,13 @@ A project folder holds:
 |---|---|
 | `index.md` | Required. Front matter plus the write-up in Markdown. Fields and limits are in `src/content.config.ts`. |
 | `ledger.json` | Optional. Every dollar in and out. Totals everywhere are added up from this file; never type a total by hand. |
-| `cover.jpg` | Optional photo (`.png` and `.webp` work too). Reference it in `index.md` as `cover: { src: ./cover.jpg, alt: "..." }`. |
-| `updates/YYYY-MM-DD-short-name.md` | Optional later news, one small file each, with `at` and `headline` in the front matter. Add news here; do not rewrite an old write-up. |
+| `cover.jpg` | Required to publish: a real photo or screenshot at least 1200px wide (`.png` and `.webp` work too). Reference it in `index.md` as `cover: { src: ./cover.jpg, alt: "..." }`. |
+| `metrics.json` | Optional. Dated readings of anything that is not money (installs, views, units sold). Add with `pnpm metric`. The page shows the latest value per label. |
+| `updates/YYYY-MM-DD-short-name.md` | Optional later news, one small file each, with `at` and `headline` in the front matter. Add news here; do not rewrite an old write-up. Each one also gets its own page and share image at `/projects/<folder>/<file-name>/`. |
 
-Then remove `draft: true`, run `pnpm build`, and push to `main`. The push deploys it (see `DEPLOY.md`);
+Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
+time it really goes live), run `pnpm build`, and push to `main`. The build refuses a published day
+with no cover, no `url` (unless `status: ended`), or a write-up under 80 words. The push deploys it (see `DEPLOY.md`);
 `gh run watch` follows the deploy. A draft leaves no trace on the site.
 
 Adding a folder is the whole job. The home page, the list of projects, the feed, the sitemap, the
@@ -38,6 +41,22 @@ records a past entry.
 
 Amounts are always positive. Record a sale at the full price and the platform's fee as a separate
 `spent` entry. A refund is a `spent` entry with a note that starts "Refund:".
+
+Use a different `--ref` for every money event. A fee is its own event: `--ref order-77-fee`, not the
+sale's `order-77`. Reusing a ref with a different amount is refused.
+
+## Record other numbers
+
+    pnpm metric 019-sticker-club "Installs" 41 --source chrome-store
+
+Record the new total each time you look; never edit an old reading.
+
+## Addresses and data
+
+- `/19` and `/today` redirect to the day's page (written to `dist/_redirects` at build time).
+- `/data.json` holds every project, ledger entry, reading and update. Payment refs are left out.
+- `/updates/` lists every update, newest first.
+- The feed carries the newest 30 items in full; it is what the email service sends.
 
 ## Writing style
 
@@ -74,7 +93,7 @@ The site is written by one person, in the first person, plainly.
 | `src/pages/` | One file per page type: home, project, list of projects, about, 404, feed, sitemap, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `check-live.ts`, `test.ts`, `new-day.ts`, `ledger.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`. Plain TypeScript run by Node. |
 | `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
 | `wrangler.jsonc`, `public/_headers` | Cloudflare settings and response headers. |

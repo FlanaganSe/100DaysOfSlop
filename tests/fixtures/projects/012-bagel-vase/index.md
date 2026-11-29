@@ -9,10 +9,10 @@ url: https://example.com/bagel-vase
 action: "See the Etsy listing"
 headline: "I tried selling a 3D-printed bagel vase on Etsy"
 hours: 6
-counts:
-  - { label: "Etsy views", value: "412" }
-  - { label: "Favourites", value: "19" }
-  - { label: "Sold", value: "4 of 6" }
+guess: "Two sales, both to people I know."
+links:
+  - { label: "Reddit thread", url: "https://example.com/reddit" }
+  - { label: "The print file", url: "https://example.com/file" }
 cover:
   src: ./cover.jpg
   alt: "The Bagel Vase photographed on a plain blue backdrop"
@@ -23,3 +23,11 @@ The first print failed at layer 40 because a torus has no flat side to stand on.
 Nobody searched for "bagel vase". All four sales came from people looking for a "donut vase", which I found out from Etsy's search stats at 9pm and fixed in the title.
 
 One buyer messaged to ask whether it holds water. It does not. It holds one dried flower.
+
+
+This paragraph pads the sample write-up so it clears the minimum length the build now asks of a real day. It says nothing true and exists only in the test fixtures. A real write-up would open with the one detail I could not have written the day before, then say who saw the thing and what they did about it.
+
+![The failed first print, a sagging orange ring](./cover.jpg)
+
+The print settings are on [the about page](/about/).
+

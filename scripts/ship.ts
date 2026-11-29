@@ -1,0 +1,22 @@
+// Publishes a draft day: stamps publishedAt with the time it actually goes live and removes the draft flag.
+//   pnpm ship 019-sticker-club
+// Then `pnpm build` and push. Stamping here, not when the folder is created, keeps the date honest
+// when a draft is started the night before.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { CONTENT_DIR } from "../src/lib/site.ts";
+
+const [project] = process.argv.slice(2);
+const die = (msg: string): never => {
+  console.error(`ship: ${msg}`);
+  process.exit(1);
+};
+const file = `${CONTENT_DIR}/${project}/index.md`;
+if (!project || !existsSync(file)) die(`no project folder "${project}" in ${CONTENT_DIR}`);
+const text = readFileSync(file, "utf8");
+const m = /^---\n([\s\S]*?)\n---\n/.exec(text) ?? die(`${file} has no front matter`);
+let front = m[1] as string;
+if (!/^draft:\s*true\s*$/m.test(front)) die(`${project} is not a draft; it is already published`);
+if (/\bTODO\b/.test(front)) die(`${project} still has a TODO in its front matter`);
+front = front.replace(/^draft:.*\n?/m, "").replace(/^publishedAt:.*\n?/m, "").trimEnd() + `\npublishedAt: ${new Date().toISOString()}`;
+writeFileSync(file, `---\n${front}\n---\n` + text.slice(m[0].length));
+console.log(`ship: ${project} is published as of now. Run pnpm build, look at the page, then push.`);

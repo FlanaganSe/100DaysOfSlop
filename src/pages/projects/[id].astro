@@ -1,10 +1,10 @@
 ---
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Follow from "../../components/Follow.astro";
 import Share from "../../components/Share.astro";
-import { day, loadProjects, pad, path, time, tone, usd } from "../../lib/data";
+import { day, loadProjects, pad, path, slug, tone, updatePath, usd } from "../../lib/data";
 import { SITE } from "../../lib/site";
 
 export async function getStaticPaths() {
@@ -18,11 +18,15 @@ const updates = await Promise.all(p.updates.map(async (u) => ({ u, Body: (await 
 const about = new URL("/about/", Astro.site);
 const LONG = 6;
 const recent = p.money.entries.slice(-3).reverse();
+// The plain photo, 1200 wide: Google asks for a large image that is not mostly text. The share card stays as og:image.
+const photo = await getImage({ src: p.data.cover!.src, width: 1200, format: "jpg" });
+const ogImage = `/og/${p.id}.jpg?v=${p.version}`;
 const jsonLd = [
   {
-    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.data.title, description: p.data.summary,
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.data.headline ?? p.data.title, description: p.data.summary,
     datePublished: p.data.publishedAt.toISOString(), dateModified: p.modifiedAt.toISOString(), mainEntityOfPage: url,
-    image: new URL(`/og/${p.id}.jpg`, Astro.site),
+    image: [new URL(photo.src, Astro.site), new URL(ogImage, Astro.site)],
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: new URL("/", Astro.site) },
     author: { "@type": "Person", name: SITE.author, url: about },
     publisher: { "@type": "Person", name: SITE.author, url: about },
   },
@@ -35,7 +39,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={p.data.headline ? `${p.data.headline} | ${SITE.name}` : `${p.data.title}: day ${p.day} of ${SITE.totalDays} | ${SITE.name}`} description={p.data.summary} type="article" publishedAt={p.data.publishedAt} modifiedAt={p.modifiedAt} image={{ path: `/og/${p.id}.jpg`, alt: `${p.data.title}. Day ${p.day} of ${SITE.totalDays}, ${usd(p.money.net, true)} net.` }} jsonLd={jsonLd}>
+<Base title={p.data.headline ? `${p.data.headline} | ${SITE.name}` : `${p.data.title}: day ${p.day} of ${SITE.totalDays} | ${SITE.name}`} description={p.data.summary} type="article" publishedAt={p.data.publishedAt} modifiedAt={p.modifiedAt} image={{ path: ogImage, alt: `${p.data.title}. Day ${p.day} of ${SITE.totalDays}, ${usd(p.money.net, true)} net.` }} jsonLd={jsonLd}>
   <article class="mx-auto max-w-[760px] py-8">
     <p class="label flex flex-wrap gap-x-4 gap-y-1 text-blue">
       <a href="/projects/" class="hover:underline">Day {pad(p.day)} of {SITE.totalDays}</a><span aria-hidden="true">/</span>
@@ -47,12 +51,13 @@ const jsonLd = [
     <p class="mt-4 text-[20px] leading-[1.45]">{p.data.summary}</p>
 
     <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-      {p.data.url && <a href={p.data.url} rel="noopener" class="btn">{p.data.action ?? "See it live"}&nbsp;↗</a>}
+      {p.data.url && <a href={p.data.url} rel="noopener" class="btn" data-umami-event="product" data-umami-event-day={p.day}>{p.data.action ?? "See it live"}&nbsp;↗</a>}
       <a href="#money" class="flex items-baseline gap-2 font-mono"><span class={`text-[30px] font-semibold tracking-[-0.03em] ${tone(p.money.net)}`}>{usd(p.money.net, true)}</span><span class="label text-muted">cash, after {usd(p.money.spent)} spent{p.data.hours ? ` and ${p.data.hours} h` : ""}</span></a>
     </div>
-    {p.data.counts && (
+    {p.data.guess && <p class="mt-4 text-[16px] text-muted"><span class="label-sm text-blue">My guess beforehand</span> {p.data.guess}</p>}
+    {p.counts.length > 0 && (
       <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-3 border-y border-ink/30 py-2.5">
-        {p.data.counts.map((c) => <div><dt class="label-sm text-muted">{c.label}</dt><dd class="font-mono text-[20px] font-semibold">{c.value}</dd></div>)}
+        {p.counts.slice(0, 4).map((c) => <div><dt class="label-sm text-muted">{c.label}</dt><dd class="font-mono text-[20px] font-semibold" title={`Read ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
       </dl>
     )}
 
@@ -64,7 +69,7 @@ const jsonLd = [
     )}
 
     {updates.length > 0 && (
-      <p class="mt-6 border-l-2 border-blue pl-4 text-[17px]"><span class="label-sm text-blue">Latest, {day(updates[0]!.u.data.at)}</span><br /><a href="#updates" class="font-semibold hover:underline">{updates[0]!.u.data.headline}</a></p>
+      <p class="mt-6 border-l-2 border-blue pl-4 text-[17px]"><span class="label-sm text-blue">Latest, {day(updates[0]!.u.data.at)}</span><br /><a href={updatePath(p, updates[0]!.u)} class="font-semibold hover:underline">{updates[0]!.u.data.headline}</a></p>
     )}
 
     <div class="prose mt-8"><Content /></div>
@@ -73,9 +78,9 @@ const jsonLd = [
       <section class="mt-10" aria-labelledby="updates">
         <h2 id="updates" class="display scroll-mt-4 text-[29px]">Since then</h2>
         {updates.map(({ u, Body }) => (
-          <article class="mt-4 scroll-mt-4 border-t border-rule pt-3" id={u.id.split("/")[1]}>
+          <article class="mt-4 scroll-mt-4 border-t border-rule pt-3" id={slug(u)}>
             <p class="label-sm text-muted"><time datetime={u.data.at.toISOString()}>{day(u.data.at)}</time></p>
-            <h3 class="mt-1 text-[18px] font-semibold">{u.data.headline}</h3>
+            <h3 class="mt-1 text-[18px] font-semibold"><a href={updatePath(p, u)} class="hover:underline">{u.data.headline}</a></h3>
             <div class="prose"><Body /></div>
           </article>
         ))}
@@ -111,8 +116,11 @@ const jsonLd = [
       )}
     </section>
 
+    {p.data.links && (
+      <p class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[16px]"><span class="text-muted">Elsewhere:</span>{p.data.links.map((l) => <a href={l.url} rel="noopener" class="link" data-umami-event="elsewhere">{l.label}&nbsp;↗</a>)}</p>
+    )}
     <aside class="mt-10 border-t border-ink pt-6">
-      <p class="text-[17px] leading-[1.5]">This is day {p.day} of <a href="/" class="link">100 Days of Slop</a>. I’m Sean, a software engineer with a 3D printer, shipping one new thing a day and posting what each one costs and makes.</p>
+      <p class="text-[17px] leading-[1.5]">This is day {p.day} of <a href="/" class="link">100 Days of Slop</a>. I’m Sean. Every day for 100 days I ship one new thing a stranger can use or buy, and post what it cost and what it made.</p>
       <div class="mt-4 flex flex-wrap items-start justify-between gap-5"><Follow /><Share url={url.href} title={`Day ${p.day} of ${SITE.name}: ${p.data.title} (${usd(p.money.net, true)})`} label="Share this day" /></div>
     </aside>
     <nav aria-label="More projects" class="mt-8 flex justify-between gap-6 border-t border-rule pt-5 text-[16px]">

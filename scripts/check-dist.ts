@@ -27,6 +27,7 @@ if (errors.length) fail();
 
 const sitemap = new Set(all(read(join(DIST, "sitemap.xml")), /<loc>([^<]+)<\/loc>/g));
 const projectIndex = existsSync(join(DIST, "projects/index.html")) ? new Set(all(read(join(DIST, "projects/index.html")), /href="(\/projects\/[^"]+)"/g)) : new Set<string>();
+const updateIndex = existsSync(join(DIST, "updates/index.html")) ? new Set(all(read(join(DIST, "updates/index.html")), /href="(\/projects\/[^"]+)"/g)) : new Set<string>();
 const titles = new Map<string, string>();
 const descriptions = new Map<string, string>();
 
@@ -83,11 +84,46 @@ for (const file of pages) {
   }
   if (/\bTODO\b/.test(html)) err(file, "a TODO placeholder is still on the page");
   if (/data-sample/.test(html) && !sampleAllowed) err(file, "built from the sample projects (CONTENT_DIR is set); the real site must build from src/content/projects");
-  if (url.startsWith("/projects/") && url !== "/projects/" && !projectIndex.has(url)) err(file, "project page is not linked from /projects/");
+  const depth = url.split("/").filter(Boolean).length;
+  if (url.startsWith("/projects/") && depth === 2 && !projectIndex.has(url)) err(file, "project page is not linked from /projects/");
+  if (url.startsWith("/projects/") && depth === 3 && !updateIndex.has(url)) err(file, "update page is not linked from /updates/");
+  if (!noindex && !/<meta name="robots" content="max-image-preview:large"/.test(html)) err(file, "indexable page must allow large image previews (max-image-preview:large)");
+  // The date a reader sees and the date search engines are told must be the same one.
+  const published = all(html, /<meta property="article:published_time" content="([^"]*)"/g)[0];
+  if (published && !html.includes(`<time datetime="${published}"`)) err(file, "article:published_time has no matching visible <time>");
 }
 
 for (const loc of sitemap) if (!loc.startsWith(ORIGIN + "/") || !exists(loc.slice(ORIGIN.length))) err("sitemap.xml", `lists a page that was not built: ${loc}`);
 for (const link of all(read(join(DIST, "rss.xml")), /<link>([^<]+)<\/link>/g)) if (link !== ORIGIN && link !== ORIGIN + "/" && (!link.startsWith(ORIGIN + "/") || !exists(link.slice(ORIGIN.length)))) err("rss.xml", `links to a page that was not built: ${link}`);
+
+// The feed is what the email service sends, so every item must carry its write-up with complete addresses.
+{
+  const feed = read(join(DIST, "rss.xml"));
+  const items = feed.split("<item>").slice(1);
+  for (const item of items) {
+    const title = /<title>([^<]*)/.exec(item)?.[1] ?? "?";
+    const body = /<content:encoded>([\s\S]*?)<\/content:encoded>/.exec(item)?.[1] ?? "";
+    if (body.length < 100) err("rss.xml", `item "${title}" has no full text`);
+    if (/(href|src)=(&quot;|"|&#34;)\/(?!\/)/.test(body)) err("rss.xml", `item "${title}" has an address that is not complete (starts with /)`);
+    if (/__ASTRO_IMAGE_/.test(body)) err("rss.xml", `item "${title}" has an unprocessed image`);
+  }
+}
+// The open data file must parse and agree with the pages.
+if (!existsSync(join(DIST, "data.json"))) err(DIST, "data.json is missing");
+else {
+  const data = JSON.parse(read(join(DIST, "data.json"))) as { projects: { url: string; netCents: number; earnedCents: number; spentCents: number }[]; totals: { netCents: number } };
+  for (const p of data.projects) {
+    if (!exists(p.url.slice(ORIGIN.length))) err("data.json", `lists a page that was not built: ${p.url}`);
+    if (p.earnedCents - p.spentCents !== p.netCents) err("data.json", `net does not add up for ${p.url}`);
+  }
+  if (data.projects.reduce((s, p) => s + p.netCents, 0) !== data.totals.netCents) err("data.json", "total net does not add up");
+  if (/"ref"/.test(read(join(DIST, "data.json")))) err("data.json", "payment references must not be published");
+}
+// Short addresses must point at pages that exist.
+if (existsSync(join(DIST, "_redirects"))) for (const line of read(join(DIST, "_redirects")).split("\n").filter(Boolean)) {
+  const [, to] = line.split(" ");
+  if (!to || !exists(to)) err("_redirects", `points at a page that was not built: ${line}`);
+}
 
 for (const f of files.filter((f) => f.startsWith(join(DIST, "og")))) {
   const kb = statSync(f).size / 1024;

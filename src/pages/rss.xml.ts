@@ -1,17 +1,37 @@
 import rss from "@astrojs/rss";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { render, type CollectionEntry } from "astro:content";
 import type { APIContext } from "astro";
-import { loadProjects, path, usd } from "../lib/data";
+import { loadProjects, path, updatePath, usd } from "../lib/data";
 import { SITE } from "../lib/site";
+
+// The feed carries each write-up in full. It is what feed readers show and what the email service sends,
+// so a summary-only feed would mean nearly empty emails.
+const FEED_ITEMS = 30;
 
 export async function GET(context: APIContext) {
   const projects = await loadProjects();
-  // Full addresses: @astrojs/rss otherwise puts the trailing slash after a #fragment.
   const abs = (p: string) => new URL(p, context.site).href;
-  const items = projects.flatMap((p) => [
-    { title: `Day ${p.day}: ${p.data.title}`, description: `${p.data.summary} Net so far: ${usd(p.money.net, true)}.`, pubDate: p.data.publishedAt, link: abs(path(p)) },
-    ...p.updates.map((u) => ({ title: `Day ${p.day} update: ${u.data.headline}`, description: `An update on ${p.data.title}.`, pubDate: u.data.at, link: abs(`${path(p)}#${u.id.split("/")[1]}`) })),
-  ]);
+  const container = await AstroContainer.create();
+  // Addresses inside a feed must be complete: a reader in an email client has no site to resolve "/..." against.
+  const html = async (entry: CollectionEntry<"projects"> | CollectionEntry<"updates">) =>
+    (await container.renderToString((await render(entry)).Content)).replace(/^<!DOCTYPE html>/i, "").replace(/\b(href|src)="\//g, `$1="${abs("/")}`).replace(/\bsrcset="[^"]*"/g, "");
+  const items = (
+    await Promise.all(
+      projects.map(async (p) => {
+        const money = `<p><strong>${usd(p.money.net, true)} cash net</strong>: ${usd(p.money.earned)} made, ${usd(p.money.spent)} spent as of this email. <a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
+        const link = p.data.url ? `<p><a href="${p.data.url}">${p.data.action ?? "See it live"}</a></p>` : "";
+        return [
+          { title: `Day ${p.day}: ${p.data.headline ?? p.data.title}`, description: `${p.data.summary} Net so far: ${usd(p.money.net, true)}.`, content: `<p>${p.data.summary}</p>${link}${await html(p as unknown as CollectionEntry<"projects">)}${money}`, pubDate: p.data.publishedAt, link: abs(path(p)) },
+          ...(await Promise.all(p.updates.map(async (u) => ({ title: `Day ${p.day} update: ${u.data.headline}`, description: `An update on ${p.data.title}.`, content: `${await html(u)}<p>From <a href="${abs(path(p))}">day ${p.day}, ${p.data.title}</a>.</p>`, pubDate: u.data.at, link: abs(updatePath(p, u)) })))),
+        ];
+      }),
+    )
+  ).flat();
   items.sort((a, b) => +b.pubDate - +a.pubDate);
+  // Newest 30 only. With every write-up in full, 100 days and their updates would be a half-megabyte feed
+  // that every reader re-downloads; older days stay reachable from the site.
+  items.length = Math.min(items.length, FEED_ITEMS);
   return rss({
     title: SITE.name,
     description: SITE.description,

@@ -4,6 +4,10 @@ summary: "Printed hooks that clamp to a desk and hold headphones. I took 20 to a
 type: 3D printing
 icon: paperclip
 publishedAt: 2026-12-07T15:00:00.000Z
+cover:
+  src: ./cover.jpg
+  alt: "A sample photo standing in for this project"
+url: https://example.com/desk-hooks
 ---
 
 ## What I made
@@ -18,3 +22,6 @@ Where it was listed, who saw it and what they said.
 
 - One thing
 - Another thing
+
+
+This paragraph pads the sample write-up so it clears the minimum length the build now asks of a real day. It says nothing true and exists only in the test fixtures. A real write-up would open with the one detail I could not have written the day before, then say who saw the thing and what they did about it.
