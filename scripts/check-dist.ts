@@ -23,6 +23,7 @@ const urlOf = (f: string) => "/" + f.slice(DIST.length + 1).replace(/index\.html
 const read = (f: string) => readFileSync(f, "utf8");
 
 for (const f of ["robots.txt", "rss.xml", "sitemap.xml", "_headers", "404.html", "favicon.ico", "og/home.jpg"]) if (!existsSync(join(DIST, f))) err(DIST, `${f} is missing`);
+if (!existsSync(join(DIST, `${SITE.indexNow}.txt`)) || read(join(DIST, `${SITE.indexNow}.txt`)).trim() !== SITE.indexNow) err(DIST, "the IndexNow key file is missing or does not match indexNow in src/lib/site.ts");
 if (errors.length) fail();
 
 const sitemap = new Set(all(read(join(DIST, "sitemap.xml")), /<loc>([^<]+)<\/loc>/g));

@@ -17,7 +17,8 @@
     "ledger": "node scripts/ledger.ts",
     "check:live": "node scripts/check-live.ts",
     "ship": "node scripts/ship.ts",
-    "metric": "node scripts/metric.ts"
+    "metric": "node scripts/metric.ts",
+    "indexnow": "node scripts/indexnow.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

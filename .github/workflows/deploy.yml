@@ -49,3 +49,9 @@ jobs:
       - name: Check the live site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node scripts/check-live.ts
+
+      # Bing and the other IndexNow search engines. A failure here never fails the deploy.
+      - name: Tell search engines what changed
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node scripts/indexnow.ts

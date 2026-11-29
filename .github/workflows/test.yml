@@ -1,0 +1,39 @@
+# The full test run (broken content, then every page type in Chrome on a phone and a desktop) whenever
+# the templates, styles, scripts or sample projects change. It does not gate the deploy: publishing a
+# day only adds a content folder, and the deploy's own build check covers that.
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/components/**", "src/layouts/**", "src/pages/**", "src/styles/**", "src/lib/**", "src/content.config.ts", "scripts/**", "tests/**", "astro.config.ts", "package.json", "pnpm-lock.yaml", ".github/workflows/test.yml"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The runner image ships Google Chrome, which is the browser the tests ask for.
+      - run: pnpm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 7

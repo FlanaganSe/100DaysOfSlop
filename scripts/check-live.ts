@@ -1,7 +1,8 @@
 // Checks the deployed site over the network: `pnpm check:live`. Run by the deploy workflow after every
 // deploy. It proves the things that only exist once Cloudflare is serving the files: the domain, the
 // redirects, the response headers, and that search engines are allowed in.
-import { SITE } from "../src/lib/site.ts";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { CONTENT_DIR, SITE } from "../src/lib/site.ts";
 
 const origin = SITE.url;
 const host = new URL(origin).host;
@@ -12,13 +13,20 @@ const check = (name: string, pass: boolean, detail = "") => {
 };
 const get = (url: string) => fetch(url, { redirect: "manual", headers: { "User-Agent": "check-live" } });
 
-// A deploy takes a few seconds to reach every Cloudflare location.
+// The newest published day in this checkout. It must be the newest day on the site too: a deploy that
+// left yesterday's site up would pass every other check here.
+const projects = existsSync(CONTENT_DIR) ? readdirSync(CONTENT_DIR).filter((f) => /^\d{3}-/.test(f) && !f.startsWith("000-") && existsSync(`${CONTENT_DIR}/${f}/index.md`) && !/^draft:\s*true\s*$/m.test(readFileSync(`${CONTENT_DIR}/${f}/index.md`, "utf8"))).sort() : [];
+const newest = projects.at(-1);
+
+// A deploy takes a few seconds to reach every Cloudflare location, so wait for the new front page.
 let home = await get(`${origin}/`);
-for (let i = 0; i < 10 && home.status !== 200; i++) {
+let html = await home.text();
+for (let i = 0; i < 10 && (home.status !== 200 || (newest && !html.includes(`href="/projects/${newest}/"`))); i++) {
   await new Promise((r) => setTimeout(r, 3000));
   home = await get(`${origin}/`);
+  html = await home.text();
 }
-const html = await home.text();
+
 
 console.log(`Live site, ${origin}:`);
 check("home page loads", home.status === 200, `status ${home.status}`);
@@ -52,6 +60,23 @@ const og = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? "";
 const image = og ? await get(og) : undefined;
 check("share image loads", image?.status === 200 && image.headers.get("content-type") === "image/jpeg", `${og} ${image?.status}`);
 check("feed loads", (await get(`${origin}/rss.xml`)).status === 200);
+
+const data = await get(`${origin}/data.json`);
+check("data.json loads and is kept out of search", data.status === 200 && data.headers.get("x-robots-tag") === "noindex", `status ${data.status}, x-robots-tag: ${data.headers.get("x-robots-tag")}`);
+
+if (newest) {
+  const day = Number(newest.slice(0, 3));
+  await expectRedirect(`${origin}/today`, `/projects/${newest}/`, [302]);
+  await expectRedirect(`${origin}/${day}`, `/projects/${newest}/`, [302]);
+  const page = await get(`${origin}/projects/${newest}/`);
+  const body = await page.text();
+  check(`day ${day} is live`, page.status === 200 && body.includes(`<link rel="canonical" href="${origin}/projects/${newest}/">`), `status ${page.status}`);
+  const card = /<meta property="og:image" content="([^"]+)"/.exec(body)?.[1] ?? "";
+  const pic = card ? await get(card) : undefined;
+  check(`day ${day} has its share image`, pic?.status === 200 && pic.headers.get("content-type") === "image/jpeg", `${card} ${pic?.status}`);
+  check(`the front page leads with day ${day}`, html.includes(`href="/projects/${newest}/"`), "no link to it on the front page");
+  check(`the feed has day ${day}`, (await (await get(`${origin}/rss.xml`)).text()).includes(`${origin}/projects/${newest}/`), "not in rss.xml");
+} else console.log("  --    no published day in this checkout, so the newest-day checks were skipped");
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nLive site OK");
 process.exit(failed ? 1 : 0);
