@@ -8,6 +8,8 @@ cover:
   src: ./cover.jpg
   alt: "A sample photo standing in for this project"
 url: https://example.com/dog-bandanas
+guess: { text: "Two sales, both to people I know.", at: 2026-12-05T13:00:00.000Z }
+hours: 5
 ---
 
 ## What I made

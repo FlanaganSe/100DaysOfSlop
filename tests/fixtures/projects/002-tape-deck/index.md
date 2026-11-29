@@ -8,6 +8,8 @@ cover:
   src: ./cover.jpg
   alt: "The Tape Deck photographed on a plain blue backdrop"
 url: https://example.com/tape-deck
+guess: { text: "Two sales, both to people I know.", at: 2026-12-02T13:00:00.000Z }
+hours: 5
 ---
 
 ## What I made

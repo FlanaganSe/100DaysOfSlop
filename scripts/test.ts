@@ -26,7 +26,7 @@ const run = (cmd: string, args: string[], env: Record<string, string> = {}) => {
 // ---------- 1. broken content ----------
 type Case = { name: string; expect: RegExp; file: string; content?: string; edit?: [string | RegExp, string] };
 const body = "This write-up exists only to test what the build does when one of the files beside it is wrong. ".repeat(6);
-const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\nicon: circle-dot\npublishedAt: 2026-12-20T15:00:00Z\nurl: https://example.com/extra\ncover:\n  src: ./cover.jpg\n  alt: "A sample photo standing in for this project"\n---\n\n${body}\n`;
+const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\nicon: circle-dot\npublishedAt: 2026-12-20T15:00:00Z\nurl: https://example.com/extra\nhours: 4\nguess: { text: "Nobody notices.", at: 2026-12-20T09:00:00Z }\ncover:\n  src: ./cover.jpg\n  alt: "A sample photo standing in for this project"\n---\n\n${body}\n`;
 const cases: Case[] = [
   { name: "missing field", file: "013-extra/index.md", content: good.replace(/^summary:.*\n/m, ""), expect: /summary/ },
   { name: "unknown field", file: "013-extra/index.md", content: good.replace("type: Test", "type: Test\nsubtitle: nope"), expect: /subtitle/ },
@@ -40,6 +40,9 @@ const cases: Case[] = [
   { name: "published day without a cover", file: "013-extra/index.md", content: good.replace(/cover:\n.*\n.*\n/, ""), expect: /needs a cover photo/ },
   { name: "published day without a link", file: "013-extra/index.md", content: good.replace(/^url:.*\n/m, ""), expect: /needs "url"/ },
   { name: "published day with headings but no story", file: "013-extra/index.md", content: good.replace(body, "## What I made\n\n## Who I showed it to\n\n## What happened"), expect: /write-up is 0 words/ },
+  { name: "published day without hours", file: "013-extra/index.md", content: good.replace(/^hours:.*\n/m, ""), expect: /needs "hours"/ },
+  { name: "published day without a guess", file: "013-extra/index.md", content: good.replace(/^guess:.*\n/m, ""), expect: /needs "guess"/ },
+  { name: "guess dated after publishing", file: "013-extra/index.md", content: good.replace("at: 2026-12-20T09:00:00Z", "at: 2026-12-21T09:00:00Z"), expect: /guess has to come first/ },
   { name: "published day with no date", file: "013-extra/index.md", content: good.replace(/^publishedAt:.*\n/m, ""), expect: /no publishedAt/ },
   { name: "metrics without a project", file: "013-ghost/metrics.json", content: `{"readings":[]}`, expect: /has no index\.md beside it/ },
   { name: "ledger without a project", file: "013-ghost/ledger.json", content: `{"entries":[]}`, expect: /has no index\.md beside it/ },
@@ -78,7 +81,7 @@ function contentTests() {
     cpSync(FIXTURES, dir, { recursive: true });
     mkdirSync(join(dir, "013-secret-thing"));
     // A draft may be unfinished: no date, no photo, no link, no story.
-    writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true").replace(/^publishedAt:.*\n/m, "").replace(/^url:.*\n/m, "").replace(/cover:\n.*\n.*\n/, "").replace(body, ""));
+    writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true").replace(/^publishedAt:.*\n/m, "").replace(/^url:.*\n/m, "").replace(/^hours:.*\n/m, "").replace(/^guess:.*\n/m, "").replace(/cover:\n.*\n.*\n/, "").replace(body, ""));
     const out = join(root, "draft", "dist");
     const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: `./${dir}`, NO_COLOR: "1" });
     const hits = run("grep", ["-rli", "-e", "secret-thing", "-e", "Secret Thing", out]).out.trim();
@@ -98,7 +101,11 @@ function contentTests() {
     const early = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     if (early.code === 0 || !/TODO/.test(early.out)) bad("ship refuses a draft with TODOs", early.out);
     else ok("ship refuses a draft with TODOs");
-    writeFileSync(join(dir, "013-cli-test/index.md"), draft.replace(/TODO[^"]*/g, "A filled-in line that is long enough to pass the summary length rule.").replace('type: "A filled-in line that is long enough to pass the summary length rule."', "type: Test"));
+    writeFileSync(join(dir, "013-cli-test/index.md"), draft.replace(/TODO[^"]*/g, "A filled-in line that is long enough to pass the summary length rule.").replace('type: "A filled-in line that is long enough to pass the summary length rule."', "type: Test").replace(/^url:.*$/m, "url: https://example.com/cli").replace(/text: "[^"]*"/, 'text: "Nobody notices."'));
+    const noHours = run("node", ["scripts/ship.ts", "013-cli-test"], env);
+    if (noHours.code === 0 || !/hours/.test(noHours.out)) bad("ship refuses a day with no hours", noHours.out);
+    else ok("ship refuses a day with no hours");
+    writeFileSync(join(dir, "013-cli-test/index.md"), readFileSync(join(dir, "013-cli-test/index.md"), "utf8").replace(/^hours: 0$/m, "hours: 3"));
     const before = Date.now();
     const shipped = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     const after = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
@@ -118,6 +125,9 @@ function contentTests() {
     const fee2 = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77-fee");
     if (sale.code || repeat.code || count() !== n + 2) bad("ledger: the same entry twice is added once", sale.out + repeat.out);
     else ok("ledger: the same entry twice is added once");
+    const over = run("node", ["scripts/ledger.ts", "000-day-zero", "spent", "9", "The email tool, first month"], env);
+    if (over.code) bad("ledger: running costs go in the day-zero folder", over.out);
+    else ok("ledger: running costs go in the day-zero folder");
     if (fee.code === 0 || !/already used by a different entry/.test(fee.out) || fee2.code) bad("ledger: a fee under its sale's ref is refused, not dropped", fee.out + fee2.out);
     else ok("ledger: a fee under its sale's ref is refused, not dropped");
   }

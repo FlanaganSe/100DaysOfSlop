@@ -1,4 +1,4 @@
-import { loadProjects, path, slug, totals, updatePath } from "../lib/data";
+import { loadOverhead, loadProjects, path, slug, totals, updatePath } from "../lib/data";
 import { SITE } from "../lib/site";
 
 // Every number on the site as one file, rebuilt on each deploy. A chart, a dashboard, a video overlay or
@@ -7,7 +7,9 @@ import { SITE } from "../lib/site";
 export async function GET({ site }: { site: URL | undefined }) {
   const projects = await loadProjects();
   const abs = (p: string) => new URL(p, site).href;
-  const sum = totals(projects);
+  const overhead = await loadOverhead();
+  const sum = totals(projects, overhead);
+  const line = (e: (typeof overhead.entries)[number]) => ({ at: e.at.toISOString(), kind: e.kind, cents: e.cents, note: e.note, source: e.source });
   const body = {
     name: SITE.name,
     url: abs("/"),
@@ -15,7 +17,9 @@ export async function GET({ site }: { site: URL | undefined }) {
     currency: "USD",
     daysShipped: projects.length,
     totalDays: SITE.totalDays,
-    totals: { earnedCents: sum.earned, spentCents: sum.spent, netCents: sum.net },
+    totals: { earnedCents: sum.earned, spentCents: sum.spent, netCents: sum.net, hours: sum.hours },
+    // Costs that belong to no single day. Included in the totals above.
+    overhead: { earnedCents: overhead.earned, spentCents: overhead.spent, netCents: overhead.net, ledger: overhead.entries.map(line) },
     projects: [...projects].reverse().map((p) => ({
       day: p.day,
       id: p.id,
@@ -27,10 +31,12 @@ export async function GET({ site }: { site: URL | undefined }) {
       publishedAt: p.data.publishedAt.toISOString(),
       modifiedAt: p.modifiedAt.toISOString(),
       hours: p.data.hours,
+      guess: p.data.guess && { text: p.data.guess.text, at: p.data.guess.at.toISOString() },
+      outcome: p.data.outcome && { text: p.data.outcome.text, at: p.data.outcome.at.toISOString() },
       earnedCents: p.money.earned,
       spentCents: p.money.spent,
       netCents: p.money.net,
-      ledger: p.money.entries.map((e) => ({ at: e.at.toISOString(), kind: e.kind, cents: e.cents, note: e.note, source: e.source })),
+      ledger: p.money.entries.map(line),
       counts: p.counts.map((c) => ({ label: c.label, value: c.value, at: c.at.toISOString(), history: c.history.map((h) => ({ at: h.at.toISOString(), value: h.value })) })),
       updates: [...p.updates].reverse().map((u) => ({ at: u.data.at.toISOString(), headline: u.data.headline, url: abs(updatePath(p, u)), id: slug(u) })),
     })),

@@ -54,7 +54,7 @@ const jsonLd = [
       {p.data.url && <a href={p.data.url} rel="noopener" class="btn" data-umami-event="product" data-umami-event-day={p.day}>{p.data.action ?? "See it live"}&nbsp;↗</a>}
       <a href="#money" class="flex items-baseline gap-2 font-mono"><span class={`text-[30px] font-semibold tracking-[-0.03em] ${tone(p.money.net)}`}>{usd(p.money.net, true)}</span><span class="label text-muted">cash, after {usd(p.money.spent)} spent{p.data.hours ? ` and ${p.data.hours} h` : ""}</span></a>
     </div>
-    {p.data.guess && <p class="mt-4 text-[16px] text-muted"><span class="label-sm text-blue">My guess beforehand</span> {p.data.guess}</p>}
+    <dl class="mt-4 grid gap-1 text-[16px]"><div><dt class="label-sm text-blue">My guess, <time datetime={p.data.guess!.at.toISOString()}>{day(p.data.guess!.at)}</time></dt><dd class="text-muted">{p.data.guess!.text}</dd></div>{p.data.outcome && <div><dt class="label-sm text-blue">What happened, as of {day(p.data.outcome.at)}</dt><dd class="font-semibold">{p.data.outcome.text}</dd></div>}</dl>
     {p.counts.length > 0 && (
       <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-3 border-y border-ink/30 py-2.5">
         {p.counts.slice(0, 4).map((c) => <div><dt class="label-sm text-muted">{c.label}</dt><dd class="font-mono text-[20px] font-semibold" title={`Read ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
@@ -116,12 +116,13 @@ const jsonLd = [
       )}
     </section>
 
+    {p.data.discuss && <p class="mt-8 text-[17px]"><a href={p.data.discuss} rel="noopener" class="link" data-umami-event="discuss">Think this was a bad idea? Tell me on Reddit&nbsp;↗</a></p>}
     {p.data.links && (
       <p class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[16px]"><span class="text-muted">Elsewhere:</span>{p.data.links.map((l) => <a href={l.url} rel="noopener" class="link" data-umami-event="elsewhere">{l.label}&nbsp;↗</a>)}</p>
     )}
     <aside class="mt-10 border-t border-ink pt-6">
       <p class="text-[17px] leading-[1.5]">This is day {p.day} of <a href="/" class="link">100 Days of Slop</a>. I’m Sean. Every day for 100 days I ship one new thing a stranger can use or buy, and post what it cost and what it made.</p>
-      <div class="mt-4 flex flex-wrap items-start justify-between gap-5"><Follow /><Share url={url.href} title={`Day ${p.day} of ${SITE.name}: ${p.data.title} (${usd(p.money.net, true)})`} label="Share this day" /></div>
+      <div class="mt-4 flex flex-wrap items-start justify-between gap-5"><Follow /><Share url={url.href} title={p.data.shareLine ?? `Day ${p.day} of ${SITE.name}: ${p.data.title} (${usd(p.money.net, true)})`} label="Share this day" /></div>
     </aside>
     <nav aria-label="More projects" class="mt-8 flex justify-between gap-6 border-t border-rule pt-5 text-[16px]">
       {older ? <a href={path(older)} rel="prev" class="hover:text-blue">← Day {pad(older.day)}: {older.data.title}</a> : <span />}

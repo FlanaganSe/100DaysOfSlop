@@ -2,10 +2,10 @@
 import Base from "../../layouts/Base.astro";
 import ProjectIndex from "../../components/ProjectIndex.astro";
 import SortToggle from "../../components/SortToggle.astro";
-import { loadProjects, tone, totals, usd } from "../../lib/data";
+import { loadOverhead, loadProjects, tone, totals, usd } from "../../lib/data";
 import { SITE } from "../../lib/site";
 const projects = await loadProjects();
-const sum = totals(projects);
+const sum = totals(projects, await loadOverhead());
 const n = projects.length;
 ---
 <Base

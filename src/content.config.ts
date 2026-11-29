@@ -35,8 +35,14 @@ const projects = defineCollection({
       hours: z.number().positive().max(24).optional(),
       // Where people talked about it or where the code is: the Reddit thread, the video, the repo.
       links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
-      // What I expected before the result was in: "Two sales, both from people I know."
-      guess: z.string().min(8).max(90).optional(),
+      // What I expected, written before it went out, and when I wrote it. Stays on the page for good.
+      guess: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),
+      // What actually happened, in the same plain terms as the guess. Rewrite it as things change; `at` is when it was last true.
+      outcome: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),
+      // One sentence a reader could send a friend: "He built an app that nags your clients until they pay. Three people bought it."
+      shareLine: z.string().min(20).max(120).optional(),
+      // Where to argue about it: the Reddit thread for this day.
+      discuss: z.url().optional(),
       draft: z.boolean().default(false),
     }),
 });

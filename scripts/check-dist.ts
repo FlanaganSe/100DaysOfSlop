@@ -111,12 +111,12 @@ for (const link of all(read(join(DIST, "rss.xml")), /<link>([^<]+)<\/link>/g)) i
 // The open data file must parse and agree with the pages.
 if (!existsSync(join(DIST, "data.json"))) err(DIST, "data.json is missing");
 else {
-  const data = JSON.parse(read(join(DIST, "data.json"))) as { projects: { url: string; netCents: number; earnedCents: number; spentCents: number }[]; totals: { netCents: number } };
+  const data = JSON.parse(read(join(DIST, "data.json"))) as { projects: { url: string; netCents: number; earnedCents: number; spentCents: number }[]; totals: { netCents: number }; overhead: { netCents: number } };
   for (const p of data.projects) {
     if (!exists(p.url.slice(ORIGIN.length))) err("data.json", `lists a page that was not built: ${p.url}`);
     if (p.earnedCents - p.spentCents !== p.netCents) err("data.json", `net does not add up for ${p.url}`);
   }
-  if (data.projects.reduce((s, p) => s + p.netCents, 0) !== data.totals.netCents) err("data.json", "total net does not add up");
+  if (data.projects.reduce((s, p) => s + p.netCents, 0) + data.overhead.netCents !== data.totals.netCents) err("data.json", "total net does not add up");
   if (/"ref"/.test(read(join(DIST, "data.json")))) err("data.json", "payment references must not be published");
 }
 // Short addresses must point at pages that exist.

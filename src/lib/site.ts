@@ -2,9 +2,9 @@
 export const SITE = {
   name: "100 Days of Slop",
   url: "https://100daysofslop.com",
-  tagline: "One new business a day for 100 days.",
+  tagline: "One new thing a day for 100 days.",
   description:
-    "I'm starting a new business every day for 100 days: apps, 3D prints, eBay flips, cold emails. Each one gets a page with what it cost and what it made.",
+    "I’m making one new thing a day for 100 days and putting each in front of strangers. Every day gets a page with what it cost, what it made and how long it took.",
   totalDays: 100,
   author: "Sean Flanagan",
   timeZone: "America/Chicago",
@@ -13,11 +13,15 @@ export const SITE = {
   newsletter: "",
   // Where the daily posts go. Empty ones are left out everywhere.
   accounts: [
-    { name: "X", handle: "@100daysofslop", url: "https://x.com/100daysofslop" },
-    { name: "YouTube", handle: "@100daysofslop", url: "https://www.youtube.com/@100daysofslop" },
+    { name: "X", url: "https://x.com/flanagse" },
+    { name: "YouTube", url: "https://www.youtube.com/channel/UC495ke3kYAtCGEYaE9SgtBQ" },
+    { name: "Reddit", url: "https://www.reddit.com/r/100daysofslop/" },
   ],
-  // Umami website id. Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
-  analytics: process.env.UMAMI_ID ?? "",
+  // The folder that holds what the experiment itself costs (domain, email tool, AI bills). It has a
+  // ledger.json and no write-up, counts in every total, and is not one of the 100 days.
+  overhead: "000-day-zero",
+  // Umami Cloud website id (public: it is in every page). Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
+  analytics: process.env.UMAMI_ID ?? "28641582-0e2a-43b1-88eb-798e3ea0b671",
 } as const;
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.

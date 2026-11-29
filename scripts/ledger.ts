@@ -2,7 +2,8 @@
 //   pnpm ledger <project-folder> <earned|spent> <dollars> "<note>" [--source ebay] [--ref ORDER-123] [--at 2026-12-18T15:00:00-06:00]
 // With --ref the command is safe to repeat: an entry with the same ref is skipped, not added twice.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { CONTENT_DIR } from "../src/lib/site.ts";
+import { mkdirSync } from "node:fs";
+import { CONTENT_DIR, SITE } from "../src/lib/site.ts";
 
 type Entry = { at: string; kind: string; cents: number; note: string; source: string; ref?: string };
 
@@ -21,7 +22,9 @@ const at = flag("at") ?? new Date().toISOString();
 const [project, kind, dollars = "", note] = args;
 
 const dir = `${CONTENT_DIR}/${project}`;
-if (!project || !existsSync(`${dir}/index.md`)) die(`no project folder "${project}" in ${CONTENT_DIR}`);
+// The overhead folder holds only a ledger, so it has no index.md to look for.
+if (project === SITE.overhead) mkdirSync(dir, { recursive: true });
+else if (!project || !existsSync(`${dir}/index.md`)) die(`no project folder "${project}" in ${CONTENT_DIR}`);
 if (kind !== "earned" && kind !== "spent") die(`kind must be earned or spent, got "${kind}"`);
 if (!/^\d+(\.\d{1,2})?$/.test(dollars)) die(`amount must look like 24 or 24.50, got "${dollars}"`);
 if (!note) die("a note is required");

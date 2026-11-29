@@ -8,12 +8,12 @@ import Share from "../components/Share.astro";
 import SortToggle from "../components/SortToggle.astro";
 import Wordmark from "../components/Wordmark.astro";
 import exampleCover from "../assets/example-day.jpg";
-import { day as fmtDay, loadProjects, pad, path, time, tone, totals, updatePath, usd } from "../lib/data";
+import { day as fmtDay, loadOverhead, loadProjects, pad, path, time, tone, totals, updatePath, usd } from "../lib/data";
 import { SITE } from "../lib/site";
 
 const projects = await loadProjects();
 const latest = projects[0];
-const sum = totals(projects);
+const sum = totals(projects, await loadOverhead());
 const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at).slice(0, 3);
 const SHOWN = 10;
 const blocks = SITE.totalDays / 5;
@@ -29,7 +29,7 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
 ];
 ---
-<Base title={`${SITE.name}: one new business a day for 100 days`} description={SITE.description} jsonLd={jsonLd} masthead={false}>
+<Base title={`${SITE.name}: one new thing a day, and what each one made`} description={SITE.description} jsonLd={jsonLd} masthead={false}>
   <div class="-mx-[18px] border-b border-ink md:-mx-[52px]">
     <div class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 md:py-9">
       <h1 class="min-w-0"><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full max-w-[622px]" /></h1>
@@ -53,7 +53,7 @@ const jsonLd = [
           <p class="mt-5 max-w-[680px] text-[20px] leading-[1.45]">For 100 days I’m starting something new every day and trying to get a stranger to pay for it. Each one gets a page with what I built, what it cost and what it made.</p>
           <div class="mt-7 flex flex-wrap items-center gap-5">
             <Follow />
-            <Share url={home} title={`${SITE.name}: one new business a day for 100 days`} label="Send to a friend" />
+            <Share url={home} title={`${SITE.name}: one new thing a day, and what each one made`} label="Send to a friend" />
           </div>
         </div>
         <RunGrid projects={projects} />

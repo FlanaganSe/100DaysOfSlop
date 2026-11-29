@@ -25,7 +25,14 @@ A project folder holds:
 
 Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
 time it really goes live), run `pnpm build`, and push to `main`. The build refuses a published day
-with no cover, no `url` (unless `status: ended`), or a write-up under 80 words. The push deploys it (see `DEPLOY.md`);
+with no cover, no `url` (at the least, its GitHub repo), no `hours`, no `guess` dated before publishing,
+or a write-up under 80 words.
+
+A missed day is not skipped: the next thing shipped takes the next number. Never backdate `publishedAt`
+and never promise on the site when the next day goes up.
+
+Costs that belong to no single day (domain, email tool, AI bills) go in the `000-day-zero` folder:
+`pnpm ledger 000-day-zero spent 10.44 "100daysofslop.com, one year"`. They count in every total. The push deploys it (see `DEPLOY.md`);
 `gh run watch` follows the deploy. A draft leaves no trace on the site.
 
 Adding a folder is the whole job. The home page, the list of projects, the feed, the sitemap, the

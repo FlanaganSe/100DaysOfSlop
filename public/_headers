@@ -7,5 +7,10 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+# The numbers as a file are for people and tools to read, not a page to rank in search.
+/data.json
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+
 https://:version.:account.workers.dev/*
   X-Robots-Tag: noindex

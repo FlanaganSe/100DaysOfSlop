@@ -34,7 +34,7 @@ async function load(): Promise<Project[]> {
     if (days.has(day)) fail(`day ${day} is used by both ${days.get(day)} and ${p.id}`);
     days.set(day, p.id);
   }
-  for (const l of ledgers) if (!ids.has(l.id)) fail(`ledger.json in "${l.id}" has no index.md beside it`);
+  for (const l of ledgers) if (!ids.has(l.id) && l.id !== SITE.overhead) fail(`ledger.json in "${l.id}" has no index.md beside it`);
   for (const m of metrics) if (!ids.has(m.id)) fail(`metrics.json in "${m.id}" has no index.md beside it`);
   for (const u of updates) {
     if (!ids.has(u.id.split("/")[0]!)) fail(`update "${u.id}" has no project index.md`);
@@ -49,7 +49,10 @@ async function load(): Promise<Project[]> {
       const publishedAt = p.data.publishedAt ?? fail(`${p.id}: no publishedAt. Publish with "pnpm ship ${p.id}", which sets it`);
       if (!p.data.cover) fail(`${p.id}: a published day needs a cover photo or screenshot (cover.jpg beside index.md)`);
       else if (p.data.cover.src.width < 1200) fail(`${p.id}: the cover is ${p.data.cover.src.width}px wide; it needs at least 1200 so link previews and Google can show it large`);
-      if (!p.data.url && p.data.status !== "ended") fail(`${p.id}: a published day needs "url", the place a stranger can use or buy it`);
+      if (!p.data.url) fail(`${p.id}: a published day needs "url", the place a stranger can use or buy it (at the very least, its code on GitHub)`);
+      if (!p.data.hours) fail(`${p.id}: a published day needs "hours", how long it took`);
+      if (!p.data.guess) fail(`${p.id}: a published day needs "guess", what I expected before it went out`);
+      else if (p.data.guess.at > publishedAt) fail(`${p.id}: the guess is dated after the day was published; a guess has to come first`);
       const n = words(p.body ?? "");
       if (n < MIN_WORDS) fail(`${p.id}: the write-up is ${n} words; a published day needs at least ${MIN_WORDS}`);
       const entries = [...(ledgers.find((l) => l.id === p.id)?.data.entries ?? [])].sort((a, b) => +a.at - +b.at);
@@ -82,10 +85,20 @@ async function load(): Promise<Project[]> {
     .sort((a, b) => b.day - a.day);
 }
 
-export function totals(projects: Project[]) {
-  const earned = projects.reduce((s, p) => s + p.money.earned, 0);
-  const spent = projects.reduce((s, p) => s + p.money.spent, 0);
-  return { earned, spent, net: earned - spent };
+/** What the experiment itself costs: the ledger in the SITE.overhead folder. Empty when there is none. */
+export async function loadOverhead(): Promise<Money> {
+  const entries = [...((await getCollection("ledgers")).find((l) => l.id === SITE.overhead)?.data.entries ?? [])].sort((a, b) => +a.at - +b.at);
+  const earned = entries.filter((e) => e.kind === "earned").reduce((s, e) => s + e.cents, 0);
+  const spent = entries.filter((e) => e.kind === "spent").reduce((s, e) => s + e.cents, 0);
+  return { earned, spent, net: earned - spent, asOf: entries.at(-1)?.at, entries };
+}
+
+/** Every total on the site: the days plus what it costs to run the experiment at all. */
+export function totals(projects: Project[], overhead?: Money) {
+  const earned = projects.reduce((s, p) => s + p.money.earned, 0) + (overhead?.earned ?? 0);
+  const spent = projects.reduce((s, p) => s + p.money.spent, 0) + (overhead?.spent ?? 0);
+  const hours = projects.reduce((s, p) => s + (p.data.hours ?? 0), 0);
+  return { earned, spent, net: earned - spent, hours };
 }
 
 /** "012-bagel-vase/2026-12-13-fifth-sale" -> "2026-12-13-fifth-sale" */
