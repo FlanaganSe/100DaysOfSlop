@@ -14,6 +14,7 @@ import { chromium, type Browser } from "playwright-core";
 const FIXTURES = "tests/fixtures/projects";
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
+const COUNTER = "https://cloud.umami.is/script.js";
 const only = process.argv[2]; // "content" or "browser" to run one half
 let failed = 0;
 const ok = (name: string) => console.log(`  ok    ${name}`);
@@ -26,13 +27,12 @@ const run = (cmd: string, args: string[], env: Record<string, string> = {}) => {
 // ---------- 1. broken content ----------
 type Case = { name: string; expect: RegExp; file: string; content?: string; edit?: [string | RegExp, string] };
 const body = "This write-up exists only to test what the build does when one of the files beside it is wrong. ".repeat(6);
-const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\nicon: circle-dot\npublishedAt: 2026-12-20T15:00:00Z\nurl: https://example.com/extra\nhours: 4\nguess: { text: "Nobody notices.", at: 2026-12-20T09:00:00Z }\ncover:\n  src: ./cover.jpg\n  alt: "A sample photo standing in for this project"\n---\n\n${body}\n`;
+const good = `---\ntitle: "Extra Day"\nsummary: "A project that exists only to test what happens when one of its files is wrong."\ntype: Test\npublishedAt: 2026-12-20T15:00:00Z\nurl: https://example.com/extra\nhours: 4\nguess: { text: "Nobody notices.", at: 2026-12-20T09:00:00Z }\ncover:\n  src: ./cover.jpg\n  alt: "A sample photo standing in for this project"\n---\n\n${body}\n`;
 const cases: Case[] = [
   { name: "missing field", file: "013-extra/index.md", content: good.replace(/^summary:.*\n/m, ""), expect: /summary/ },
   { name: "unknown field", file: "013-extra/index.md", content: good.replace("type: Test", "type: Test\nsubtitle: nope"), expect: /subtitle/ },
   { name: "summary too long", file: "013-extra/index.md", content: good.replace(/summary: ".*"/, `summary: "${"word ".repeat(40)}"`), expect: /summary/ },
   { name: "bad date", file: "013-extra/index.md", content: good.replace("2026-12-20T15:00:00Z", "last tuesday"), expect: /publishedAt/ },
-  { name: "unknown icon", file: "013-extra/index.md", content: good.replace("circle-dot", "not-an-icon"), expect: /unknown icon "not-an-icon"/ },
   { name: "bad folder name", file: "13_Extra/index.md", content: good, expect: /must look like 018-bagel-vase/ },
   { name: "duplicate day", file: "012-extra/index.md", content: good, expect: /day 12 is used by both/ },
   { name: "day out of range", file: "101-extra/index.md", content: good, expect: /day must be 1-100/ },
@@ -46,7 +46,7 @@ const cases: Case[] = [
   { name: "published day with no date", file: "013-extra/index.md", content: good.replace(/^publishedAt:.*\n/m, ""), expect: /no publishedAt/ },
   { name: "metrics without a project", file: "013-ghost/metrics.json", content: `{"readings":[]}`, expect: /has no index\.md beside it/ },
   { name: "ledger without a project", file: "013-ghost/ledger.json", content: `{"entries":[]}`, expect: /has no index\.md beside it/ },
-  { name: "cents not a whole number", file: "001-menu-fix/ledger.json", edit: ["1200", "12.5"], expect: /cents/ },
+  { name: "cents not a whole number", file: "001-menu-fix/ledger.json", edit: ["1400", "12.5"], expect: /cents/ },
   { name: "bad ledger kind", file: "001-menu-fix/ledger.json", edit: ['"spent"', '"lost"'], expect: /kind/ },
   { name: "duplicate payment ref", file: "003-tab-nap/ledger.json", content: JSON.stringify({ entries: [1, 2].map(() => ({ at: "2026-12-03T16:00:00Z", kind: "earned", cents: 300, note: "Licence", source: "stripe", ref: "ch_1" })) }), expect: /ref "ch_1" appears twice/ },
   { name: "badly named update", file: "001-menu-fix/updates/followup.md", content: `---\nat: 2026-12-05T15:00:00Z\nheadline: "Something happened later"\n---\n\nText.\n`, expect: /must be named like/ },
@@ -64,7 +64,7 @@ function contentTests() {
     const target = join(dir, c.file);
     mkdirSync(join(target, ".."), { recursive: true });
     if (c.content !== undefined) writeFileSync(target, c.content);
-    if (c.file.endsWith("index.md")) cpSync(join(FIXTURES, "002-tape-deck/cover.jpg"), join(target, "../cover.jpg"));
+    if (c.file.endsWith("index.md")) cpSync(join(FIXTURES, "001-menu-fix/cover.jpg"), join(target, "../cover.jpg"));
     else if (c.edit) {
       const r = run("sed", ["-i.bak", "-e", `s/${c.edit[0]}/${c.edit[1]}/`, target]);
       rmSync(target + ".bak", { force: true });
@@ -116,8 +116,8 @@ function contentTests() {
     if (again.code === 0) bad("ship refuses a page that is already published", again.out);
     else ok("ship refuses a page that is already published");
 
-    const led = (...a: string[]) => run("node", ["scripts/ledger.ts", "012-bagel-vase", ...a], env);
-    const count = () => (JSON.parse(readFileSync(join(dir, "012-bagel-vase/ledger.json"), "utf8")) as { entries: unknown[] }).entries.length;
+    const led = (...a: string[]) => run("node", ["scripts/ledger.ts", "011-bagel-vase", ...a], env);
+    const count = () => (JSON.parse(readFileSync(join(dir, "011-bagel-vase/ledger.json"), "utf8")) as { entries: unknown[] }).entries.length;
     const n = count();
     const sale = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
     const repeat = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
@@ -157,7 +157,8 @@ async function audit(browser: Browser, state: string, paths: string[]) {
       const problems: string[] = [];
       page.on("console", (m) => m.type() === "error" && path !== "/nope/" && problems.push("console: " + m.text()));
       page.on("pageerror", (e) => problems.push("error: " + String(e)));
-      page.on("request", (r) => new URL(r.url()).host !== new URL(BASE).host && !r.url().startsWith("data:") && problems.push("request to another site: " + r.url()));
+      // The one script from elsewhere is the visitor counter. It records nothing here: it only counts on the real domain.
+      page.on("request", (r) => new URL(r.url()).host !== new URL(BASE).host && !r.url().startsWith("data:") && r.url() !== COUNTER && problems.push("request to another site: " + r.url()));
       const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
       if (path === "/nope/" ? res?.status() !== 404 : res?.status() !== 200) problems.push(`status ${res?.status()}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -175,61 +176,98 @@ async function audit(browser: Browser, state: string, paths: string[]) {
 }
 
 async function behave(browser: Browser) {
-  const names = (page: import("playwright-core").Page) => page.$$eval("[data-index] tbody tr:not([hidden]) th", (els) => els.map((e) => e.textContent?.trim()));
+  const names = (page: import("playwright-core").Page) => page.$$eval("[data-index] tbody tr:not([hidden]) th a", (els) => els.map((e) => e.textContent?.trim()));
   const check = (name: string, pass: boolean, detail: string) => (pass ? ok(name) : bad(name, detail));
+  const DAY = "/projects/012-invoice-nag/";
+  const SHORT = "https://100daysofslop.com/12";
+  const fakeClipboard = (page: import("playwright-core").Page, works: boolean) =>
+    page.evaluate((works) => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => (works ? void ((window as never as { copied: string }).copied = t) : Promise.reject(new DOMException("no", "NotAllowedError"))) } });
+    }, works);
   {
-    const page = await (await browser.newContext()).newPage();
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     await page.goto(BASE + "/");
     const newest = await names(page);
-    check("home lists the 10 newest, latest first", newest.length === 10 && newest[0] === "The Bagel Vase", JSON.stringify(newest));
-    await page.click('button[data-key="net"]');
+    check("home lists the 10 newest, latest first", newest.length === 10 && newest[0] === "Invoice Nag" && newest[9] === "Tab Nap", JSON.stringify(newest));
+    await page.click('button[data-key="most"]');
     const rich = await names(page);
-    check("sorts by most profitable", rich.length === 10 && rich[0] === "The Bagel Vase" && rich[1] === "Plant Labels", JSON.stringify(rich));
-    await page.click('button[data-key="day"]');
+    check("sorts by made the most", rich.length === 10 && rich[0] === "Tab Nap" && rich[1] === "Invoice Nag", JSON.stringify(rich));
+    await page.click('button[data-key="least"]');
+    const poor = await names(page);
+    check("sorts by lost the most", poor.length === 10 && poor[0] === "Menu Fix" && poor[1] === "Portwho", JSON.stringify(poor));
+    await page.click('button[data-key="newest"]');
     check("sorts back to newest", JSON.stringify(await names(page)) === JSON.stringify(newest), "order differs");
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "share", { value: undefined });
-      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => void ((window as never as { copied: string }).copied = t) } });
-    });
-    await page.click("[data-share]");
-    const said = await page.waitForFunction(() => document.querySelector("[data-share-label]")?.textContent === "Link copied", null, { timeout: 2000 }).then(() => true, () => false);
+    const top = await page.$eval("header p.label", (e) => e.textContent ?? "");
+    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(top) && /4 made money/.test(top) && /6 lost money/.test(top) && /1 broke even/.test(top) && /1 no result yet/.test(top) && top.includes("\u2212$88.14 after costs"), top.replace(/\s+/g, " "));
+
+    await page.goto(BASE + DAY);
+    await fakeClipboard(page, true);
+    await page.click("a[data-share]");
+    const said = await page.waitForFunction(() => document.querySelector("a[data-share] [data-share-label]")?.textContent === "Link copied", null, { timeout: 2000 }).then(() => true, () => false);
     const copied = await page.evaluate(() => (window as never as { copied: string }).copied);
-    check("share copies the day's link", said && copied === "https://100daysofslop.com/projects/012-bagel-vase/", `copied=${copied} said=${said}`);
+    check("share copies the day's short link", said && copied === SHORT, `copied=${copied} said=${said}`);
+    await page.evaluate(() => ((window as never as { copied: string }).copied = ""));
+    await page.click("button[data-copy]");
+    const again = await page.waitForFunction(() => (window as never as { copied: string }).copied !== "", null, { timeout: 2000 }).then(() => page.evaluate(() => (window as never as { copied: string }).copied), () => "");
+    check("the Copy button copies the short link", again === SHORT, `copied=${again}`);
+    const fold = await page.$eval('a[data-umami-event="product"]', (a) => a.getBoundingClientRect().bottom);
+    check("the product button is on the first screen", fold < 900, `bottom at ${fold}px`);
   }
   {
-    // No share sheet and the clipboard refused: the address must appear so it can be copied by hand.
+    // No share sheet and the clipboard refused: the address must be there to copy by hand.
     const page = await (await browser.newContext()).newPage();
-    await page.goto(BASE + "/projects/012-bagel-vase/");
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "share", { value: undefined });
-      Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => Promise.reject(new DOMException("no", "NotAllowedError")) } });
-    });
-    await page.click("[data-share]");
+    await page.goto(BASE + DAY);
+    await fakeClipboard(page, false);
+    await page.click("a[data-share]");
     const shown = await page.waitForSelector('input[aria-label="Link to copy"]', { timeout: 2000 }).then((el) => el.inputValue(), () => "");
-    check("share shows the link when copying is blocked", shown === "https://100daysofslop.com/projects/012-bagel-vase/", `shown=${shown}`);
+    check("share shows the link when copying is blocked", shown === SHORT, `shown=${shown}`);
+    await page.click("button[data-copy]");
+    const picked = await page.waitForFunction(() => String(getSelection()) !== "", null, { timeout: 2000 }).then(() => page.evaluate(() => String(getSelection())), () => "");
+    check("the Copy button selects the address when copying is blocked", picked === "100daysofslop.com/12", `selected=${picked}`);
 
     // Short addresses, as Cloudflare serves them.
     const hop = async (from: string) => (await fetch(BASE + from, { redirect: "manual" })).headers.get("location");
     const [n, today] = [await hop("/12"), await hop("/today")];
-    check("short addresses /12 and /today reach the day", n === "/projects/012-bagel-vase/" && today === "/projects/012-bagel-vase/", `/12 -> ${n}, /today -> ${today}`);
+    check("short addresses /12 and /today reach the day", n === DAY && today === DAY, `/12 -> ${n}, /today -> ${today}`);
 
     // An update has its own page, its own share picture, and the day page links to it.
-    await page.goto(BASE + "/projects/012-bagel-vase/2026-12-13-follow-up/");
+    await page.goto(BASE + DAY + "2026-12-13-follow-up/");
     const og = await page.getAttribute('meta[property="og:image"]', "content");
     const title = await page.title();
-    check("an update has its own title and share picture", /fifth vase/i.test(title) && /012-bagel-vase--2026-12-13-follow-up\.jpg\?v=/.test(og ?? ""), `${title} ${og}`);
+    check("an update has its own title and share picture", /client paid on email four/i.test(title) && /012-invoice-nag--2026-12-13-follow-up\.jpg\?v=/.test(og ?? ""), `${title} ${og}`);
     const img = await fetch(BASE + new URL(og ?? "", BASE).pathname + new URL(og ?? "", BASE).search);
     check("a versioned share picture address still loads", img.status === 200 && img.headers.get("content-type") === "image/jpeg", `status ${img.status}`);
+
+    // A long ledger folds, and opens.
+    await page.goto(BASE + "/projects/008-tape-deck/");
+    const before = await page.$$eval("#money tr", (r) => r.filter((x) => x.checkVisibility()).length);
+    await page.click("#money summary");
+    const after = await page.$$eval("#money tr", (r) => r.filter((x) => x.checkVisibility()).length);
+    check("a long ledger shows three entries, then all of them", before === 3 && after === 9, `${before} then ${after}`);
   }
   {
-    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    const page = await (await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })).newPage();
     await page.goto(BASE + "/");
     check("no JavaScript: sort buttons are hidden", !(await page.isVisible("[data-sort]")), "sort buttons visible");
-    check("no JavaScript: share is a normal link", /^https:\/\/x\.com\/intent\/post\?/.test((await page.getAttribute("[data-share]", "href")) ?? ""), "bad href");
+    await page.goto(BASE + DAY);
+    check("no JavaScript: share is a normal link", /^https:\/\/x\.com\/intent\/post\?/.test((await page.getAttribute("a[data-share]", "href")) ?? ""), "bad href");
+    check("no JavaScript: the address is shown and the Copy button is not", !(await page.isVisible("button[data-copy]")) && (await page.textContent("[data-share-address]")) === "100daysofslop.com/12", "copy button visible or address missing");
     await page.goto(BASE + "/projects/");
     const links = await page.$$eval('[data-index] a[href^="/projects/"]', (a) => a.length);
-    check("no JavaScript: /projects/ lists every project", links === 12, `${links} links`);
+    check("no JavaScript: /projects/ lists every day", links === 12, `${links} links`);
   }
+}
+
+// The first morning: one day out, nothing known about it yet.
+function dayOne() {
+  const dir = ".test-tmp/day-one/projects";
+  rmSync(".test-tmp", { recursive: true, force: true });
+  for (const f of ["000-day-zero", "001-menu-fix"]) cpSync(join(FIXTURES, f), join(dir, f), { recursive: true });
+  rmSync(join(dir, "001-menu-fix/updates"), { recursive: true });
+  const file = join(dir, "001-menu-fix/index.md");
+  writeFileSync(file, readFileSync(file, "utf8").replace(/^outcome:.*\n/m, ""));
+  return `./${dir}`;
 }
 
 async function browserTests() {
@@ -238,7 +276,8 @@ async function browserTests() {
   try {
     for (const [state, env, paths] of [
       ["real", {}, ["/", "/about/", "/nope/"]],
-      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-bagel-vase/", "/projects/001-menu-fix/", "/projects/011-yard-sale-map/", "/projects/009-invoice-nag/", "/projects/012-bagel-vase/2026-12-13-follow-up/", "/updates/", "/about/"]],
+      ["day-one", { CONTENT_DIR: dayOne(), ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/001-menu-fix/"]],
+      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-invoice-nag/", "/projects/011-bagel-vase/", "/projects/010-portwho/", "/projects/009-yard-sale-map/", "/projects/008-tape-deck/", "/projects/012-invoice-nag/2026-12-13-follow-up/", "/updates/", "/about/"]],
     ] as const) {
       console.log(`Built site, ${state} content:`);
       const b = run("pnpm", ["build"], env);
@@ -256,6 +295,7 @@ async function browserTests() {
     await browser.close();
     // Leave dist/ holding the real site, never the sample one.
     run("pnpm", ["exec", "astro", "build"]);
+    rmSync(".test-tmp", { recursive: true, force: true });
   }
 }
 
