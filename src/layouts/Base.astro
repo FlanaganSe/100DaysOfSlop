@@ -1,9 +1,9 @@
 ---
 import "../styles/global.css";
 import { Font } from "astro:assets";
+import Follow from "../components/Follow.astro";
 import Wordmark from "../components/Wordmark.astro";
-import RunStrip from "../components/RunStrip.astro";
-import { hrs, loadOverhead, loadProjects, net, result, tone, totals, usd } from "../lib/data";
+import { loadProjects } from "../lib/data";
 import { IS_SAMPLE, SITE } from "../lib/site";
 interface Props {
   title: string;
@@ -14,27 +14,17 @@ interface Props {
   modifiedAt?: Date;
   jsonLd?: object[];
   noindex?: boolean;
-  /** The home page gets the large masthead with the scoreboard under the strip. */
-  home?: boolean;
 }
-const { title, description, image, type = "website", publishedAt, modifiedAt, jsonLd = [], noindex = false, home = false } = Astro.props;
+const { title, description, image, type = "website", publishedAt, modifiedAt, jsonLd = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alt = image?.alt ?? `${SITE.name}. ${SITE.tagline}`;
 const projects = await loadProjects();
-const overhead = await loadOverhead();
-const sum = totals(projects, overhead);
 const latestDay = projects[0]?.day ?? 0;
+const left = SITE.totalDays - projects.length;
 // Link previews are cached by address, so the site card's address changes with the day count.
 const img = new URL(image?.path ?? `/og/home.jpg?v=${latestDay}`, Astro.site);
-const count = (r: string) => projects.filter((p) => result(p) === r).length;
-const legend = [
-  { n: count("profit"), text: "made money", fill: "bg-profit" },
-  { n: count("loss"), text: "lost money", fill: "bg-loss" },
-  { n: count("even"), text: "broke even", fill: "bg-muted" },
-  { n: count("waiting"), text: "no result yet", fill: "bg-blue" },
-].filter((l) => l.n > 0);
-const nav = "text-[14px] font-medium hover:text-blue md:text-[15px]";
-const Mark = home ? "h1" : "div";
+const nav = "text-[15px] font-medium hover:text-blue md:text-[16px]";
+const foot = "hover:text-ink hover:underline underline-offset-4";
 ---
 <!doctype html>
 <html lang="en" data-sample={IS_SAMPLE || undefined}>
@@ -50,7 +40,7 @@ const Mark = home ? "h1" : "div";
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <meta name="theme-color" content="#161d2b" />
+    <meta name="theme-color" content="#111318" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
@@ -65,56 +55,44 @@ const Mark = home ? "h1" : "div";
     {modifiedAt && <meta property="article:modified_time" content={modifiedAt.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content={SITE.xHandle} />
-    <Font cssVariable="--font-dm-serif" preload />
-    <Font cssVariable="--font-inter" preload />
-    <Font cssVariable="--font-plex-mono" />
+    <Font cssVariable="--font-bricolage" preload />
+    <Font cssVariable="--font-dm-mono" />
     {SITE.analytics && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={SITE.analytics} data-domains={new URL(SITE.url).host}></script>}
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />)}
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-paper focus:p-3">Skip to content</a>
     <header>
-      {IS_SAMPLE && <p class="label-sm bg-loss py-1 text-center text-white">Sample projects from tests/fixtures. Not the real site.</p>}
-      <div class={`wrap flex items-center justify-between gap-4 ${home ? "pt-[18px] pb-3.5 md:pt-7 md:pb-[22px]" : "py-4"}`}>
-        <Mark class="min-w-0 flex-1"><a href="/" class={`block ${home ? "max-w-[204px] md:max-w-[422px]" : "max-w-[166px] md:max-w-[217px]"}`}><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full" /></a></Mark>
-        <nav aria-label="Site" class="flex shrink-0 items-center gap-3.5 md:gap-7">
-          {latestDay > 0 && <a href="/projects/" class={nav}>All days</a>}
+      {IS_SAMPLE && <p class="bg-loss py-1 text-center text-[13px] font-medium text-white">Sample projects from tests/fixtures. Not the real site.</p>}
+      <div class="wrap flex items-center justify-between gap-4 py-3.5 md:py-5">
+        <a href="/" class="block max-w-[168px] min-w-0 flex-1 md:max-w-[250px] xl:max-w-[314px]"><span class="sr-only">{SITE.name}</span><Wordmark class="h-auto w-full" /></a>
+        <nav aria-label="Site" class="flex shrink-0 items-center gap-3 min-[360px]:gap-3.5 md:gap-8">
+          {latestDay > 0 && <a href="/projects/" class={nav}><span class="md:hidden">Days</span><span class="max-md:hidden">All days</span></a>}
           <a href="/about/" class={nav}><span class="md:hidden">Rules</span><span class="max-md:hidden">The rules</span></a>
-          <a href="/about/#follow" class="max-md:text-[14px] max-md:font-semibold max-md:text-blue md:inline-flex md:h-[38px] md:items-center md:rounded-[3px] md:bg-blue md:px-[14px] md:text-[15px] md:font-semibold md:text-white md:hover:bg-ink" data-umami-event="nav-follow">{SITE.newsletter ? "Sunday email" : "Follow"}</a>
+          <a href="/about/#day-0" class={`${nav} max-md:hidden`}>Day 0</a>
+          <a href="#follow" class="max-md:text-[15px] max-md:font-semibold max-md:text-blue md:inline-flex md:h-[44px] md:items-center md:rounded-[6px] md:bg-ink md:px-[18px] md:text-[16px] md:font-semibold md:text-white md:hover:bg-blue" data-umami-event="nav-follow">{SITE.newsletter ? <><span class="md:hidden">Email</span><span class="max-md:hidden">Get the Sunday email</span></> : "Follow"}</a>
         </nav>
       </div>
-      <div class="border-b border-ink"><div class="wrap">
-        <RunStrip big={home} />
-        {home && (
-          <p class="label flex flex-wrap items-center justify-between gap-x-[22px] gap-y-1 pt-2.5 pb-3.5 text-muted md:pb-4">
-            <span class="flex flex-wrap items-center gap-x-[22px] gap-y-1">
-              <span class="text-ink">{latestDay ? `Day ${latestDay} of ${SITE.totalDays}` : "Before day 1"}</span>
-              {legend.map((l) => <span class="flex items-center gap-[7px] max-md:hidden"><span class={`size-[9px] ${l.fill}`} />{l.n} {l.text}</span>)}
-            </span>
-            {(latestDay > 0 || overhead.entries.length > 0) && (
-              <span class="flex flex-wrap items-center gap-x-[22px]">
-                {latestDay > 0 && <span class="max-md:hidden">{hrs(sum.hours)}</span>}
-                <span class="max-md:hidden">{usd(sum.earned)} made</span>
-                <span class="max-md:hidden">{usd(sum.spent)} spent</span>
-                <span class={`font-semibold ${tone(sum.net)}`}>{net(sum.net)} after costs</span>
-              </span>
-            )}
-          </p>
-        )}
-      </div></div>
       <slot name="hello" />
     </header>
     <main id="main" class="flex-1"><slot /></main>
-    <footer class="wrap mt-12 md:mt-14">
-      <div class="label-sm flex flex-wrap justify-between gap-x-6 gap-y-2.5 border-t border-ink pt-[18px] pb-7 text-muted">
-        <span>{SITE.name} · by <a href="/about/" class="hover:underline">{SITE.author}</a></span>
-        <span class="flex gap-5">
-          <a href="/about/" class="hover:underline">The rules</a>
-          <a href="/about/#day-0" class="hover:underline">Day 0</a>
-          <a href="/rss.xml" class="hover:underline">RSS</a>
-          <a href={SITE.repo} rel="noopener" class="hover:underline">Source</a>
-        </span>
+    <section id="follow" class="on-ink mt-12 scroll-mt-4 bg-ink text-white md:mt-16" aria-labelledby="to-go">
+      <div class="wrap grid items-center gap-x-16 gap-y-6 py-10 md:py-16 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <div>
+          <h2 id="to-go" class="display text-[40px] leading-none md:text-[56px]">{left > 0 ? `${left} to go.` : "That’s all 100."}</h2>
+          <p class="mt-3 max-w-[560px] text-[17px] leading-[1.45] text-on-ink md:text-[20px]">{SITE.newsletter ? "One email on Sundays: what I made that week, what each one cost and what it made." : "I post each one the day it goes out, and the feed has every page in full."}</p>
+        </div>
+        <Follow dark cta="Sign up" />
       </div>
+    </section>
+    <footer class="wrap flex flex-wrap justify-between gap-x-6 gap-y-3 py-6 text-[15px] text-muted">
+      <span>Made by <a href="/about/" class={foot}>{SITE.author}</a>, mostly with AI. The mistakes are in the ledger.</span>
+      <span class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/about/" class={foot}>The rules</a>
+        <a href="/data.json" class={foot}>Every number as one file</a>
+        <a href={SITE.repo} rel="noopener" class={foot}>The code</a>
+        <a href="/rss.xml" class={foot}>RSS</a>
+      </span>
     </footer>
   </body>
 </html>

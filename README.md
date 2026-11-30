@@ -1,6 +1,6 @@
 # 100 Days of Slop
 
-One new thing a day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
+A new business every day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
 
 This is the site at [100daysofslop.com](https://100daysofslop.com): a static [Astro](https://astro.build)
 build served from Cloudflare. Each project is one folder in `src/content/projects/`.

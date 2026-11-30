@@ -1,13 +1,13 @@
 ---
 import { getImage, Picture } from "astro:assets";
+import sean from "../../assets/sean.jpg";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import Follow from "../../components/Follow.astro";
 import Guess from "../../components/Guess.astro";
 import Icon from "../../components/Icon.astro";
 import Ledger from "../../components/Ledger.astro";
 import Share from "../../components/Share.astro";
-import { day, loadProjects, net, path, short, slug, tone, updatePath, usd } from "../../lib/data";
+import { day, hrs, loadProjects, net, path, result, short, slug, tint, tone, updatePath, usd } from "../../lib/data";
 import { SITE } from "../../lib/site";
 
 export async function getStaticPaths() {
@@ -45,61 +45,55 @@ const jsonLd = [
 ];
 ---
 <Base title={p.data.headline ? `${p.data.headline} | ${SITE.name}` : `${p.data.title}: day ${p.day} of ${SITE.totalDays} | ${SITE.name}`} description={p.data.summary} type="article" publishedAt={p.data.publishedAt} modifiedAt={p.modifiedAt} image={{ path: ogImage, alt: `${heading}. Day ${p.day} of ${SITE.totalDays}, ${net(p.money.net)} after costs.` }} jsonLd={jsonLd}>
-  <p slot="hello" class="bg-surface py-2.5 text-[14px] leading-[1.4] md:py-3 md:text-[15px]"><span class="wrap block">I’m Sean. This is day {p.day} of making one new thing a day for 100 days. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p>
+  <div slot="hello" class="wrap"><p class="flex items-center gap-3 rounded-[4px] bg-surface px-4 py-2.5 text-[15px] leading-[1.4] md:text-[16px]"><Picture src={sean} alt="Sean" formats={["avif", "webp"]} widths={[28, 56]} sizes="28px" class="size-7 rounded-full object-cover" pictureAttributes={{ class: "shrink-0" }} /><span>I’m Sean. This is day {p.day} of starting a new business every day for 100 days. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p></div>
   <article>
-    <div class="wrap grid gap-x-[52px] gap-y-5 pt-5 pb-6 md:pt-9 md:pb-11 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_540px]">
-      <div class="flex min-w-0 flex-col gap-4 md:gap-[22px]">
-        <p class="label flex flex-wrap gap-x-3.5 gap-y-1 text-blue">
-          <a href="/projects/" class="hover:underline">Day {p.day} of {SITE.totalDays}</a><span aria-hidden="true">/</span>
-          {p.data.headline && <><span>{p.data.title}</span><span aria-hidden="true">/</span></>}
-          <span>{p.data.type}</span><span aria-hidden="true">/</span>
-          <time datetime={p.data.publishedAt.toISOString()}>{day(p.data.publishedAt)}</time>
-          {p.data.status === "ended" && <><span aria-hidden="true">/</span><span>Ended</span></>}
+    <div class="wrap grid gap-x-14 gap-y-6 pt-6 pb-8 md:pt-10 md:pb-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_560px]">
+      <div class="flex min-w-0 flex-col gap-4 md:gap-6">
+        <p class="label">
+          <a href="/projects/" class="underline underline-offset-4 hover:text-blue">Day {p.day} of {SITE.totalDays}</a>. {p.data.headline && <>{p.data.title}, </>}{p.data.type.toLowerCase() === p.data.type ? p.data.type : <span class="lowercase">{p.data.type}</span>}, out since <time datetime={p.data.publishedAt.toISOString()}>{day(p.data.publishedAt)}</time>.{p.data.status === "ended" && " It has ended."}
         </p>
         <div>
-          <h1 class="display text-[34px] md:text-[50px]">{heading}</h1>
-          <p class="mt-3.5 text-[17px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>
+          <h1 class="display text-[36px] md:text-[56px]">{heading}</h1>
+          {p.data.headline && <p class="mt-4 text-[17px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>}
         </div>
-        <p class="flex flex-wrap items-center gap-x-[22px] gap-y-3.5">
-          <a href={p.data.url} rel="noopener" class="btn max-md:w-full" data-umami-event="product" data-umami-event-day={p.day}>{p.data.action ?? "See it live"}<Icon name="arrow-up-right" size={16} /></a>
-          <Share url={shortUrl} text={shareText} />
-        </p>
         <Guess guess={p.data.guess!} outcome={p.data.outcome} />
-        <p class="flex items-end gap-3.5">
-          <a href="#money" class={`num text-[40px] leading-none md:text-[56px] ${tone(p.money.net)}`}>{net(p.money.net)}</a>
-          <span class="pb-1 text-[14px] leading-[1.4] text-muted md:pb-1.5"><span class={`label-sm block ${tone(p.money.net)}`}>After costs{p.data.outcome ? "" : ", so far"}</span>{usd(p.money.earned)} made, {usd(p.money.spent)} spent. My hours aren’t paid for.</span>
-        </p>
-        <dl class="flex flex-wrap gap-x-10 gap-y-3">
-          {p.counts.slice(0, 4).map((c) => <div><dt class="label-sm text-muted">{c.label}</dt><dd class="num mt-1 text-[22px]" title={`Counted ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
-          <div><dt class="label-sm text-muted">Hours</dt><dd class="num mt-1 text-[22px]">{p.data.hours}</dd></div>
+        <dl class="flex flex-wrap items-end gap-x-10 gap-y-4">
+          <div class="flex flex-col-reverse max-md:w-full"><dt class="mt-1 text-[15px] text-muted">after costs{p.data.outcome ? "" : ", so far"}</dt><dd><a href="#money" class={`num text-[44px] leading-none md:text-[56px] ${tone(p.money.net)}`}>{net(p.money.net)}</a></dd></div>
+          {p.counts.slice(0, 3).map((c) => <div class="flex flex-col-reverse"><dt class="mt-1 text-[15px] text-muted">{c.label}</dt><dd class="font-mono text-[26px] leading-none" title={`Counted ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
+          <div class="flex flex-col-reverse"><dt class="mt-1 text-[15px] text-muted">{p.data.hours === 1 ? "hour" : "hours"}, unpaid</dt><dd class="font-mono text-[26px] leading-none">{p.data.hours}</dd></div>
         </dl>
+        <p class="flex flex-wrap items-center gap-x-6 gap-y-3.5">
+          <a href={p.data.url} rel="noopener" class="btn max-md:w-full" data-umami-event="product" data-umami-event-day={p.day}>{p.data.action ?? "See it live"}<Icon name="arrow-up-right" size={18} /></a>
+          <Share url={shortUrl} text={shareText} label="Send this to someone" />
+        </p>
       </div>
       <figure class="min-w-0">
-        <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1080]} sizes="(min-width: 1024px) 540px, 100vw" loading="eager" fetchpriority="high" class="h-auto w-full border border-ink" />
-        {p.data.cover!.caption && <figcaption class="mt-2.5 text-[13px] text-muted">{p.data.cover!.caption}</figcaption>}
+        <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw" loading="eager" fetchpriority="high" class="h-auto w-full rounded-[4px] border border-rule" />
+        {p.data.cover!.caption && <figcaption class="mt-3 text-[15px] text-muted">{p.data.cover!.caption}</figcaption>}
       </figure>
     </div>
 
     <div class="border-t border-rule">
-      <div class="wrap grid gap-x-16 gap-y-9 pt-6 md:pt-11 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
+      <div class="wrap grid gap-x-16 gap-y-10 pt-8 md:pt-12 lg:grid-cols-[minmax(0,700px)_minmax(300px,360px)] lg:justify-between">
         <div class="flex min-w-0 flex-col gap-9">
           {updates.length > 0 && (
-            <p class="border-l-2 border-blue py-1 pl-3.5 md:pl-[18px]"><span class="label-sm block text-blue">Latest&nbsp;&nbsp;/&nbsp;&nbsp;{short(updates[0]!.u.data.at)}</span><a href={updatePath(p, updates[0]!.u)} class="mt-1 block text-[17px] font-semibold hover:text-blue md:text-[20px]">{updates[0]!.u.data.headline}</a></p>
+            <p class="border-l-[3px] border-mark py-1 pl-4"><span class="label-sm block text-muted">Latest news, {short(updates[0]!.u.data.at)}</span><a href={updatePath(p, updates[0]!.u)} class="mt-1 block text-[18px] leading-[1.25] font-bold hover:text-blue md:text-[20px]">{updates[0]!.u.data.headline}</a></p>
           )}
+          {!p.data.headline && <p class="text-[18px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>}
           <div class="prose"><Content /></div>
 
           {p.data.links && (
-            <p class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]"><span class="label-sm text-muted">Elsewhere</span>{p.data.links.map((l) => <a href={l.url} rel="noopener" class="link" data-umami-event="elsewhere">{l.label}<Icon name="arrow-up-right" size={14} /></a>)}</p>
+            <p class="flex flex-wrap items-center gap-x-5 gap-y-2"><span class="label-sm text-muted">Elsewhere</span>{p.data.links.map((l) => <a href={l.url} rel="noopener" class="link" data-umami-event="elsewhere">{l.label}<Icon name="arrow-up-right" size={14} /></a>)}</p>
           )}
 
           {updates.length > 0 && (
             <section aria-labelledby="updates">
-              <h2 id="updates" class="display scroll-mt-4 border-b border-ink pb-3.5 text-[26px] md:text-[32px]">Since then</h2>
+              <h2 id="updates" class="display scroll-mt-4 border-b border-rule pb-3.5 text-[26px] md:text-[32px]">Since then</h2>
               {updates.map(({ u, Body }) => (
-                <article class="grid scroll-mt-4 gap-x-5 gap-y-1 border-b border-rule py-[18px] md:grid-cols-[72px_minmax(0,1fr)]" id={slug(u)}>
-                  <p class="label text-muted md:pt-1"><time datetime={u.data.at.toISOString()}>{short(u.data.at)}</time></p>
+                <article class="grid scroll-mt-4 gap-x-6 gap-y-1 border-b border-rule py-5 md:grid-cols-[72px_minmax(0,1fr)]" id={slug(u)}>
+                  <p class="font-mono text-[13px] text-muted md:pt-1.5"><time datetime={u.data.at.toISOString()}>{short(u.data.at)}</time></p>
                   <div>
-                    <h3 class="text-[17px] font-semibold md:text-[18px]"><a href={updatePath(p, u)} class="hover:text-blue">{u.data.headline}</a></h3>
+                    <h3 class="text-[18px] leading-[1.25] font-bold md:text-[20px]"><a href={updatePath(p, u)} class="hover:text-blue">{u.data.headline}</a></h3>
                     <div class="prose mt-1 text-muted [&_p]:my-2 [&_p]:text-[16px] [&_p]:leading-[1.55]"><Body /></div>
                   </div>
                 </article>
@@ -108,50 +102,46 @@ const jsonLd = [
           )}
 
           {p.data.discuss && (
-            <a href={p.data.discuss} rel="noopener" class="group flex items-center gap-3.5 border border-ink px-[18px] py-4 hover:bg-surface" data-umami-event="discuss">
-              <span class="flex-1"><span class="block text-[17px] font-semibold">Think this was a bad idea?</span><span class="block text-[15px] text-muted">Tell me on Reddit. I read all of it.</span></span>
-              <Icon name="arrow-up-right" size={18} />
+            <a href={p.data.discuss} rel="noopener" class="group flex items-center gap-3.5 rounded-[4px] border-[1.5px] border-ink px-5 py-[18px] hover:bg-surface" data-umami-event="discuss">
+              <span class="flex-1"><span class="block text-[19px] font-bold">Think this was a bad idea?</span><span class="block text-[16px] text-muted">The Reddit thread for day {p.day} is open.</span></span>
+              <Icon name="arrow-up-right" size={22} />
             </a>
           )}
         </div>
 
-        <div class="flex min-w-0 flex-col gap-7">
-          <section class="scroll-mt-4 bg-wash p-[18px] md:p-6" id="money" aria-labelledby="money-h">
-            <h2 id="money-h" class="label flex flex-wrap justify-between gap-x-4 gap-y-1 text-blue"><span>The money</span>{p.money.asOf && <span>Last entry {short(p.money.asOf)}</span>}</h2>
-            <p class="mt-3.5 flex items-end gap-2.5"><span class={`num text-[34px] leading-none ${tone(p.money.net)}`}>{net(p.money.net)}</span><span class={`label pb-1 ${tone(p.money.net)}`}>After costs</span></p>
-            <p class="mt-3.5 mb-3.5 text-[14px] leading-[1.5] text-muted">{p.money.entries.length ? "A sale counts in full when it happens. The fees go in as costs." : `Nothing spent and nothing made${p.data.status === "ended" ? "" : " yet"}.`}</p>
-            <Ledger money={p.money} />
+        <div class="flex min-w-0 flex-col gap-9">
+          <section class="scroll-mt-4 bg-surface p-5 md:rotate-1 md:p-6" id="money" aria-labelledby="money-h">
+            <h2 id="money-h" class="font-mono text-[15px] font-medium">Day {p.day} receipt</h2>
+            <div class="dashes my-3"></div>
+            {p.money.entries.length ? <Ledger money={p.money} /> : <p class="py-[5px] font-mono text-[14px] text-muted">Nothing spent and nothing made{p.data.status === "ended" ? "" : " yet"}.</p>}
+            <div class="dashes my-3"></div>
+            <p class="flex items-center justify-between font-mono"><span class="text-[14px] font-medium">After costs</span><span class={`num text-[24px] ${tone(p.money.net)}`}>{net(p.money.net)}</span></p>
+            <p class="mt-3 text-[14px] leading-[1.5] text-muted">{usd(p.money.earned)} made, {usd(p.money.spent)} spent{p.money.asOf && <>, last entry {short(p.money.asOf)}</>}. A sale counts in full when it happens, the fees go in as costs, and my {hrs(p.data.hours!)} aren’t paid for.</p>
           </section>
 
-          <aside class="flex flex-col gap-3 border-t border-ink pt-5" aria-labelledby="who">
-            <h2 id="who" class="label text-muted">Got sent this link?</h2>
-            <p class="text-[16px] leading-[1.55]">I’m Sean. This is day {p.day} of <a href="/" class="font-semibold text-blue underline-offset-4 hover:underline">100 Days of Slop</a>: one new thing a day, with what each one cost and made.</p>
-            <Follow />
-          </aside>
-
-          <aside class="flex flex-col gap-2.5 border-t border-rule pt-5" aria-labelledby="send">
-            <h2 id="send" class="label text-muted">Send it to someone</h2>
+          <aside class="flex flex-col gap-3" aria-labelledby="send">
+            <h2 id="send" class="text-[17px] font-bold">Send it to someone</h2>
             <Share url={shortUrl} text={shareText} box />
           </aside>
         </div>
       </div>
     </div>
 
-    <nav aria-label="Other days" class="wrap mt-12 grid gap-x-6 md:mt-14 md:grid-cols-2">
+    <nav aria-label="Other days" class="wrap mt-12 grid gap-2 md:mt-16 md:grid-cols-2">
       {older ? (
-        <a href={path(older)} rel="prev" class="group flex flex-col gap-1.5 border-t border-ink py-[18px]">
-          <span class="label-sm text-muted">The day before&nbsp;&nbsp;/&nbsp;&nbsp;Day {older.day}</span>
-          <span class="flex flex-wrap items-baseline gap-x-3"><span class="display text-[24px] group-hover:text-blue md:text-[28px]">{older.data.title}</span><span class={`num text-[16px] ${tone(older.money.net)}`}>{net(older.money.net)}</span></span>
+        <a href={path(older)} rel="prev" class={`group flex flex-col gap-1 rounded-[4px] px-[18px] py-5 ${tint[result(older)]}`}>
+          <span class="text-[15px] text-muted">The day before, day {older.day}</span>
+          <span class="flex flex-wrap items-baseline gap-x-3.5"><span class="display text-[24px] group-hover:text-blue md:text-[28px]">{older.data.title}</span><span class={`num text-[18px] ${result(older) === "waiting" ? "text-ink" : tone(older.money.net)}`}>{net(older.money.net)}</span></span>
         </a>
       ) : <span class="max-md:hidden" />}
       {newer ? (
-        <a href={path(newer)} rel="next" class="group flex flex-col gap-1.5 border-t border-ink py-[18px] md:items-end md:text-right">
-          <span class="label-sm text-muted">Next&nbsp;&nbsp;/&nbsp;&nbsp;Day {newer.day}</span>
-          <span class="flex flex-wrap items-baseline gap-x-3"><span class="display text-[24px] group-hover:text-blue md:text-[28px]">{newer.data.title}</span><span class={`num text-[16px] ${tone(newer.money.net)}`}>{net(newer.money.net)}</span></span>
+        <a href={path(newer)} rel="next" class={`group flex flex-col gap-1 rounded-[4px] px-[18px] py-5 ${tint[result(newer)]}`}>
+          <span class="text-[15px] text-muted">Next, day {newer.day}</span>
+          <span class="flex flex-wrap items-baseline gap-x-3.5"><span class="display text-[24px] group-hover:text-blue md:text-[28px]">{newer.data.title}</span><span class={`num text-[18px] ${result(newer) === "waiting" ? "text-ink" : tone(newer.money.net)}`}>{net(newer.money.net)}</span></span>
         </a>
       ) : p.day < SITE.totalDays ? (
-        <p class="flex flex-col gap-1.5 border-t border-ink py-[18px] md:items-end md:text-right">
-          <span class="label-sm text-muted">Next&nbsp;&nbsp;/&nbsp;&nbsp;Day {p.day + 1}</span>
+        <p class="flex flex-col gap-1 rounded-[4px] border-[1.5px] border-dashed border-ink px-[18px] py-5">
+          <span class="text-[15px] text-muted">Next, day {p.day + 1}</span>
           <span class="display text-[24px] text-muted md:text-[28px]">Not out yet</span>
         </p>
       ) : <span class="max-md:hidden" />}

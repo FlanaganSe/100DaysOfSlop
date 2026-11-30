@@ -9,8 +9,8 @@ const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, 
 ---
 <Base title={`What happened next: every update | ${SITE.name}`} description={news.length ? `What happened to each thing after its day was over: ${news.length} dated updates, newest first.` : "News about older days will be listed here once there is some."} noindex={news.length === 0}>
   <div class="wrap pt-8 md:pt-14">
-    <h1 class="display text-[34px] md:text-[48px]">Meanwhile, on older days</h1>
-    <p class="mt-2 border-b border-ink pb-3.5 text-[15px] text-muted">I don’t rewrite old pages. When something changes, I add a note with the date.</p>
+    <h1 class="display text-[36px] md:text-[56px]">Meanwhile, on older days</h1>
+    <p class="mt-2 mb-5 text-[16px] text-muted">I don’t rewrite old pages. When something changes I add a note with the date.</p>
     {news.length ? <News news={news} /> : <p class="mt-5 text-[18px]">Nothing yet. <a href="/" class="font-semibold text-blue underline-offset-4 hover:underline">Back to the front page</a></p>}
   </div>
 </Base>

@@ -1,16 +1,17 @@
 ---
 // What I expected, written before the day went out, beside what has happened since.
-import { stamp } from "../lib/data";
-interface Props { guess: { text: string; at: Date }; outcome?: { text: string; at: Date } }
-const { guess, outcome } = Astro.props;
+import { short, stamp } from "../lib/data";
+interface Props { guess: { text: string; at: Date }; outcome?: { text: string; at: Date }; /** For a narrow column: one under the other, smaller. */ small?: boolean }
+const { guess, outcome, small = false } = Astro.props;
+const size = small ? "text-[17px]" : "text-[18px] md:text-[22px]";
 ---
-<dl class="flex flex-col gap-3 border-y border-ink py-3.5 text-[16px] leading-[1.35] md:text-[18px]">
-  <div class="flex gap-4">
-    <dt class="w-[112px] shrink-0 pt-[3px] font-mono text-[11px] leading-[1.35] text-muted md:w-[132px]"><span class="block font-medium tracking-[0.8px] uppercase">My guess</span><time datetime={guess.at.toISOString()}>{stamp(guess.at)}</time></dt>
-    <dd class="text-muted">{guess.text}</dd>
+<dl class={`grid gap-x-6 gap-y-3.5 border-y-[1.5px] border-ink py-4 md:gap-x-8 ${small ? "" : "grid-cols-2 md:py-5"}`}>
+  <div>
+    <dt class="text-[14px] text-muted">What I guessed, <time datetime={guess.at.toISOString()}>{stamp(guess.at)}</time></dt>
+    <dd class={`mt-1 leading-[1.25] text-muted ${size}`}>{guess.text}</dd>
   </div>
-  <div class="flex gap-4">
-    <dt class="w-[112px] shrink-0 pt-[3px] font-mono text-[11px] leading-[1.35] text-muted md:w-[132px]"><span class="block font-medium tracking-[0.8px] text-ink uppercase">So far</span>{outcome && <time datetime={outcome.at.toISOString()}>{stamp(outcome.at)}</time>}</dt>
-    <dd class={outcome ? "font-semibold" : "text-muted"}>{outcome ? outcome.text : "No result yet."}</dd>
+  <div>
+    <dt class="text-[14px] text-muted">What happened{outcome && <>, as of <time datetime={outcome.at.toISOString()}>{short(outcome.at)}</time></>}</dt>
+    <dd class={`mt-1 leading-[1.25] ${size} ${outcome ? "font-bold" : "text-muted"}`}>{outcome ? outcome.text : "No result yet."}</dd>
   </div>
 </dl>

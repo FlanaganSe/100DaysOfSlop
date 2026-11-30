@@ -43,8 +43,8 @@ external CI/CD" → Create token. Then, without pasting it anywhere else:
 ## Turning on the email form
 
 Create a Buttondown newsletter, put its username in `newsletter` in `src/lib/site.ts`, and push.
-The email form then appears on the home page, every day page and the rules page, and the button in
-the header reads "Sunday email". Before relying on it, subscribe from a fresh address and check the
+The email form then appears in the dark block at the foot of every page, and the button in
+the header reads "Get the Sunday email". Before relying on it, subscribe from a fresh address and check the
 confirmation email, a sent email, a reply and unsubscribing. Buttondown is free up to 100 subscribers;
 sending each day automatically from the RSS feed is a paid add-on. The form has not been tested
 against a real Buttondown account.

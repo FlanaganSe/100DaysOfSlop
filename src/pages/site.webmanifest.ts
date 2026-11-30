@@ -6,8 +6,8 @@ export const GET = () =>
       short_name: "Slop",
       start_url: "/",
       display: "browser",
-      background_color: "#fcfcfa",
-      theme_color: "#161d2b",
+      background_color: "#ffffff",
+      theme_color: "#111318",
       icons: [
         { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
         { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

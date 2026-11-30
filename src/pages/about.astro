@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Follow from "../components/Follow.astro";
 import Ledger from "../components/Ledger.astro";
 import { loadOverhead, net, tone } from "../lib/data";
 import { SITE } from "../lib/site";
@@ -17,23 +16,23 @@ const rules = [
 const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url, sameAs: [SITE.accounts[0].url, SITE.accounts[1].url, "https://github.com/FlanaganSe"] } }];
 const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
-<Base title={`The rules | ${SITE.name}`} description="I’m making one new thing a day for 100 days. Here are the five rules, how I count the money, why it’s called slop and who I am." jsonLd={jsonLd}>
+<Base title={`The rules | ${SITE.name}`} description="I’m starting a new business every day for 100 days. Here are the five rules, how I count the money, why it’s called slop and who I am." jsonLd={jsonLd}>
   <article class="wrap pt-8 md:pt-14">
     <div class="mx-auto flex max-w-[760px] flex-col gap-10">
       <div>
-        <h1 class="display text-[34px] md:text-[48px]">One new thing a day, for 100 days</h1>
+        <h1 class="display text-[36px] md:text-[56px]">A new business every day, for 100 days</h1>
         <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}. I write software for a living, and for years I’ve had a list of things I meant to build and didn’t. This is me working through the list with a deadline too short to stall on.</p>
         <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">Some will be apps. Some will be things you can hold. Some will be me doing a job for someone. Most will lose money. I’d like to find out which ones don’t.</p>
       </div>
 
       <section aria-labelledby="rules">
-        <h2 id="rules" class="display border-b border-ink pb-3.5 text-[26px] md:text-[32px]">The rules</h2>
+        <h2 id="rules" class="display border-b border-rule pb-3.5 text-[26px] md:text-[32px]">The rules</h2>
         <ol>
           {rules.map((r, i) => (
             <li class="flex gap-4 border-b border-rule py-[22px] md:gap-6">
-              <span class="w-8 shrink-0 font-serif text-[32px] leading-none text-blue md:w-10 md:text-[40px]" aria-hidden="true">{i + 1}</span>
+              <span class="w-6 shrink-0 pt-1.5 font-mono text-[15px] text-muted md:w-8" aria-hidden="true">{i + 1}</span>
               <div>
-                <h3 class="font-serif text-[22px] leading-[1.08] tracking-[-0.01em] md:text-[26px]">{r.name}</h3>
+                <h3 class="text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em] md:text-[26px]">{r.name}</h3>
                 <p class="mt-1.5 text-[17px] leading-[1.6] md:text-[18px]">{r.text}</p>
               </div>
             </li>
@@ -47,16 +46,15 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
         <p class="mt-5 text-[17px] leading-[1.65] md:text-[18px]">So I’m hoping the name ends up being a joke. Ideally each one is good, and you can tell me whether I managed.</p>
       </section>
 
-      <section id="day-0" class="scroll-mt-4 bg-wash p-[18px] md:p-6" aria-labelledby="day-0-h">
-        <h2 id="day-0-h" class="label flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-blue"><span>Day 0&nbsp;&nbsp;/&nbsp;&nbsp;What it costs to run this at all</span><span class={`num text-[18px] tracking-[-0.03em] ${tone(overhead.net)}`}>{net(overhead.net)}</span></h2>
-        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "These don’t belong to any one day, so they get their own list. They count in the total at the top of the site." : "The domain, the tools and the AI bills don’t belong to any one day, so they get their own list. Nothing is on it yet."}</p>
+      <section id="day-0" class="scroll-mt-4 bg-surface p-5 md:p-6" aria-labelledby="day-0-h">
+        <h2 id="day-0-h" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[15px] font-medium"><span>Day 0, what it costs to run this at all</span><span class={`num text-[20px] ${overhead.net ? tone(overhead.net) : "text-ink"}`}>{net(overhead.net)}</span></h2>
+        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "These don’t belong to any one day, so they get their own list. They count in the total on the front page." : "The domain, the tools and the AI bills don’t belong to any one day, so they get their own list. Nothing is on it yet."}</p>
         <Ledger money={overhead} />
       </section>
 
-      <section id="follow" class="scroll-mt-4 border-t border-ink pt-7" aria-labelledby="follow-h">
+      <section class="border-t border-rule pt-7" aria-labelledby="follow-h">
         <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
         <p class="mt-3.5 mb-3.5 text-[17px] leading-[1.65] md:text-[18px]">{SITE.newsletter ? "The easiest way is the Sunday email: what I made that week and what happened to each. If you’d rather see each one as it goes out, I post them on X, YouTube and Reddit." : "I post each one on X, YouTube and Reddit when it goes out."}</p>
-        <div class="max-w-[440px]"><Follow /></div>
         <p class="mt-5 text-[15px] leading-[1.6] text-muted">The feed has every page in full. Paste <a href="/rss.xml" class={a}>{feed.replace("https://", "")}</a> into a feed reader. Every number on the site is also in <a href="/data.json" class={a}>one file</a>, if you want to check my sums, and <a href={SITE.repo} rel="noopener" class={a}>the code for this site</a> is public.</p>
       </section>
     </div>

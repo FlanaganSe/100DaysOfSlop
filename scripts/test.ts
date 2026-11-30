@@ -12,7 +12,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright-core";
 
 const FIXTURES = "tests/fixtures/projects";
-const PORT = 8799;
+const PORT = Number(process.env.TEST_PORT) || 8799;
 const BASE = `http://localhost:${PORT}`;
 const COUNTER = "https://cloud.umami.is/script.js";
 const only = process.argv[2]; // "content" or "browser" to run one half
@@ -187,19 +187,27 @@ async function behave(browser: Browser) {
     }, works);
   {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/projects/");
     const newest = await names(page);
-    check("home lists the 10 newest, latest first", newest.length === 10 && newest[0] === "Invoice Nag" && newest[9] === "Tab Nap", JSON.stringify(newest));
+    check("the list of days has all 12, latest first", newest.length === 12 && newest[0] === "Invoice Nag" && newest[11] === "Menu Fix", JSON.stringify(newest));
     await page.click('button[data-key="most"]');
     const rich = await names(page);
-    check("sorts by made the most", rich.length === 10 && rich[0] === "Tab Nap" && rich[1] === "Invoice Nag", JSON.stringify(rich));
+    check("sorts by made the most", rich.length === 12 && rich[0] === "Tab Nap" && rich[1] === "Invoice Nag", JSON.stringify(rich));
     await page.click('button[data-key="least"]');
     const poor = await names(page);
-    check("sorts by lost the most", poor.length === 10 && poor[0] === "Menu Fix" && poor[1] === "Portwho", JSON.stringify(poor));
+    check("sorts by lost the most", poor.length === 12 && poor[0] === "Menu Fix" && poor[1] === "Portwho", JSON.stringify(poor));
     await page.click('button[data-key="newest"]');
     check("sorts back to newest", JSON.stringify(await names(page)) === JSON.stringify(newest), "order differs");
-    const top = await page.$eval("header p.label", (e) => e.textContent ?? "");
-    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(top) && /4 made money/.test(top) && /6 lost money/.test(top) && /1 broke even/.test(top) && /1 no result yet/.test(top) && top.includes("\u2212$88.14 after costs"), top.replace(/\s+/g, " "));
+
+    await page.goto(BASE + "/");
+    const score = (await page.$eval("[data-score]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
+    const tally = (await page.$eval("[data-tally]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
+    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(score) && score.includes("\u2212$88.14") && /\$149 made, \$237\.14 spent, and 67 hours/.test(score) && /4 made money, 6 lost money, 1 broke even, 1 has no result yet/.test(tally) && tally.includes("\u2212$74.12"), `${score} | ${tally}`);
+    const tiles = await page.$$eval("[data-board] a[data-tile]", (els) => els.filter((e) => e.checkVisibility()).map((e) => `${e.getAttribute("data-tile")} ${e.getAttribute("href")} ${e.getBoundingClientRect().height}`));
+    const squares = await page.$$eval("[data-board] ol ol > li", (els) => els.filter((e) => e.checkVisibility()).length);
+    check("the board has 100 squares and a tile linking to each of the 12 days", squares === 100 && tiles.length === 12 && tiles[11]!.startsWith("12 /projects/012-invoice-nag/") && tiles.every((t) => Number(t.split(" ")[2]) >= 24), `${squares} squares; ${tiles.join(" | ")}`);
+    const receipt = (await page.$eval("[data-receipt]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
+    check("the front page receipt adds up to the latest day", /Day 12 receipt/.test(receipt) && receipt.includes("+$14.88"), receipt);
 
     await page.goto(BASE + DAY);
     await fakeClipboard(page, true);
@@ -248,8 +256,10 @@ async function behave(browser: Browser) {
   }
   {
     const page = await (await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })).newPage();
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/projects/");
     check("no JavaScript: sort buttons are hidden", !(await page.isVisible("[data-sort]")), "sort buttons visible");
+    await page.goto(BASE + "/");
+    check("no JavaScript: the board still links to every day", (await page.$$eval("[data-board] a[data-tile]", (a) => a.length)) === 12, "tiles missing");
     await page.goto(BASE + DAY);
     check("no JavaScript: share is a normal link", /^https:\/\/x\.com\/intent\/post\?/.test((await page.getAttribute("a[data-share]", "href")) ?? ""), "bad href");
     check("no JavaScript: the address is shown and the Copy button is not", !(await page.isVisible("button[data-copy]")) && (await page.textContent("[data-share-address]")) === "100daysofslop.com/12", "copy button visible or address missing");

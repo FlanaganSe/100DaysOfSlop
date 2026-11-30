@@ -2,9 +2,9 @@
 export const SITE = {
   name: "100 Days of Slop",
   url: "https://100daysofslop.com",
-  tagline: "One new thing a day for 100 days.",
+  tagline: "A new business every day for 100 days.",
   description:
-    "I’m making one new thing a day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
+    "I’m starting a new business every day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
   totalDays: 100,
   author: "Sean Flanagan",
   timeZone: "America/Chicago",

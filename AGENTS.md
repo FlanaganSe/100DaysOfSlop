@@ -1,6 +1,6 @@
 # 100 Days of Slop
 
-One new thing a day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
+A new business every day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
 Live at https://100daysofslop.com. This repo is the whole site.
 
 It is a static Astro site served from Cloudflare as plain files. There is no database, no server code
@@ -35,10 +35,10 @@ Costs that belong to no single day (domain, email tool, AI bills) go in the `000
 `pnpm ledger 000-day-zero spent 10.44 "100daysofslop.com, one year"`. They count in every total. The push deploys it (see `DEPLOY.md`);
 `gh run watch` follows the deploy. A draft leaves no trace on the site.
 
-Adding a folder is the whole job. The home page, the strip of 100 cells, the list of days, the feed,
+Adding a folder is the whole job. The home page, the board of 100 squares, the list of days, the feed,
 the sitemap, the share image and the previous day's "next" link all update themselves.
 
-Leave `outcome` out until there is a result. The day then shows as "no result yet" (a blue cell) instead
+Leave `outcome` out until there is a result. The day then shows as "no result yet" (a grey square marked "waiting") instead
 of as a loss. Add it, with the time, when you know; rewrite it as things change.
 
 ## Record money
@@ -98,7 +98,8 @@ The site is written by one person, in the first person, plainly.
 | Path | What lives there |
 |---|---|
 | `src/lib/site.ts` | Site name, address, description, author, newsletter setting. |
-| `src/styles/global.css` | Every colour and font. Change the look here, not page by page. The share images (`src/lib/og.ts`), the wordmark (`src/components/Wordmark.astro`), `theme-color` in `src/layouts/Base.astro` and `src/pages/site.webmanifest.ts` repeat a few of these hex values; change them together. |
+| `src/styles/global.css` | Every colour and font. Change the look here, not page by page. The share images (`src/lib/og.ts`), the wordmark (`src/components/Wordmark.astro`), `theme-color` in `src/layouts/Base.astro` and `src/pages/site.webmanifest.ts` repeat a few of these hex values; change them together. The fonts themselves are declared in `astro.config.ts`. |
+| `src/components/Board.astro` | The board of 100 squares on the home page. Photos show for the row in play and the one before it; older rows fold to one line. Below 1280px it is a picture of marks, and the list under it links to the days. |
 | `src/content.config.ts` | The allowed fields in content files. |
 | `src/lib/data.ts` | Loads projects, adds up money, formats dollars and dates. |
 | `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |
@@ -124,5 +125,7 @@ The site is written by one person, in the first person, plainly.
 - Dates in content files are ISO with an offset or `Z`. Pages show US Central time.
 - TypeScript stays on 5.9: `astro check` does not support 7 yet.
 - The email form appears when `newsletter` in `src/lib/site.ts` is set to a Buttondown username.
-  Until then there is no form: the button reads "Follow" and the follow blocks show the three accounts and RSS.
+  Until then there is no form: the button reads "Follow" and the dark block at the foot of every page shows the three accounts and RSS.
+- Small print is sentence case. No small capital-letter labels anywhere.
+- A cover is cropped to a 124 x 58 tile on the board, from the top. Pick one that still reads at that size.
 - "After costs" is the only name for money in minus money out. Do not add a second label for the same number.

@@ -2,23 +2,22 @@
 
 /* Every colour and font on the site. Change the look here, not page by page. */
 @theme {
-  --color-ink: #161d2b;
-  --color-paper: #fcfcfa;
+  --color-ink: #111318;
+  --color-paper: #ffffff;
   --color-blue: #243fa9;
-  --color-wash: #e5ebff;
-  --color-wash-rule: #c5d0f2;
-  --color-muted: #546174;
-  --color-rule: #d9dde4;
-  --color-surface: #eff1f3;
-  --color-profit: #18583f;
-  --color-loss: #8d3f2a;
-  /* The same three for text on the dark blocks. */
-  --color-on-ink: #a9b3c6;
-  --color-profit-bright: #7fd9a8;
-  --color-loss-bright: #f0a78c;
-  --font-serif: var(--font-dm-serif);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-plex-mono);
+  --color-muted: #5c6470;
+  --color-rule: #dfe2dd;
+  --color-surface: #f3f4f1;
+  --color-profit: #0f6b45;
+  --color-loss: #b5341f;
+  --color-profit-tint: #e2f2e9;
+  --color-loss-tint: #fbe8e3;
+  /* The one highlight: the yellow marker behind a few words and on the sign-up button. */
+  --color-mark: #ffe14d;
+  /* Body text on the dark block. */
+  --color-on-ink: #c9ced6;
+  --font-sans: var(--font-bricolage);
+  --font-mono: var(--font-dm-mono);
 }
 
 @layer base {
@@ -31,31 +30,34 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1280px] px-[18px] md:px-[52px]; }
-  .label { @apply font-mono text-[12px] font-medium tracking-[0.8px] uppercase max-md:text-[11px]; }
-  .label-sm { @apply font-mono text-[11px] font-medium tracking-[0.8px] uppercase; }
-  .display { @apply font-serif leading-[1.05] tracking-[-0.02em]; }
-  .num { @apply font-mono font-semibold tracking-[-0.03em] whitespace-nowrap; }
-  .btn { @apply inline-flex h-[46px] items-center justify-center gap-2 rounded-[3px] bg-ink px-[18px] text-[15px] font-semibold text-white hover:bg-blue; }
-  .btn-blue { @apply inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-[3px] bg-blue px-[14px] text-[15px] font-semibold text-white hover:bg-ink; }
-  .link { @apply inline-flex items-center gap-[5px] text-[15px] font-semibold text-blue underline-offset-4 hover:underline; }
-  .prose p, .prose ul, .prose ol { @apply my-5 text-[17px] leading-[1.6] md:text-[18px] md:leading-[1.65]; }
+  .wrap { @apply mx-auto w-full max-w-[1440px] px-5 md:px-16; }
+  /* Small print above or beside something. Sentence case, never capitals. */
+  .label { @apply text-[15px] font-semibold; }
+  .label-sm { @apply text-[14px] font-medium; }
+  .display { @apply leading-[1.04] font-extrabold tracking-[-0.035em] text-balance; }
+  .num { @apply font-mono font-medium tracking-[-0.04em] whitespace-nowrap; }
+  .btn { @apply inline-flex h-[48px] items-center justify-center gap-2 rounded-[6px] bg-ink px-5 text-[16px] font-semibold text-white hover:bg-blue md:text-[17px]; }
+  .btn-mark { @apply inline-flex h-[40px] shrink-0 items-center justify-center gap-2 rounded-[4px] bg-mark px-4 text-[16px] font-bold text-ink hover:bg-white; }
+  .link { @apply inline-flex items-center gap-[5px] text-[16px] font-semibold text-blue underline-offset-4 hover:underline; }
+  .mark { @apply inline-block -rotate-1 bg-mark; }
+  .dashes { @apply border-t border-dashed border-ink; }
+  .prose p, .prose ul, .prose ol { @apply my-5 text-[17px] leading-[1.6] md:text-[19px]; }
   .prose > :first-child { @apply mt-0; }
   .prose > :last-child { @apply mb-0; }
   .prose ul { @apply list-disc pl-6; }
   .prose ol { @apply list-decimal pl-6; }
-  .prose h2 { @apply mt-10 mb-2 font-serif text-[24px] leading-[1.25] tracking-[-0.01em] md:text-[30px]; }
-  .prose h3 { @apply mt-8 mb-1 text-[20px] font-semibold; }
+  .prose h2 { @apply mt-10 mb-2 text-[24px] leading-[1.15] font-extrabold tracking-[-0.03em] text-balance md:text-[32px]; }
+  .prose h3 { @apply mt-8 mb-1 text-[20px] font-bold; }
   .prose a { @apply text-blue underline underline-offset-4; }
   .prose { overflow-wrap: break-word; }
   /* Code and tables wrap instead of scrolling sideways, so nothing needs a scrollbar on a phone. */
-  .prose pre { @apply my-5 rounded-[3px] bg-surface p-4 text-[14px] whitespace-pre-wrap; }
+  .prose pre { @apply my-5 rounded-[4px] bg-surface p-4 text-[14px] whitespace-pre-wrap; }
   .prose pre code { @apply bg-transparent p-0; }
   .prose table { @apply my-5 w-full text-[16px]; }
   .prose th, .prose td { @apply border-b border-rule py-2 pr-3 text-left align-top; }
   /* A video in a write-up fills the column at 16:9 instead of the browser's 300 x 150 default. */
   .prose iframe { @apply my-6 aspect-video h-auto w-full border-0; }
-  .prose img { @apply my-6 h-auto max-w-full border border-rule; }
-  .prose blockquote { @apply my-5 border-l-2 border-blue pl-4 text-muted; }
+  .prose img { @apply my-6 h-auto max-w-full rounded-[4px]; }
+  .prose blockquote { @apply my-5 border-l-2 border-ink pl-4 text-muted; }
   .prose code { @apply rounded-[3px] bg-surface px-1 font-mono text-[0.9em]; }
 }

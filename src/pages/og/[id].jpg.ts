@@ -29,9 +29,9 @@ export const GET: APIRoute = async ({ props }) => {
   const news = props.news as { headline: string; at: string } | undefined;
   const jpeg = p
     ? await renderDayCard({
-        label: news ? `Day ${p.day} / News, ${news.at}` : `Day ${p.day} of ${SITE.totalDays}`,
+        label: news ? `Day ${p.day}, news from ${news.at}` : `Day ${p.day} of ${SITE.totalDays}`,
         headline: news ? news.headline : (p.data.headline ?? p.data.title),
-        quiet: news ? p.data.title : `My guess: ${/^I\b/.test(p.data.guess!.text) ? p.data.guess!.text : lower(p.data.guess!.text)}`,
+        quiet: news ? p.data.title : `I guessed ${/^I\b/.test(p.data.guess!.text) ? p.data.guess!.text : lower(p.data.guess!.text)}`,
         loud: news ? undefined : (p.data.outcome?.text ?? "No result yet."),
         net: net(p.money.net),
         netTone: p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "muted",

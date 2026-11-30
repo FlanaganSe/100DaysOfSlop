@@ -14,7 +14,7 @@ const { projects, limit, overhead, total } = Astro.props;
 const th = "py-2.5 text-left font-medium";
 ---
 <table class="w-full table-fixed border-collapse text-left" data-index data-limit={limit}>
-  <thead class="label-sm bg-surface text-muted max-md:sr-only">
+  <thead class="bg-surface text-[14px] text-muted max-md:sr-only">
     <tr>
       <th scope="col" class={`${th} w-[72px] pl-3`}>Day</th>
       <th scope="col" class={th}>What I made</th>
@@ -29,7 +29,7 @@ const th = "py-2.5 text-left font-medium";
       const r = result(p);
       return (
         <tr class="border-b border-rule max-md:relative max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-2.5 max-md:py-[13px]" data-day={p.day} data-net={p.money.net} hidden={limit !== undefined && i >= limit}>
-          <td class="font-mono text-[13px] whitespace-nowrap text-muted max-md:row-span-2 md:py-[15px] md:pl-3 md:text-[14px]"><span class={`mr-2 inline-block size-2 ${fill[r]}`} /><span class="sr-only">Day </span>{pad(p.day)}<span class="sr-only">, {said[r]}</span></td>
+          <td class="font-mono text-[13px] whitespace-nowrap text-muted max-md:row-span-2 md:py-[15px] md:pl-3 md:text-[14px]"><span class={`mr-2 inline-block size-2 rounded-[2px] ${fill[r]}`} /><span class="sr-only">Day </span>{pad(p.day)}<span class="sr-only">, {said[r]}</span></td>
           <th scope="row" class="truncate font-normal max-md:col-start-2 md:py-[15px] md:pr-4">
             <a href={path(p)} class="text-[16px] font-semibold hover:text-blue max-md:after:absolute max-md:after:inset-0 md:text-[17px]">{p.data.title}</a>
             <span class="ml-2 text-[15px] text-muted max-md:hidden">{p.data.summary}</span>
@@ -57,7 +57,7 @@ const th = "py-2.5 text-left font-medium";
           <td class={`num text-right text-[15px] md:pr-3 md:text-[16px] ${tone(overhead.net)}`}>{net(overhead.net)}</td>
         </tr>
       )}
-      <tr class="border-b border-ink max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:py-[14px]">
+      <tr class="border-b-[1.5px] border-ink max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:py-[14px]">
         <th scope="row" colspan="2" class="py-4 pl-3 text-[16px] font-semibold max-md:py-0 max-md:pl-0 md:text-[17px]">All of it, so far</th>
         <td class="max-lg:hidden"></td><td class="max-lg:hidden"></td>
         <td class="text-right font-mono text-[14px] whitespace-nowrap text-muted max-md:hidden">{total.hours} h<span class="sr-only">ours</span></td>

@@ -15,9 +15,9 @@ const n = projects.length;
   noindex={n === 0}
 >
   <div class="wrap pt-8 md:pt-14">
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-md:border-b max-md:border-ink max-md:pb-3">
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-md:border-b max-md:border-rule max-md:pb-3">
       <div>
-        <h1 class="display text-[34px] md:text-[48px]">Every day so far</h1>
+        <h1 class="display text-[36px] md:text-[56px]">Every day so far</h1>
         {n > 0 && <p class="mt-1.5 text-[15px] text-muted">I’ve made {n} of {SITE.totalDays} so far. All of it has earned {usd(sum.earned)} and cost {usd(sum.spent)}, and it took {hrs(sum.hours)} that I don’t pay myself for.</p>}
       </div>
       {n > 2 && <SortToggle />}

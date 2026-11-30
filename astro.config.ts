@@ -52,27 +52,21 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: "DM Serif Display",
-      cssVariable: "--font-dm-serif",
-      fallbacks: ["Georgia", "serif"],
-      options: { variants: [{ src: [font("@fontsource/dm-serif-display", "dm-serif-display-latin-400-normal")], weight: 400, style: "normal" }] },
-    },
-    {
-      provider: fontProviders.local(),
-      name: "Inter",
-      cssVariable: "--font-inter",
+      name: "Bricolage Grotesque",
+      cssVariable: "--font-bricolage",
       fallbacks: ["system-ui", "sans-serif"],
-      options: { variants: [{ src: [font("@fontsource-variable/inter", "inter-latin-wght-normal")], weight: "100 900", style: "normal" }] },
+      // The file with the optical-size axis, so the large headings draw tighter than the body text.
+      options: { variants: [{ src: [font("@fontsource-variable/bricolage-grotesque", "bricolage-grotesque-latin-opsz-normal")], weight: "200 800", style: "normal" }] },
     },
     {
       provider: fontProviders.local(),
-      name: "IBM Plex Mono",
-      cssVariable: "--font-plex-mono",
+      name: "DM Mono",
+      cssVariable: "--font-dm-mono",
       fallbacks: ["ui-monospace", "monospace"],
       options: {
         variants: [
-          { src: [font("@fontsource/ibm-plex-mono", "ibm-plex-mono-latin-500-normal")], weight: 500, style: "normal" },
-          { src: [font("@fontsource/ibm-plex-mono", "ibm-plex-mono-latin-600-normal")], weight: 600, style: "normal" },
+          { src: [font("@fontsource/dm-mono", "dm-mono-latin-400-normal")], weight: 400, style: "normal" },
+          { src: [font("@fontsource/dm-mono", "dm-mono-latin-500-normal")], weight: 500, style: "normal" },
         ],
       },
     },

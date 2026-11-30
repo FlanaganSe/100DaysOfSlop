@@ -15,7 +15,3 @@ const text = (c: Colors) => `<path transform="translate(6 -24)" d="${paths.text}
 
 /** "100 Days of Slop" on one line, 622 x 111. */
 export const wordmark = (c: Colors, attrs = "", id = "wm") => svg("0 0 622 111", 622, 111, attrs, `${text(c)}<g transform="translate(443 -24)">${slop(c, id)}</g>`);
-/** "100 Days of" alone, 432 x 111. */
-export const daysOfMark = (c: Colors) => svg("0 0 432 111", 432, 111, "", text(c));
-/** "Slop" alone, 196 x 120, for the share image where it runs large. */
-export const slopMark = (c: Colors, id = "sm") => svg("0 22 196 120", 196, 120, "", slop(c, id));

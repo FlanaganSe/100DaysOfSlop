@@ -116,7 +116,10 @@ export const tone = (cents: number) => (cents > 0 ? "text-profit" : cents < 0 ? 
 /** How a day went. With no `outcome` written yet it is still waiting, whatever the ledger says. */
 export type Result = "waiting" | "profit" | "loss" | "even";
 export const result = (p: Project): Result => (!p.data.outcome ? "waiting" : p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "even");
-export const fill: Record<Result, string> = { waiting: "bg-blue", profit: "bg-profit", loss: "bg-loss", even: "bg-muted" };
+export const fill: Record<Result, string> = { waiting: "border border-ink", profit: "bg-profit", loss: "bg-loss", even: "bg-muted" };
+/** The pale background of a finished day on the board, and the mark that says the same thing without colour. */
+export const tint: Record<Result, string> = { waiting: "bg-surface", profit: "bg-profit-tint", loss: "bg-loss-tint", even: "bg-surface" };
+export const sign: Record<Result, string> = { waiting: "?", profit: "+", loss: "\u2212", even: "0" };
 export const said: Record<Result, string> = { waiting: "no result yet", profit: "made money", loss: "lost money", even: "broke even" };
 
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", { timeZone: SITE.timeZone, ...o });

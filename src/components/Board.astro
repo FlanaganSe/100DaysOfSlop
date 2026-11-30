@@ -1,0 +1,91 @@
+---
+// All 100 days as a board of ten rows. On a wide screen a finished day is a tile with its photo, name and
+// what was left after costs, and it links to the day. Photos show for the row in play and the one before it;
+// older rows fold to one line each, so the board is about the same height on day 12 and day 90.
+// Below 1280px a tile is too small to read or tap, so the board is a picture of marks and the list under
+// it does the navigating.
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import { loadOverhead, loadProjects, net, pad, path, result, said, sign, tint, tone } from "../lib/data";
+import { SITE } from "../lib/site";
+
+const projects = await loadProjects();
+const overhead = await loadOverhead();
+const byDay = new Map(projects.map((p) => [p.day, p]));
+const latest = projects[0]?.day ?? 0;
+const n = projects.length;
+const next = latest < SITE.totalDays ? latest + 1 : 0;
+const rows = Array.from({ length: SITE.totalDays / 10 }, (_, r) => Array.from({ length: 10 }, (_, c) => r * 10 + c + 1));
+const latestRow = Math.floor((latest - 1) / 10);
+const tall = (r: number) => latest > 0 && r <= latestRow && r >= latestRow - 1;
+const count = (r: string) => projects.filter((p) => result(p) === r).length;
+const tally = [
+  [count("profit"), "made money"],
+  [count("loss"), "lost money"],
+  [count("even"), "broke even"],
+  [count("waiting"), count("waiting") === 1 ? "has no result yet" : "have no result yet"],
+].filter(([c]) => c).map(([c, t]) => `${c} ${t}`).join(", ");
+const cell = "rounded-[4px]";
+const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-muted`;
+---
+<section class="wrap pb-6" aria-label={`The ${SITE.totalDays} days`} data-board>
+  <ol class="flex flex-col gap-2 max-xl:hidden">
+    {rows.map((days, r) => (
+      <li><ol class="grid grid-cols-10 items-start gap-2">
+        {days.map((d) => {
+          const p = byDay.get(d);
+          if (p) {
+            const res = result(p);
+            const money = res === "waiting" ? "text-ink" : tone(p.money.net);
+            return tall(r) ? (
+              <li><a href={path(p)} class={`${cell} flex h-[164px] flex-col overflow-hidden border-2 hover:border-blue ${tint[res]} ${d === latest ? "border-ink" : "border-transparent"}`} data-tile={d}>
+                <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[140, 280]} sizes="124px" loading="lazy" class="h-[58px] w-full shrink-0 border-b border-ink/10 object-cover object-top" />
+                <span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-1.5 pb-2">
+                  <span>
+                    <span class="flex items-center justify-between text-[13px]"><span class="font-mono text-muted"><span class="sr-only">Day </span>{pad(d)}</span>{d === latest ? <span class="font-semibold">latest</span> : res === "waiting" && <span class="text-muted">waiting</span>}</span>
+                    <span class="mt-0.5 line-clamp-2 text-[15px] leading-[1.2] font-semibold">{p.data.title}</span>
+                  </span>
+                  <span class={`num text-[15px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
+                </span>
+              </a></li>
+            ) : (
+              <li><a href={path(p)} title={p.data.title} class={`${cell} flex h-8 items-center justify-between gap-1 overflow-hidden px-2.5 hover:outline hover:outline-2 hover:outline-blue ${tint[res]}`} data-tile={d}>
+                <span class="font-mono text-[13px] text-muted"><span class="sr-only">Day </span>{pad(d)}<span class="sr-only">, {p.data.title}, </span></span>
+                <span class={`num text-[13px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
+              </a></li>
+            );
+          }
+          if (d === next) return (
+            <li class={`${cell} flex flex-col justify-between border-[1.5px] border-dashed border-ink px-3 pt-2 pb-2.5 ${tall(r) ? "h-[164px]" : "h-24"}`}>
+              <span class="font-mono text-[13px] text-muted"><span class="sr-only">Day </span>{pad(d)}</span>
+              <span class="text-[14px] leading-[1.25]">{latest ? "Next." : "First."} I don’t know what it is yet.</span>
+            </li>
+          );
+          return <li class={`${empty} ${latest === 0 && r === 0 ? "h-24 pt-2" : "h-8 items-center"}`}><span class="sr-only">Day </span>{pad(d)}<span class="sr-only">, not out yet</span></li>;
+        })}
+      </ol></li>
+    ))}
+  </ol>
+
+  <div class="grid grid-cols-10 gap-1 xl:hidden" role="img" aria-label={n ? `${n} of ${SITE.totalDays} days done: ${tally}.` : `${SITE.totalDays} empty squares. Nothing is out yet.`}>
+    {rows.flat().map((d) => {
+      const p = byDay.get(d);
+      if (!p) return <span class={`h-[31px] rounded-[3px] ${d === next ? "border-[1.5px] border-dashed border-ink" : "border border-rule"}`} />;
+      const res = result(p);
+      return <span class={`flex h-[31px] items-center justify-center rounded-[3px] font-mono text-[17px] font-medium ${tint[res]} ${res === "waiting" ? "text-ink" : tone(p.money.net)} ${d === latest ? "border-2 border-ink" : ""}`}>{sign[res]}</span>;
+    })}
+  </div>
+
+  {n ? (
+    <div class="mt-2.5 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 text-[14px] leading-[1.45] text-muted md:text-[15px]">
+      <p data-tally>
+        <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? no result yet. The outlined one is the latest. </span>
+        <span class="max-xl:hidden">{tally}. </span>
+        {overhead.entries.length > 0 && <span class="max-xl:hidden"><a href="/about/#day-0" class="underline underline-offset-4 hover:text-ink">Day 0</a>, what it costs to run this at all, is {net(overhead.net)}.</span>}
+      </p>
+      <a href="/projects/" class="link max-xl:hidden md:text-[15px]">{n === 1 ? "The list of days" : `All ${n} days, sortable`}<Icon name="arrow-right" size={15} /></a>
+    </div>
+  ) : (
+    <p class="mt-2.5 text-[14px] leading-[1.45] text-muted md:text-[15px]">A hundred empty squares. Each one gets a name, a photo and a number, in green or red.</p>
+  )}
+</section>
