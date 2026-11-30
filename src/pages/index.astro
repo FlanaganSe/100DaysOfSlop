@@ -6,7 +6,7 @@ import Guess from "../components/Guess.astro";
 import Icon from "../components/Icon.astro";
 import Ledger from "../components/Ledger.astro";
 import News from "../components/News.astro";
-import sean from "../assets/sean.jpg";
+import sean from "../assets/sean.png";
 import { hrs, loadOverhead, loadProjects, net, path, result, short, tone, totals, usd } from "../lib/data";
 import { SITE } from "../lib/site";
 
@@ -19,10 +19,10 @@ const started = n > 0 || overhead.entries.length > 0;
 const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at);
 const home = new URL("/", Astro.site).href;
 const rules = [
-  { name: "It has to be for sale.", text: "By midnight a stranger can use it, order it or buy it. A waitlist doesn’t count." },
-  { name: "I guess first.", text: "Before each one goes out I write down what I think will happen. The guess stays on the page." },
-  { name: "I post the money.", text: "Everything I spend and everything it earns, with the fees. Plus the hours, which I don’t pay myself for." },
-  { name: "The flops stay up.", text: "A day that makes $0 gets a page that says $0." },
+  { name: "It has to be for sale.", text: "By midnight a stranger can use it, order it or buy it." },
+  { name: "I’ll [wrongly] guess the outcome", text: "Before each one goes out I write down what I think will happen." },
+  { name: "I post the money.", text: "Everything I spend and everything it earns, with the fees." },
+  { name: "The flops stay up.", text: "Really hope this doesn’t end up being everything.." },
 ];
 
 const jsonLd = [
@@ -37,17 +37,17 @@ const jsonLd = [
         <span class="display mt-3 block text-[42px] leading-[1.04] md:mt-5 md:text-[72px] min-[1400px]:text-[84px] xl:leading-none">Most of them will probably <span class="mark px-2 pb-1 md:px-3 md:pb-1.5">lose money.</span></span>
       </h1>
       <p class="mt-5 flex items-center gap-3 md:mt-8 md:gap-4">
-        <Picture src={sean} alt="Sean, the person making these" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
-        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean. I write software for a living. Each one has to be for sale by midnight, and every dollar in or out goes on the board below.</span>
+        <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
+        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean. Software engineer that’s vibin’ around and building things. Well, if building is the easy part, lets see how things go each day..</span>
       </p>
     </div>
     <div class="flex items-center gap-x-4 xl:flex-col xl:items-start xl:gap-2.5" data-score>
       <p class="text-[16px] font-semibold max-xl:hidden">{n ? `Day ${latest!.day} of ${SITE.totalDays}` : "Before day 1"}</p>
       <p class={`num text-[44px] leading-none md:text-[64px] xl:text-[76px] ${sum.net ? tone(sum.net) : "text-ink"}`}>{net(sum.net)}</p>
       <p class="text-[14px] leading-[1.4] text-muted md:text-[16px] xl:leading-[1.45]">
-        {started ? <>after costs, so far<span class="xl:hidden">, {n ? `day ${latest!.day} of ${SITE.totalDays}` : "before day 1"}</span>. <span class="max-md:hidden">{usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} I didn’t pay myself for</>}.</span></> : <><span class="xl:hidden">Before day 1. </span>Nothing made and nothing spent yet.<span class="max-md:hidden"> This number moves the day the first one goes out.</span></>}
+        {started ? <>after costs, so far<span class="xl:hidden">, {n ? `day ${latest!.day} of ${SITE.totalDays}` : "before day 1"}</span>. <span class="max-md:hidden">{usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} I didn’t pay myself for</>}.</span></> : <><span class="xl:hidden">Before day 1. </span>Nothing made and nothing spent yet.</>}
       </p>
-      <p class="text-[16px] leading-[1.45] font-semibold max-xl:hidden">I’m betting the whole hundred ends above $0.</p>
+      <p class="text-[16px] leading-[1.45] font-semibold max-xl:hidden">Lets get the overall to end above $0 (hopefully)</p>
     </div>
   </section>
 
