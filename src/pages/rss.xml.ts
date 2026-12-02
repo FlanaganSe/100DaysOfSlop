@@ -19,11 +19,12 @@ export async function GET(context: APIContext) {
   const items = (
     await Promise.all(
       projects.map(async (p) => {
-        const money = `<p><strong>${net(p.money.net)} after costs</strong>: ${usd(p.money.earned)} made, ${usd(p.money.spent)} spent as of this email. <a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
+        const balance = p.money.entries.length ? `${net(p.money.net)} after costs so far.` : "No income or costs recorded.";
+        const money = `<p><strong>${balance}</strong> ${p.money.entries.length ? `I’ve recorded ${usd(p.money.earned)} made and ${usd(p.money.spent)} spent. ` : ""}<a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
         const guess = `<p>My guess: ${p.data.guess!.text}<br><strong>So far: ${p.data.outcome?.text ?? "No result yet."}</strong></p>`;
         const link = p.data.url ? `<p><a href="${p.data.url}">${p.data.action ?? "See it live"}</a></p>` : "";
         return [
-          { title: `Day ${p.day}: ${p.data.headline ?? p.data.title}`, description: `${p.data.summary} After costs so far: ${net(p.money.net)}.`, content: `<p>${p.data.summary}</p>${link}${guess}${await html(p as unknown as CollectionEntry<"projects">)}${money}`, pubDate: p.data.publishedAt, link: abs(path(p)) },
+          { title: `Day ${p.day}: ${p.data.headline ?? p.data.title}`, description: `${p.data.summary} ${balance}`, content: `<p>${p.data.summary}</p>${link}${guess}${await html(p as unknown as CollectionEntry<"projects">)}${money}`, pubDate: p.data.publishedAt, link: abs(path(p)) },
           ...(await Promise.all(p.updates.map(async (u) => ({ title: `Day ${p.day} update: ${u.data.headline}`, description: `An update on ${p.data.title}.`, content: `${await html(u)}<p>From <a href="${abs(path(p))}">day ${p.day}, ${p.data.title}</a>.</p>`, pubDate: u.data.at, link: abs(updatePath(p, u)) })))),
         ];
       }),

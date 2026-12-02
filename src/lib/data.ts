@@ -14,7 +14,7 @@ const fail = (msg: string): never => {
 export const MIN_WORDS = 80;
 /** Words of prose in a Markdown body: headings, code, tables and link addresses don't count. */
 export const words = (md: string) =>
-  md.replace(/```[\s\S]*?```/g, " ").replace(/^\s*(#|\|).*$/gm, " ").replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
+  md.replace(/<!--[\s\S]*?-->/g, " ").replace(/```[\s\S]*?```/g, " ").replace(/^\s*(#|\|).*$/gm, " ").replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
 
 let cache: Promise<Project[]> | undefined;
 /** Every published project, newest day first, with its money added up. */
@@ -46,7 +46,7 @@ async function load(): Promise<Project[]> {
       const publishedAt = p.data.publishedAt ?? fail(`${p.id}: no publishedAt. Publish with "pnpm ship ${p.id}", which sets it`);
       if (!p.data.cover) fail(`${p.id}: a published day needs a cover photo or screenshot (cover.jpg beside index.md)`);
       else if (p.data.cover.src.width < 1200) fail(`${p.id}: the cover is ${p.data.cover.src.width}px wide; it needs at least 1200 so link previews and Google can show it large`);
-      if (!p.data.url) fail(`${p.id}: a published day needs "url", the place a stranger can use or buy it (at the very least, its code on GitHub)`);
+      if (!p.data.url) fail(`${p.id}: a published day needs "url", the place someone can try it, order it or hire you`);
       if (!p.data.hours) fail(`${p.id}: a published day needs "hours", how long it took`);
       if (!p.data.guess) fail(`${p.id}: a published day needs "guess", what I expected before it went out`);
       else if (p.data.guess.at > publishedAt) fail(`${p.id}: the guess is dated after the day was published; a guess has to come first`);
@@ -74,7 +74,7 @@ async function load(): Promise<Project[]> {
         byLabel.set(r.label, c);
       }
       const counts = [...byLabel.values()];
-      const modifiedAt = new Date(Math.max(+publishedAt, +(asOf ?? 0), +(mine[0]?.data.at ?? 0), +(readings.at(-1)?.at ?? 0)));
+      const modifiedAt = new Date(Math.max(+publishedAt, +(p.data.outcome?.at ?? 0), +(asOf ?? 0), +(mine[0]?.data.at ?? 0), +(readings.at(-1)?.at ?? 0)));
       // Changes whenever the share image would: link previews are cached by address, so the address carries this.
       const version = (earned - spent + 1e9).toString(36) + (+modifiedAt / 1000).toString(36);
       return { ...p, data: { ...p.data, publishedAt }, day, money: { earned, spent, net: earned - spent, asOf, entries }, updates: mine, modifiedAt, counts, version };
@@ -113,14 +113,14 @@ export function usd(cents: number) {
 export const net = (cents: number) => (cents > 0 ? "+" : cents < 0 ? "\u2212" : "") + "$" + (Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const tone = (cents: number) => (cents > 0 ? "text-profit" : cents < 0 ? "text-loss" : "text-muted");
 
-/** How a day went. With no `outcome` written yet it is still waiting, whatever the ledger says. */
+/** A usage result alone cannot establish a gain, loss or break-even. */
 export type Result = "waiting" | "profit" | "loss" | "even";
-export const result = (p: Project): Result => (!p.data.outcome ? "waiting" : p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "even");
+export const result = (p: Project): Result => (!p.data.outcome || !p.money.entries.length ? "waiting" : p.money.net > 0 ? "profit" : p.money.net < 0 ? "loss" : "even");
 export const fill: Record<Result, string> = { waiting: "border border-ink", profit: "bg-profit", loss: "bg-loss", even: "bg-muted" };
 /** The pale background of a finished day on the board, and the mark that says the same thing without colour. */
 export const tint: Record<Result, string> = { waiting: "bg-surface", profit: "bg-profit-tint", loss: "bg-loss-tint", even: "bg-surface" };
 export const sign: Record<Result, string> = { waiting: "?", profit: "+", loss: "\u2212", even: "0" };
-export const said: Record<Result, string> = { waiting: "no result yet", profit: "made money", loss: "lost money", even: "broke even" };
+export const said: Record<Result, string> = { waiting: "no financial result yet", profit: "made money", loss: "lost money", even: "broke even" };
 
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", { timeZone: SITE.timeZone, ...o });
 /** "Dec 12, 2026" */

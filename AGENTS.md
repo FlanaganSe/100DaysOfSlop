@@ -1,6 +1,6 @@
 # 100 Days of Slop
 
-A new business every day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
+A new business idea every day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
 Live at https://100daysofslop.com. This repo is the whole site.
 
 It is a static Astro site served from Cloudflare as plain files. There is no database, no server code
@@ -25,8 +25,10 @@ A project folder holds:
 
 Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
 time it really goes live), run `pnpm build`, and push to `main`. The build refuses a published day
-with no cover, no `url` (at the least, its GitHub repo), no `hours`, no `guess` dated before publishing,
+with no cover, no `url` where someone can try it, order it or hire you, no `hours`, no `guess` dated before publishing,
 or a write-up under 80 words.
+
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name.
 
 A missed day is not skipped: the next thing shipped takes the next number. Never backdate `publishedAt`
 and never promise on the site when the next day goes up.
@@ -39,7 +41,7 @@ Adding a folder is the whole job. The home page, the board of 100 squares, the l
 the sitemap, the share image and the previous day's "next" link all update themselves.
 
 Leave `outcome` out until there is a result. The day then shows as "no result yet" (a grey square marked "waiting") instead
-of as a loss. Add it, with the time, when you know; rewrite it as things change.
+of as a loss. Add it, with the time, when you know; keep later news dated. A usage result with no money entries still has no financial result. Only recorded income and costs that balance count as breaking even.
 
 ## Record money
 
@@ -49,7 +51,7 @@ of as a loss. Add it, with the time, when you know; rewrite it as things change.
 `--ref` is the payment or order id; with it the command is safe to run twice. `--at <ISO date>`
 records a past entry.
 
-Amounts are always positive. Record a sale at the full price and the platform's fee as a separate
+Record ad income once when the amount is finalized, not as an estimate or again at payout. Amounts are always positive. Record a sale at the full price and the platform's fee as a separate
 `spent` entry. A refund is a `spent` entry with a note that starts "Refund:".
 
 Use a different `--ref` for every money event. A fee is its own event: `--ref order-77-fee`, not the

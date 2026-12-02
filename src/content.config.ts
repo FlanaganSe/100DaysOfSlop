@@ -23,7 +23,7 @@ const projects = defineCollection({
       publishedAt: z.coerce.date().optional(),
       status: z.enum(["running", "ended"]).default("running"),
       cover: z.strictObject({ src: image(), alt: z.string().min(10), caption: z.string().max(80).optional() }).optional(),
-      // Where a reader can see or buy the thing.
+      // Where someone can try the product, order it or hire you.
       url: z.url().optional(),
       // What the link does, as a button: "Install the extension", "See the Etsy listing".
       action: z.string().min(4).max(32).optional(),

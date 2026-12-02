@@ -23,7 +23,7 @@ const tally = [
   [count("profit"), "made money"],
   [count("loss"), "lost money"],
   [count("even"), "broke even"],
-  [count("waiting"), count("waiting") === 1 ? "has no result yet" : "have no result yet"],
+  [count("waiting"), count("waiting") === 1 ? "has no financial result yet" : "have no financial result yet"],
 ].filter(([c]) => c).map(([c, t]) => `${c} ${t}`).join(", ");
 const cell = "rounded-[4px]";
 const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-muted`;
@@ -79,7 +79,7 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
   {n ? (
     <div class="mt-2.5 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 text-[14px] leading-[1.45] text-muted md:text-[15px]">
       <p data-tally>
-        <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? no result yet. The outlined one is the latest. </span>
+        <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? no financial result yet. The outlined one is the latest. </span>
         <span class="max-xl:hidden">{tally}. </span>
         {overhead.entries.length > 0 && <span class="max-xl:hidden"><a href="/about/#day-0" class="underline underline-offset-4 hover:text-ink">Day 0</a>, what it costs to run this at all, is {net(overhead.net)}.</span>}
       </p>

@@ -2,27 +2,27 @@
 import Base from "../layouts/Base.astro";
 import Ledger from "../components/Ledger.astro";
 import { loadOverhead, net, tone } from "../lib/data";
-import { SITE } from "../lib/site";
+import { launchRule, SITE } from "../lib/site";
 const url = new URL("/about/", Astro.site);
 const overhead = await loadOverhead();
 const feed = new URL("/rss.xml", Astro.site).href;
 const rules = [
-  { name: "It has to ship.", text: "By midnight a stranger can use it, order it or buy it. If I miss a day, the next one takes its number." },
+  launchRule,
   { name: "I’ll [wrongly] guess the outcome", text: "Before each one goes out I write down what I think will happen." },
-  { name: "I post the money.", text: "Everything I spend and everything a day earns, with the date. Fees count as costs." },
+  { name: "I post the money.", text: "Everything I spend and everything a day earns, with the date. Fees count as costs. I count ad earnings once they’re final, not again when they’re paid out." },
   { name: "I post the hours too.", text: "I don’t pay myself for them." },
   { name: "The flops stay up.", text: "If something changes later I add a note with the date. I don’t rewrite the page." },
 ];
 const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url, sameAs: [SITE.accounts[0].url, SITE.accounts[1].url, "https://github.com/FlanaganSe"] } }];
 const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
-<Base title={`The rules | ${SITE.name}`} description="I’m starting a new business every day for 100 days. Here are the five rules, how I count the money, why it’s called slop and who I am." jsonLd={jsonLd}>
+<Base title={`The rules | ${SITE.name}`} description="I’m trying a new business idea every day for 100 days. Here are the five rules, how I count the money, why it’s called slop and who I am." jsonLd={jsonLd}>
   <article class="wrap pt-8 md:pt-14">
     <div class="mx-auto flex max-w-[760px] flex-col gap-10">
       <div>
-        <h1 class="display text-[36px] md:text-[56px]">A new business every day, for 100 days</h1>
-        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}, a software engineer. I’m starting a new business every day for 100 days and posting what each one cost and what it made.</p>
-        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">Some will be apps, some will be things you can hold, and some will be me doing a job for someone. Most will probably lose money.</p>
+        <h1 class="display text-[36px] md:text-[56px]">{SITE.tagline}</h1>
+        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}, a software engineer. I’m trying a new business idea every day for 100 days and posting what each one cost and what it made.</p>
+        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">Some will be apps, some will be things you can hold, and some will be me doing a job for someone. A free app with ads counts. If I miss a day, the next launch takes its number.</p>
       </div>
 
       <section aria-labelledby="rules">
@@ -48,7 +48,7 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
 
       <section id="day-0" class="scroll-mt-4 bg-surface p-5 md:p-6" aria-labelledby="day-0-h">
         <h2 id="day-0-h" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[15px] font-medium"><span>Day 0, what it costs to run this at all</span><span class={`num text-[20px] ${overhead.net ? tone(overhead.net) : "text-ink"}`}>{net(overhead.net)}</span></h2>
-        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Costs that aren’t tied to one day. They count in the total on the front page." : "The domain, the tools and the AI bills. Nothing spent yet."}</p>
+        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Costs that aren’t tied to one day. They count in the total on the front page." : "The domain, the tools and the AI bills. No costs recorded yet."}</p>
         <Ledger money={overhead} />
       </section>
 

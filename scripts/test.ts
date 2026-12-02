@@ -39,7 +39,7 @@ const cases: Case[] = [
   { name: "missing cover photo", file: "013-extra/index.md", content: good.replace("./cover.jpg", "./not-there.jpg"), expect: /cover|not-there/ },
   { name: "published day without a cover", file: "013-extra/index.md", content: good.replace(/cover:\n.*\n.*\n/, ""), expect: /needs a cover photo/ },
   { name: "published day without a link", file: "013-extra/index.md", content: good.replace(/^url:.*\n/m, ""), expect: /needs "url"/ },
-  { name: "published day with headings but no story", file: "013-extra/index.md", content: good.replace(body, "## What I made\n\n## Who I showed it to\n\n## What happened"), expect: /write-up is 0 words/ },
+  { name: "published day with headings but no story", file: "013-extra/index.md", content: good.replace(body, `<!-- ${body} -->\n\n## What I made\n\n## Who I showed it to\n\n## What happened`), expect: /write-up is 0 words/ },
   { name: "published day without hours", file: "013-extra/index.md", content: good.replace(/^hours:.*\n/m, ""), expect: /needs "hours"/ },
   { name: "published day without a guess", file: "013-extra/index.md", content: good.replace(/^guess:.*\n/m, ""), expect: /needs "guess"/ },
   { name: "guess dated after publishing", file: "013-extra/index.md", content: good.replace("at: 2026-12-20T09:00:00Z", "at: 2026-12-21T09:00:00Z"), expect: /guess has to come first/ },
@@ -82,9 +82,11 @@ function contentTests() {
     mkdirSync(join(dir, "013-secret-thing"));
     // A draft may be unfinished: no date, no photo, no link, no story.
     writeFileSync(join(dir, "013-secret-thing/index.md"), good.replace("Extra Day", "Secret Thing").replace("type: Test", "type: Test\ndraft: true").replace(/^publishedAt:.*\n/m, "").replace(/^url:.*\n/m, "").replace(/^hours:.*\n/m, "").replace(/^guess:.*\n/m, "").replace(/cover:\n.*\n.*\n/, "").replace(body, ""));
+    const starter = run("node", ["scripts/new-day.ts", "unfinished-draft", "Unfinished Draft"], { CONTENT_DIR: `./${dir}` });
+    if (starter.code) bad("create unfinished draft", starter.out);
     const out = join(root, "draft", "dist");
     const r = run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: `./${dir}`, NO_COLOR: "1" });
-    const hits = run("grep", ["-rli", "-e", "secret-thing", "-e", "Secret Thing", out]).out.trim();
+    const hits = run("grep", ["-rli", "-e", "secret-thing", "-e", "Secret Thing", "-e", "unfinished-draft", "-e", "Unfinished Draft", out]).out.trim();
     if (r.code) bad("draft stays hidden", r.out.slice(-600));
     else if (hits) bad("draft stays hidden", `the draft is mentioned in:\n${hits}`);
     else ok("draft stays hidden");
@@ -98,14 +100,20 @@ function contentTests() {
     const draft = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
     if (made.code || /publishedAt/.test(draft) || !/draft: true/.test(draft)) bad("new day is an undated draft", made.out + draft);
     else ok("new day is an undated draft");
+    if (!/^headline:/m.test(draft) || !/at: "TODO/.test(draft)) bad("starter prompts for a headline and the real prediction time", draft);
+    else ok("starter prompts for a headline and the real prediction time");
     const early = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     if (early.code === 0 || !/TODO/.test(early.out)) bad("ship refuses a draft with TODOs", early.out);
     else ok("ship refuses a draft with TODOs");
-    writeFileSync(join(dir, "013-cli-test/index.md"), draft.replace(/TODO[^"]*/g, "A filled-in line that is long enough to pass the summary length rule.").replace('type: "A filled-in line that is long enough to pass the summary length rule."', "type: Test").replace(/^url:.*$/m, "url: https://example.com/cli").replace(/text: "[^"]*"/, 'text: "Nobody notices."'));
+    const filled = draft.replace(/^headline:.*$/m, 'headline: "Can a free map earn enough from ads?"')
+      .replace(/^summary:.*$/m, 'summary: "A free map of local sales. I want to see whether ads can cover the hosting."')
+      .replace('type: "TODO"', "type: Test").replace(/^# url:.*$/m, "url: https://example.com/cli")
+      .replace(/^# guess:.*$/m, 'guess: { text: "Ten visitors.", at: "2026-01-01T14:00:00Z" }');
+    writeFileSync(join(dir, "013-cli-test/index.md"), filled);
     const noHours = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     if (noHours.code === 0 || !/hours/.test(noHours.out)) bad("ship refuses a day with no hours", noHours.out);
     else ok("ship refuses a day with no hours");
-    writeFileSync(join(dir, "013-cli-test/index.md"), readFileSync(join(dir, "013-cli-test/index.md"), "utf8").replace(/^hours: 0$/m, "hours: 3"));
+    writeFileSync(join(dir, "013-cli-test/index.md"), readFileSync(join(dir, "013-cli-test/index.md"), "utf8").replace(/^# hours: 0$/m, "hours: 3"));
     const before = Date.now();
     const shipped = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     const after = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
@@ -130,6 +138,37 @@ function contentTests() {
     else ok("ledger: running costs go in the day-zero folder");
     if (fee.code === 0 || !/already used by a different entry/.test(fee.out) || fee2.code) bad("ledger: a fee under its sale's ref is refused, not dropped", fee.out + fee2.out);
     else ok("ledger: a fee under its sale's ref is refused, not dropped");
+  }
+  {
+    // A dated outcome is news in its own right. Real entries can balance; an empty ledger cannot.
+    const dir = join(root, "balance", "projects");
+    const id = "009-yard-sale-map";
+    const project = join(dir, id);
+    cpSync(join(FIXTURES, id), project, { recursive: true });
+    const file = join(project, "index.md");
+    const original = readFileSync(file, "utf8");
+    writeFileSync(file, original.replace(/^outcome:.*\n/m, ""));
+    const at = "2026-12-09T21:00:00Z";
+    writeFileSync(join(project, "ledger.json"), JSON.stringify({ entries: [
+      { at, kind: "spent", cents: 100, note: "Map hosting" },
+      { at, kind: "earned", cents: 100, note: "Final ad earnings" },
+    ] }));
+    const out = join(root, "balance", "dist");
+    const build = () => run("pnpm", ["exec", "astro", "build", "--force", "--outDir", out], { CONTENT_DIR: `./${dir}` });
+    const page = () => readFileSync(join(out, "projects", id, "index.html"), "utf8");
+    const card = () => /property="og:image" content="([^"]+)"/.exec(page())?.[1];
+    const before = build();
+    const oldCard = !before.code && card();
+    writeFileSync(file, original);
+    const after = build();
+    if (before.code || after.code) bad("build the financial result before and after the outcome", before.out + after.out);
+    else {
+      const home = readFileSync(join(out, "index.html"), "utf8");
+      if (!home.includes("1 broke even")) bad("matching recorded income and costs break even", "tally missing");
+      else ok("matching recorded income and costs break even");
+      if (!page().includes('property="article:modified_time" content="2026-12-10T15:02:00.000Z"') || !oldCard || !card() || oldCard === card()) bad("an outcome alone updates the page date and share image URL", String(card()));
+      else ok("an outcome alone updates the page date and share image URL");
+    }
   }
   rmSync(root, { recursive: true, force: true });
 }
@@ -202,12 +241,16 @@ async function behave(browser: Browser) {
     await page.goto(BASE + "/");
     const score = (await page.$eval("[data-score]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
     const tally = (await page.$eval("[data-tally]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
-    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(score) && score.includes("\u2212$88.14") && /\$149 made, \$237\.14 spent, and 67 hours/.test(score) && /4 made money, 6 lost money, 1 broke even, 1 has no result yet/.test(tally) && tally.includes("\u2212$74.12"), `${score} | ${tally}`);
+    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(score) && score.includes("\u2212$88.14") && /\$149 made, \$237\.14 spent, and 67 hours/.test(score) && /4 made money, 6 lost money, 2 have no financial result yet/.test(tally) && tally.includes("\u2212$74.12"), `${score} | ${tally}`);
     const tiles = await page.$$eval("[data-board] a[data-tile]", (els) => els.filter((e) => e.checkVisibility()).map((e) => `${e.getAttribute("data-tile")} ${e.getAttribute("href")} ${e.getBoundingClientRect().height}`));
     const squares = await page.$$eval("[data-board] ol ol > li", (els) => els.filter((e) => e.checkVisibility()).length);
     check("the board has 100 squares and a tile linking to each of the 12 days", squares === 100 && tiles.length === 12 && tiles[11]!.startsWith("12 /projects/012-invoice-nag/") && tiles.every((t) => Number(t.split(" ")[2]) >= 24), `${squares} squares; ${tiles.join(" | ")}`);
     const receipt = (await page.$eval("[data-receipt]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
     check("the front page receipt adds up to the latest day", /Day 12 receipt/.test(receipt) && receipt.includes("+$14.88"), receipt);
+
+    await page.goto(BASE + "/projects/009-yard-sale-map/");
+    const map = await page.locator("main").innerText();
+    check("usage can be reported before any money is recorded", map.includes("9, and most were me.") && map.includes("No income or costs recorded.") && !map.includes("$0 made"), map);
 
     await page.goto(BASE + DAY);
     await fakeClipboard(page, true);

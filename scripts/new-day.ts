@@ -20,17 +20,19 @@ writeFileSync(
   `${dir}/index.md`,
   `---
 title: ${JSON.stringify(title)}
+headline: "TODO describe it to someone who hasn’t heard the name"
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
-url: "TODO where a stranger can use or buy it; at the least, the GitHub repo"
-hours: 0
-guess: { text: "TODO what I think will happen", at: ${new Date().toISOString()} }
+# Uncomment these three fields when you fill them in.
+# url: "TODO where someone can try it, order it or hire me"
+# hours: 0
+# guess: { text: "TODO what I think will happen", at: "TODO actual time I wrote this guess, with timezone" }
 draft: true
 ---
 
-<!-- Open with the one detail you could not have written yesterday. No fixed headings.
-     Cover: who it was for, what a stranger can do with it today, who saw it, what they did.
-     Before pnpm ship: 80 words, a cover photo, the url, the hours, and the guess (write it now, before anyone has seen the thing). -->
+<!-- Who can use it today? Who might pay, and for what? If ads are only planned, say so.
+     Who saw it, what did they do, and over what period? Say what you don’t know yet.
+     Before shipping: a real cover, 80 words, and the guess you dated before launch. -->
 `,
 );
 console.log(`new: created ${dir}/index.md (day ${day}, draft). Fill it in, then run: pnpm ship ${String(day).padStart(3, "0")}-${slug}`);

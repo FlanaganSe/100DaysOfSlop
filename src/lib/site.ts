@@ -2,9 +2,9 @@
 export const SITE = {
   name: "100 Days of Slop",
   url: "https://100daysofslop.com",
-  tagline: "A new business every day for 100 days.",
+  tagline: "A new business idea every day for 100 days.",
   description:
-    "I’m starting a new business every day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
+    "I’m trying a new business idea every day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
   totalDays: 100,
   author: "Sean Flanagan",
   timeZone: "America/Chicago",
@@ -27,6 +27,12 @@ export const SITE = {
   // Umami Cloud website id (public: it is in every page). Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
   analytics: process.env.UMAMI_ID ?? "28641582-0e2a-43b1-88eb-798e3ea0b671",
 } as const;
+
+// The homepage and the rules page make the same promise.
+export const launchRule = {
+  name: "It has to be out in the world.",
+  text: "By midnight, someone I don’t know can try it, order it or hire me. Before it goes out I say how it could earn money, even if it’s free to use.",
+};
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.
 const REAL_CONTENT = "./src/content/projects";
