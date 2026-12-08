@@ -28,17 +28,17 @@ export default defineConfig({
   trailingSlash: "always",
   // Astro hashes every inline script and style at build time and writes the policy into each page.
   // static.cloudflareinsights.com is Cloudflare Web Analytics, which Cloudflare adds at the edge.
-  // The email form may post to the address in SITE.newsletter, when one is set.
+  // The email form sends sign-ups to the address in SITE.newsletter, when one is set.
   security: {
     csp: {
       scriptDirective: { resources: ["'self'", "https://static.cloudflareinsights.com", "https://cloud.umami.is"] },
       directives: [
         "default-src 'self'",
         "img-src 'self' data:",
-        "connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is",
+        `connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is${SITE.newsletter ? ` ${new URL(SITE.newsletter).origin}` : ""}`,
         // Videos in a write-up. The no-cookie host sets nothing until the reader presses play.
         "frame-src https://www.youtube-nocookie.com",
-        `form-action 'self'${SITE.newsletter ? ` ${new URL(SITE.newsletter).origin}` : ""}`,
+        "form-action 'self'",
         "base-uri 'self'",
         "object-src 'none'",
       ],

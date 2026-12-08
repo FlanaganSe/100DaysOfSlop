@@ -14,11 +14,14 @@ const a = dark
 ---
 <div class="flex flex-col gap-3">
   {SITE.newsletter && (
-    <form action={SITE.newsletter} method="post" class="flex h-14 items-center rounded-[4px] border border-ink bg-white pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue" data-umami-event="subscribe">
+    <form action={SITE.newsletter} method="post" hidden data-subscribe class="flex h-14 items-center rounded-[4px] border border-ink bg-white pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue" data-umami-event="subscribe">
       <label class="sr-only" for="email">Email address</label>
-      <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted" />
+      <input id="email" name="field_0" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted" />
+      {/* EmailOctopus drops a sign-up that fills this in. People never see it; form-filling bots do. */}
+      <input type="text" name="hpc4b27b6e-eb38-11e9-be00-06b4694bee2a" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
       <button class="btn-mark">{cta}</button>
     </form>
+    <p hidden data-subscribe-said role="status" class={`text-[17px] leading-[1.45] font-semibold ${dark ? "text-white" : "text-ink"}`}></p>
   )}
   <p class={`flex flex-wrap items-center gap-2 text-[15px] ${dark ? "text-on-ink" : "text-muted"}`}>
     <span class="w-full">{SITE.newsletter ? "Or follow each day on" : "Follow each day on"}</span>
@@ -26,3 +29,31 @@ const a = dark
     <a href="/rss.xml" class={a}>RSS</a>
   </p>
 </div>
+<script>
+  // EmailOctopus answers a sign-up with JSON, not a page, so the form is sent from here and the answer
+  // is shown in its place. Without JavaScript the form stays hidden and the follow links do the job.
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-subscribe]")) {
+    const said = form.parentElement?.querySelector<HTMLElement>("[data-subscribe-said]");
+    const button = form.querySelector("button");
+    if (!said || !button) continue;
+    form.hidden = false;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      said.hidden = true;
+      let ok = false;
+      try {
+        // Sent as a plain urlencoded form: EmailOctopus refuses the multipart kind.
+        const body = new URLSearchParams();
+        for (const [k, v] of new FormData(form)) body.set(k, String(v));
+        ok = Boolean(((await (await fetch(form.action, { method: "POST", body })).json()) as { success?: boolean }).success);
+      } catch {
+        ok = false;
+      }
+      said.textContent = ok ? "You’re on the list. The first email comes Sunday." : "That didn’t go through. Check the address and try again.";
+      said.hidden = false;
+      form.hidden = ok;
+      button.disabled = false;
+    });
+  }
+</script>

@@ -11,7 +11,7 @@ export const SITE = {
   repo: "https://github.com/FlanaganSe/100DaysOfSlop",
   // The address the email sign-up form posts to (the EmailOctopus form address; see DEPLOY.md).
   // Leave empty and there is no form, only the follow links.
-  newsletter: "",
+  newsletter: "https://eomail5.com/form/680dce02-f2b0-11f1-a543-ef1bea904a7a",
   // Where the daily posts go. Empty ones are left out everywhere.
   accounts: [
     { name: "X", url: "https://x.com/flanagse" },

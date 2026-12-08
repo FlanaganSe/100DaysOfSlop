@@ -40,10 +40,27 @@ external CI/CD" → Create token. Then, without pasting it anywhere else:
 
     gh secret set CLOUDFLARE_API_TOKEN     # paste the token when asked
 
-## Turning on the email form
+## The email list
 
-The email list is on EmailOctopus. The form is off until `newsletter` in `src/lib/site.ts` holds the
-address the form posts to; with it empty the site shows only the follow links.
+The list is on EmailOctopus (dashboard.emailoctopus.com, account "100 Days of Slop"), on the free plan.
+Sign-ups come from the form in the dark block at the foot of every page.
+
+- `newsletter` in `src/lib/site.ts` is the address the form sends to. It is the address of the
+  EmailOctopus form named "Basic" (Grow → Forms). Set it to `""` and the form disappears, leaving the follow links.
+- The site sends the sign-up itself (`src/components/Follow.astro`) instead of loading EmailOctopus's
+  script, so no third-party code runs on the page. It sends two fields: `field_0`, the email
+  address, and an empty decoy field that EmailOctopus uses to drop bots. If EmailOctopus changes
+  those names, copy them from the form's own script: Grow → Forms → the form → "Add to your website".
+- reCAPTCHA is switched off on that form (Settings → Bot protection). Leave it off: with it on,
+  EmailOctopus refuses sign-ups that don't come from its own script.
+- A new address is subscribed straight away, with no confirmation email. A confirmation email
+  (double opt-in) is a paid EmailOctopus feature: Contacts → Consent & customisation. If you turn
+  it on, change the message in `Follow.astro` to tell people to check their inbox.
+- Emails are sent from sean@defaultyes.com, the only verified sender (account → Senders).
+- The site tells people the email comes on Sundays. Nothing sends it automatically: write and send
+  it in EmailOctopus → Campaigns.
+- To check it works: sign up on the live site with an address of your own, then find it under
+  Contacts → View contacts.
 
 ## After day 1 is live
 
