@@ -101,7 +101,7 @@ The site is written by one person, in the first person, plainly.
 |---|---|
 | `src/lib/site.ts` | Site name, address, description, author, newsletter setting. |
 | `src/styles/global.css` | Every colour and font. Change the look here, not page by page. The share images (`src/lib/og.ts`), the wordmark (`src/components/Wordmark.astro`), `theme-color` in `src/layouts/Base.astro` and `src/pages/site.webmanifest.ts` repeat a few of these hex values; change them together. The fonts themselves are declared in `astro.config.ts`. |
-| `src/components/Board.astro` | The board of 100 squares on the home page. Photos show for the row in play and the one before it; older rows fold to one line. Below 1280px it is a picture of marks, and the list under it links to the days. |
+| `src/components/Board.astro` | The full 10-by-10 calendar sits directly under the homepage intro, even before day 1. Photos show for the row in play and the one before it; older rows fold to one line. Below 1280px unopened days show their numbers and published days show result marks. The latest headline links from the top of the calendar. |
 | `src/content.config.ts` | The allowed fields in content files. |
 | `src/lib/data.ts` | Loads projects, adds up money, formats dollars and dates. |
 | `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |

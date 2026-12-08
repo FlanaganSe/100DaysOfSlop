@@ -203,21 +203,36 @@ async function audit(browser: Browser, state: string, paths: string[]) {
       if (path === "/nope/" ? res?.status() !== 404 : res?.status() !== 200) problems.push(`status ${res?.status()}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 0) problems.push(`scrolls sideways by ${overflow}px`);
-      if ((state === "day-one" || state === "sample") && path === "/") {
+      if (path === "/") {
         await page.evaluate(() => document.fonts.ready);
-        const headline = page.locator("#today a");
-        const bounds = await headline.boundingBox();
-        const expected = state === "day-one" ? "I rewrote a taqueria’s menu and offered it for $40" : "I built an app that nags your clients until they pay you";
-        if (await headline.innerText() !== expected || !bounds || bounds.y + bounds.height > viewport.height)
-          problems.push("the latest story headline is missing or below the first screen");
-        const readDay = page.locator('section[aria-labelledby="today"] header a.link');
-        const linkBox = await readDay.boundingBox();
-        if (!linkBox || linkBox.y + linkBox.height > viewport.height || await readDay.getAttribute("href") !== await headline.getAttribute("href"))
-          problems.push("the first screen has no clear link to read the latest day");
-        if (!await page.locator("#today").evaluate((h) => Boolean(h.compareDocumentPosition(document.querySelector("[data-board]")!) & Node.DOCUMENT_POSITION_FOLLOWING)))
-          problems.push("the board is read before the latest story");
-        if (size === "desktop" && /not out yet/i.test(await page.locator("[data-board]").ariaSnapshot()))
+        const board = page.locator("[data-board]");
+        if (await page.locator("main > section:has(h1) + [data-board]").count() !== 1)
+          problems.push("the calendar is not directly after the intro");
+        const cells = board.locator(size === "desktop" ? "ol ol > li" : '[role="img"] > span');
+        const grid = await cells.evaluateAll((els) => {
+          const rects = els.map((e) => e.getBoundingClientRect());
+          return rects.length === 100 && rects.every((r) => r.width >= 24 && r.height >= 24) &&
+            new Set(rects.map((r) => Math.round(r.x))).size === 10 && new Set(rects.map((r) => Math.round(r.y))).size === 10;
+        });
+        if (!grid) problems.push("the calendar does not show ten rows of ten full-sized doors");
+        const published = await board.locator("a[data-tile]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-tile"))));
+        if (!await cells.evaluateAll((els, days) => els.every((e, i) => days.includes(i + 1) || parseInt(e.textContent!.trim(), 10) === i + 1), published))
+          problems.push("an unopened day is missing its number");
+        if (grid && !published.length) {
+          const bottom = await cells.last().evaluate((e) => e.getBoundingClientRect().bottom);
+          if (bottom > viewport.height) problems.push(`the prelaunch calendar ends below the first screen at ${bottom}px`);
+        }
+        if (size === "desktop" && await board.getByRole("listitem").filter({ hasNot: page.getByRole("link") }).count())
           problems.push("the board announces empty squares");
+        if (state === "day-one" || state === "sample") {
+          const headline = page.locator("#today a");
+          const expected = state === "day-one" ? "I rewrote a taqueria’s menu and offered it for $40" : "I built an app that nags your clients until they pay you";
+          const readDay = board.locator("header a");
+          const bounds = await readDay.boundingBox();
+          if (await headline.innerText() !== expected || !(await readDay.innerText()).includes(expected) ||
+              !bounds || bounds.y + bounds.height > viewport.height || await readDay.getAttribute("href") !== await headline.getAttribute("href"))
+            problems.push("the calendar has no first-screen headline link to the latest story");
+        }
       }
       if (state === "sample" && path === "/" && !await page.locator('section[aria-labelledby="news"] a[href="/updates/"]').isVisible())
         problems.push("the latest follow-up has no path to all updates");
