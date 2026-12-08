@@ -87,6 +87,9 @@ The site is written by one person, in the first person, plainly.
 - Say it the way you would tell a friend. No slogans, no punchy two-fragment lines ("20 restaurants.
   Zero replies."), no hype, no lessons-learned voice.
 - Say the unflattering number plainly. Do not dress up a loss.
+- Each day's thing is a "business" in headlines and intros ("a new business every day"), not an "idea" or a
+  "business project". The about page admits once that the word is a stretch; don't repeat that elsewhere.
+- Never explain that "slop" is a joke or apologise for the name or the challenge. No em dashes in copy a reader sees.
 - Never invent a number, a sale or a quote. If it is not in the ledger or did not happen, it does
   not go on the site.
 

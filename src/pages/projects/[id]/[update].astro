@@ -25,7 +25,7 @@ const [img16x9, img4x3, img1x1] = await Promise.all([
   getImage({ src: p.data.cover!.src, width: 1200, height: 1200, fit: "cover", format: "jpg" }),
 ]);
 const coverUrls = [img16x9, img4x3, img1x1].map((im) => new URL(im.src, Astro.site).href);
-const description = `${u.data.headline} — a ${day(u.data.at)} update on ${p.data.title}, day ${p.day} of ${SITE.name}.`;
+const description = `A ${day(u.data.at)} update on ${p.data.title}, day ${p.day} of ${SITE.name}: ${u.data.headline}`;
 const isThin = words(u.body ?? "") < MIN_UPDATE_INDEX_WORDS;
 const ids = entityIds(Astro.site);
 const jsonLd = [
@@ -58,7 +58,7 @@ const jsonLd = [
 ];
 ---
 <Base title={`${u.data.headline} | ${p.data.title}, day ${p.day}`} description={description} type="article" publishedAt={u.data.at} noindex={isThin} image={{ path: image, alt: `${u.data.headline}. ${p.data.title}, day ${p.day} of ${SITE.totalDays}.` }} jsonLd={jsonLd}>
-  <div slot="hello" class="wrap"><p class="flex items-center gap-3 rounded-[4px] border border-rule bg-surface px-4 py-2.5 text-[15px] leading-[1.4] md:text-[16px]"><Picture src={sean} alt="Sean" formats={["avif", "webp"]} widths={[28, 56]} sizes="28px" class="size-7 rounded-full border border-ink/15 object-cover" pictureAttributes={{ class: "shrink-0" }} /><span>I’m Sean. I start one business project a day for 100 days. Here’s what happened after day {p.day}. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p></div>
+  <div slot="hello" class="wrap"><p class="flex items-center gap-3 rounded-[4px] border border-rule bg-surface px-4 py-2.5 text-[15px] leading-[1.4] md:text-[16px]"><Picture src={sean} alt="Sean" formats={["avif", "webp"]} widths={[28, 56]} sizes="28px" class="size-7 rounded-full border border-ink/15 object-cover" pictureAttributes={{ class: "shrink-0" }} /><span>I’m Sean. I’m starting a new business every day for 100 days. Here’s what happened after day {p.day}. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p></div>
   <article class="wrap grid gap-x-16 gap-y-10 pt-6 md:pt-10 lg:grid-cols-[minmax(0,700px)_minmax(300px,400px)] lg:justify-between">
     <div class="min-w-0">
       <p class="label"><a href={path(p)} class="text-blue underline underline-offset-4">Day {p.day}, {p.data.title}</a>. Update from <time datetime={u.data.at.toISOString()}>{day(u.data.at)}</time>.</p>

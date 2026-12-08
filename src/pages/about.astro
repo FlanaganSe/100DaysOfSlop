@@ -38,8 +38,8 @@ const jsonLd = [
 const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
 <Base
-  title={`About & Rules — ${SITE.author} | ${SITE.name}`}
-  description="Who is behind 100 Days of Slop, the four rules of the challenge, why it’s called slop, and what the whole setup costs."
+  title={`About ${SITE.author} and the rules | ${SITE.name}`}
+  description="Who is doing 100 Days of Slop, the four rules, why it’s called slop, and what it has cost so far."
   image={{ path: "/og/about.jpg?v=1", alt: `About ${SITE.name} by ${SITE.author}.` }}
   jsonLd={jsonLd}
 >
@@ -50,13 +50,13 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
           <Picture src={sean} alt="Sean Flanagan in Austin" formats={["avif", "webp"]} widths={[96, 192]} sizes="96px" loading="eager" class="size-20 rounded-full border border-ink/15 object-cover md:size-24" />
           <div>
             <p class="text-[18px] font-bold">{SITE.author}</p>
-            <p class="text-[15px] text-muted">Software engineer in {SITE.location} · <a href={SITE.company.url} rel="noopener" class={a}>{SITE.company.name}</a></p>
+            <p class="text-[15px] text-muted">Software engineer in {SITE.location}</p>
           </div>
         </div>
         <h1 class="display text-[36px] md:text-[56px]">{SITE.tagline}</h1>
-        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">For 100 days I’m starting one new business project a day and putting the real numbers in public: what I tried, what I guessed would happen, what it cost, and whether anybody cared.</p>
-        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">I know a 100-day challenge sounds a little cheesy, and I’m not pretending I’m a genius founder (or even the best programmer—if something breaks in public, at least it’s funny). AI made building fast enough that the usual excuses don’t hold anymore. Now I want to find out which ideas actually survive contact with strangers, why the winners work, and why the flops faceplant.</p>
-        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">Some days will be apps or small free tools, some will be physical things you can hold, and some will be services. Got something weird or useful I should try? <a href="/pitch/" class={a}>Pitch me a day</a>.</p>
+        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Every day for 100 days I’m putting out something new that tries to make money, then posting what it cost and what it made.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">“Business” is a stretch for something built in a day. Some will be closer to a product, and a few closer to an idea. Each one is a real attempt though, and I’ll keep working on the ones that get somewhere. Some days will be smaller than others, like Christmas.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">Some will be apps or websites. Some will be things off my 3D printer. Some will be me cold calling people, or a new YouTube channel, or an affiliate site. Got one I should try? <a href="/pitch/" class={a}>Pitch it</a>.</p>
       </div>
 
       <section aria-labelledby="rules">
@@ -76,7 +76,7 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
 
       <section aria-labelledby="why">
         <h2 id="why" class="display text-[26px] md:text-[32px]">Why “slop”</h2>
-        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call things built too quickly with AI—and honestly, a lot of it is. I’m using AI heavily to code and move fast, while writing every guess, story, and verdict myself. The fun part is finding out whether speed can still produce something worth keeping, or whether the internet is right.</p>
+        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call anything made fast with AI, and all of this is made fast with AI. Getting something to exist takes one prompt now. I want to see how many of these I can turn into something real.</p>
       </section>
 
       <section id="day-0" class="receipt scroll-mt-4 p-5 md:p-6" aria-labelledby="day-0-h">
@@ -88,11 +88,10 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
 
       <section class="border-t border-rule pt-7" aria-labelledby="follow-h">
         <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
-        <p class="mt-3 mb-5 text-[17px] leading-[1.6] md:text-[18px]">One short recap on Sundays with what I started, what it cost, and which guesses I got wrong. Daily clips and threads go up on X, YouTube, and Reddit.</p>
+        <p class="mt-3 mb-5 text-[17px] leading-[1.6] md:text-[18px]">One short email on Sundays: what I started, what it cost, and which guesses I got wrong. I also post on X, YouTube and Reddit.</p>
         <Follow cta="Sign up" idPrefix="about" />
         <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted">
           <a href="/pitch/" class={a}>Pitch an idea<Icon name="arrow-right" size={14} class="ml-1 inline" /></a>
-          <a href="/data.json" class={a}>Open data (JSON)</a>
           <a href={SITE.repo} rel="noopener" class={a}>Source code</a>
           <a href={SITE.personalSite} rel="noopener me" class={a}>flanagansean.com</a>
           <a href={SITE.linkedin} rel="noopener me" class={a}>LinkedIn</a>
