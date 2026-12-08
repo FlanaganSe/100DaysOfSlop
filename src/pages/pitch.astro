@@ -7,7 +7,7 @@ import { entityIds, SITE } from "../lib/site";
 const url = new URL("/pitch/", Astro.site).href;
 const reddit = SITE.accounts.find((a) => a.name === "Reddit")!.url;
 const xIntent = `https://x.com/intent/post?text=${encodeURIComponent(`${SITE.xHandle} Idea for 100 Days of Slop: `)}`;
-const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent("Idea for 100 Days of Slop")}&body=${encodeURIComponent("Idea:\n\nWho would pay for it:\n\nName/handle to credit if you build it:\n")}`;
+const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent("Idea for 100 Days of Slop")}`;
 const ids = entityIds(Astro.site);
 const jsonLd = [
   {
@@ -38,8 +38,8 @@ const jsonLd = [
       <div>
         <p class="label text-muted">I need 100 of these</p>
         <h1 class="display mt-2 text-[36px] md:text-[56px]">Pitch me a <span class="mark px-2 pb-1">business.</span></h1>
-        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Got a problem you’d pay someone to fix, or a side business you’ve wondered about? Send it. The best ones have someone specific who’d pay, and I can get them started in a day.</p>
-        <p class="mt-3 text-[17px] leading-[1.55] text-muted md:text-[18px]">If I build it, I’ll credit you on that day’s page, even if it makes $0.</p>
+        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Got something you think could make a buck? Send it over. Weird is fine.</p>
+        <p class="mt-3 text-[17px] leading-[1.55] text-muted md:text-[18px]">If I build it, I’ll credit you on that day’s page.</p>
       </div>
 
       <section class="grid gap-4 md:grid-cols-2" aria-labelledby="how-to-pitch">
@@ -63,7 +63,7 @@ const jsonLd = [
 
       <section class="rounded-[6px] border border-rule bg-surface p-6" aria-labelledby="direct-email">
         <h2 id="direct-email" class="text-[20px] font-extrabold tracking-[-0.02em]">Or email me</h2>
-        <p class="mt-1.5 mb-4 text-[16px] leading-[1.5] text-muted">Say what it is, who’d pay for it, and how to credit you.</p>
+        <p class="mt-1.5 mb-4 text-[16px] leading-[1.5] text-muted">Email me your ideas, thoughts, or nonsense. All is good!</p>
         <div class="flex flex-wrap items-center gap-3">
           <div class="min-w-[260px] flex-1">
             <Share url={SITE.email} text="" box plainCopy />
