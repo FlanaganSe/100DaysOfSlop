@@ -1,0 +1,48 @@
+---
+// Click-to-play YouTube episode facade using the project's local cover image so zero third-party
+// requests fire on page load. Without JavaScript it degrades to a normal YouTube link.
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  day: number;
+  title: string;
+  cover: ImageMetadata;
+  alt: string;
+}
+const { id, day, title, cover, alt } = Astro.props;
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+---
+<div class="overflow-hidden rounded-[6px] border border-rule bg-ink" data-yt-facade data-embed={embedUrl} data-title={`Day ${day}: ${title}`}>
+  <a href={watchUrl} rel="noopener" class="group relative block aspect-video w-full overflow-hidden" data-yt-trigger data-umami-event="video-play" data-umami-event-day={day}>
+    <Picture src={cover} alt={alt} formats={["avif", "webp"]} widths={[640, 1120]} sizes="(min-width: 1024px) 700px, 100vw" loading="lazy" class="size-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-[1.02] group-hover:opacity-70" />
+    <span class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" aria-hidden="true"></span>
+    <span class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+      <span class="inline-flex size-16 items-center justify-center rounded-full bg-mark text-ink shadow-lg transition-transform group-hover:scale-105">
+        <Icon name="play" size={26} class="translate-x-0.5" />
+      </span>
+      <span class="rounded-[4px] bg-ink/85 px-3 py-1.5 text-[15px] font-semibold text-white">Watch the Day {day} video</span>
+    </span>
+  </a>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-yt-facade]")) {
+    const trigger = box.querySelector<HTMLAnchorElement>("[data-yt-trigger]");
+    const embed = box.dataset.embed;
+    if (!trigger || !embed || box.dataset.bound) continue;
+    box.dataset.bound = "1";
+    trigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.src = embed;
+      iframe.title = box.dataset.title ?? "YouTube video";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.className = "aspect-video h-auto w-full border-0";
+      box.replaceChildren(iframe);
+    });
+  }
+</script>

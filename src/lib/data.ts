@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { SITE } from "./site";
 
@@ -12,9 +13,48 @@ const fail = (msg: string): never => {
 };
 
 export const MIN_WORDS = 80;
+/** Minimum prose words for a standalone update page to be indexed in Google Search & sitemap.xml. */
+export const MIN_UPDATE_INDEX_WORDS = 80;
+
 /** Words of prose in a Markdown body: headings, code, tables and link addresses don't count. */
 export const words = (md: string) =>
   md.replace(/<!--[\s\S]*?-->/g, " ").replace(/```[\s\S]*?```/g, " ").replace(/^\s*(#|\|).*$/gm, " ").replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
+
+/** Plain-text excerpt from Markdown so homepage/day summaries never leak raw link or image syntax. */
+export function plainExcerpt(md: string | undefined, max = 180): string {
+  if (!md) return "";
+  const cleaned = md
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s{0,3}>\s?/gm, "")
+    .replace(/[`*_~]/g, "");
+  const para = cleaned
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .find((p) => p.length > 0) ?? "";
+  if (para.length <= max) return para;
+  const cut = para.lastIndexOf(" ", max - 1);
+  return `${para.slice(0, cut > 40 ? cut : max - 1).trim()}…`;
+}
+
+/** Extract an 11-character YouTube video ID from a watch URL, short link, shorts URL, or raw ID. */
+export function youtubeId(input: string | undefined): string | undefined {
+  if (!input) return undefined;
+  const trimmed = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  try {
+    const u = new URL(trimmed);
+    const v = u.searchParams.get("v");
+    if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+    const m = /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})|^\/([A-Za-z0-9_-]{11})/.exec(u.pathname);
+    return m?.[1] ?? m?.[2];
+  } catch {
+    return undefined;
+  }
+}
 
 let cache: Promise<Project[]> | undefined;
 /** Every published project, newest day first, with its money added up. */
@@ -51,6 +91,7 @@ async function load(): Promise<Project[]> {
       if (!p.data.hours) fail(`${p.id}: a published day needs "hours", the time I have spent so far`);
       if (!p.data.guess) fail(`${p.id}: a published day needs "guess", what I expected before it went out`);
       else if (p.data.guess.at > publishedAt) fail(`${p.id}: the guess is dated after the day was published; a guess has to come first`);
+      if (p.data.video && !youtubeId(p.data.video)) fail(`${p.id}: "video" must be a YouTube link or 11-character video ID`);
       const n = words(p.body ?? "");
       if (n < MIN_WORDS) fail(`${p.id}: the write-up is ${n} words; a published day needs at least ${MIN_WORDS}`);
       const entries = [...(ledgers.find((l) => l.id === p.id)?.data.entries ?? [])].sort((a, b) => +a.at - +b.at);
@@ -76,8 +117,23 @@ async function load(): Promise<Project[]> {
       }
       const counts = [...byLabel.values()];
       const modifiedAt = new Date(Math.max(+publishedAt, +(p.data.outcome?.at ?? 0), +(asOf ?? 0), +(mine[0]?.data.at ?? 0), +(readings.at(-1)?.at ?? 0)));
-      // Changes whenever the share image would: link previews are cached by address, so the address carries this.
-      const version = (earned - spent + 1e9).toString(36) + (+modifiedAt / 1000).toString(36);
+      // Content hash of everything drawn on the share card so headline, guess, outcome, money or cover edits bust preview caches immediately.
+      const version = createHash("sha256")
+        .update(
+          JSON.stringify([
+            p.data.title,
+            p.data.headline ?? "",
+            p.data.guess!.text,
+            p.data.outcome?.text ?? "",
+            earned,
+            spent,
+            p.data.cover!.src.src,
+            +modifiedAt,
+            mine.map((u) => [u.id, u.data.headline]),
+          ]),
+        )
+        .digest("hex")
+        .slice(0, 10);
       return { ...p, data: { ...p.data, publishedAt }, day, money: { earned, spent, net: earned - spent, asOf, entries }, updates: mine, modifiedAt, counts, version };
     })
     .sort((a, b) => b.day - a.day);
@@ -104,6 +160,7 @@ export const slug = (u: { id: string }) => u.id.split("/")[1]!;
 export const updatePath = (p: { id: string }, u: { id: string }) => `/projects/${p.id}/${slug(u)}/`;
 export const pad = (day: number) => String(day).padStart(3, "0");
 export const path = (p: { id: string }) => `/projects/${p.id}/`;
+export const mdPath = (p: { id: string }) => `/projects/${p.id}.md`;
 
 /** 6400 -> "$64", 1150 -> "$11.50". For amounts inside a sentence. */
 export function usd(cents: number) {
@@ -121,7 +178,7 @@ export const fill: Record<Result, string> = { waiting: "border border-ink", prof
 /** The pale background of a finished day on the board, and the mark that says the same thing without colour. */
 export const tint: Record<Result, string> = { waiting: "bg-surface", profit: "bg-profit-tint", loss: "bg-loss-tint", even: "bg-surface" };
 export const sign: Record<Result, string> = { waiting: "?", profit: "+", loss: "\u2212", even: "0" };
-export const said: Record<Result, string> = { waiting: "no financial result yet", profit: "made money", loss: "lost money", even: "broke even" };
+export const said: Record<Result, string> = { waiting: "waiting on numbers", profit: "made money", loss: "lost money", even: "broke even" };
 
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", { timeZone: SITE.timeZone, ...o });
 /** "Dec 12, 2026" */

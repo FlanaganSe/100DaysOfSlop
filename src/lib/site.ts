@@ -4,9 +4,19 @@ export const SITE = {
   url: "https://100daysofslop.com",
   tagline: "A new business idea every day for 100 days.",
   description:
-    "I’m Sean, a software engineer in Austin. I’m starting one business project a day for 100 days. I post my guess, what it costs and what actually happens.",
+    "I’m Sean, a software engineer in Austin. I’m starting one business project a day for 100 days—posting my guess, the hours, the real costs, and what happens.",
   totalDays: 100,
   author: "Sean Flanagan",
+  email: "sean@defaultyes.com",
+  location: "Austin, Texas",
+  personalSite: "https://flanagansean.com/",
+  linkedin: "https://www.linkedin.com/in/sean-flanagan-b25271b1/",
+  github: "https://github.com/FlanaganSe",
+  company: {
+    name: "Default Yes",
+    legalName: "Default Yes LLC",
+    url: "https://defaultyes.com/",
+  },
   timeZone: "America/Chicago",
   repo: "https://github.com/FlanaganSe/100DaysOfSlop",
   // The address the email sign-up form posts to (the EmailOctopus form address; see DEPLOY.md).
@@ -26,16 +36,67 @@ export const SITE = {
   // IndexNow key (public: it is also the name of a file in public/). Tells Bing and others a page changed.
   indexNow: "41dc0016a9443e925549bb257567b5c2",
   // Umami Cloud website id (public: it is in every page). Empty means no visitor script is added. Cloudflare Web Analytics stays on either way.
-  analytics: process.env.UMAMI_ID ?? "28641582-0e2a-43b1-88eb-798e3ea0b671",
+  analytics: process.env.UMAMI_ID ?? "bc9d199e-35cf-4346-a914-b63e65ae1dff",
 } as const;
 
-// The homepage and the rules page make the same promise.
+// The homepage and the about page make the same promise.
 export const projectRules = [
-  { name: "I start one project a day.", text: "A print running overnight counts. So does an app I’ve submitted for review." },
-  { name: "I write down my guess first.", text: "That way you can see what I thought would happen, even when I’m wrong." },
-  { name: "I count the money and the hours.", text: "I show what came in, what I spent and how much unpaid time I put in." },
-  { name: "The flops stay up.", text: "If something changes later, I add a dated note. You can still read the original guess." },
+  {
+    name: "One main project started each day.",
+    text: "Shipped or genuinely in motion—a live site, a print running, or an app submitted for review. Some builds take more than a day, and that’s fine.",
+  },
+  {
+    name: "Guess before anyone sees it.",
+    text: "I write down what I think will happen up front, so you can watch me be wrong.",
+  },
+  {
+    name: "Real money, real hours.",
+    text: "Every dollar in and out goes on the page, alongside my unpaid time.",
+  },
+  {
+    name: "The flops stay up.",
+    text: "Nothing gets quietly deleted. When something changes later, it gets a dated update.",
+  },
 ];
+
+// Stable cross-site @id anchors so every page reinforces the same Person / Organization / WebSite entity graph.
+export const entityIds = (site: URL | undefined) => {
+  const origin = (site ?? new URL(SITE.url)).origin;
+  return {
+    website: `${origin}/#website`,
+    person: `${origin}/#sean`,
+    organization: `${SITE.company.url}#organization`,
+  };
+};
+
+export const personEntity = (site: URL | undefined, portraitUrl?: string) => {
+  const ids = entityIds(site);
+  const about = new URL("/about/", site ?? SITE.url).href;
+  return {
+    "@type": "Person",
+    "@id": ids.person,
+    name: SITE.author,
+    jobTitle: "Software Engineer",
+    url: about,
+    email: `mailto:${SITE.email}`,
+    ...(portraitUrl ? { image: portraitUrl } : {}),
+    homeLocation: { "@type": "Place", name: SITE.location },
+    worksFor: {
+      "@type": "Organization",
+      "@id": ids.organization,
+      name: SITE.company.name,
+      legalName: SITE.company.legalName,
+      url: SITE.company.url,
+    },
+    sameAs: [
+      SITE.personalSite,
+      SITE.company.url,
+      SITE.linkedin,
+      SITE.github,
+      ...SITE.accounts.map((acc) => acc.url),
+    ],
+  };
+};
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.
 const REAL_CONTENT = "./src/content/projects";

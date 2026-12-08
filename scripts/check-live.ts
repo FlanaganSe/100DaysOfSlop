@@ -63,11 +63,25 @@ check("feed loads", (await get(`${origin}/rss.xml`)).status === 200);
 
 const data = await get(`${origin}/data.json`);
 check("data.json loads and is kept out of search", data.status === 200 && data.headers.get("x-robots-tag") === "noindex", `status ${data.status}, x-robots-tag: ${data.headers.get("x-robots-tag")}`);
+const llms = await get(`${origin}/llms.txt`);
+check("llms.txt loads and is kept out of search", llms.status === 200 && llms.headers.get("x-robots-tag") === "noindex", `status ${llms.status}, x-robots-tag: ${llms.headers.get("x-robots-tag")}`);
+
+if (SITE.analytics) {
+  const umami = await fetch("https://gateway.umami.is/api/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin, Referer: `${origin}/`, "User-Agent": "Mozilla/5.0 check-live" },
+    body: JSON.stringify({ type: "event", payload: { website: SITE.analytics, hostname: host, screen: "1280x900", language: "en-US", title: "check-live", url: "/?check_live=1", referrer: "" } }),
+  });
+  check("Umami accepts events for SITE.analytics", umami.status === 200, `status ${umami.status}`);
+}
 
 if (newest) {
   const day = Number(newest.slice(0, 3));
-  await expectRedirect(`${origin}/today`, `/projects/${newest}/`, [302]);
-  await expectRedirect(`${origin}/${day}`, `/projects/${newest}/`, [302]);
+  const todayRes = await get(`${origin}/today`);
+  check(`${origin}/today goes to /projects/${newest}/ (302, no-store)`, todayRes.status === 302 && todayRes.headers.get("location") === `/projects/${newest}/` && /no-store/i.test(todayRes.headers.get("cache-control") ?? ""), `status ${todayRes.status}, location ${todayRes.headers.get("location")}, cache-control ${todayRes.headers.get("cache-control")}`);
+  await expectRedirect(`${origin}/${day}`, `/projects/${newest}/`, [301]);
+  const md = await get(`${origin}/projects/${newest}.md`);
+  check(`day ${day} Markdown twin loads with noindex`, md.status === 200 && md.headers.get("x-robots-tag") === "noindex", `status ${md.status}, x-robots-tag: ${md.headers.get("x-robots-tag")}`);
   const page = await get(`${origin}/projects/${newest}/`);
   const body = await page.text();
   check(`day ${day} is live`, page.status === 200 && body.includes(`<link rel="canonical" href="${origin}/projects/${newest}/">`), `status ${page.status}`);

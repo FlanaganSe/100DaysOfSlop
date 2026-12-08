@@ -22,7 +22,7 @@ const pages = files.filter((f) => f.endsWith(".html"));
 const urlOf = (f: string) => "/" + f.slice(DIST.length + 1).replace(/index\.html$/, "");
 const read = (f: string) => readFileSync(f, "utf8");
 
-for (const f of ["robots.txt", "rss.xml", "sitemap.xml", "_headers", "404.html", "favicon.ico", "og/home.jpg"]) if (!existsSync(join(DIST, f))) err(DIST, `${f} is missing`);
+for (const f of ["robots.txt", "rss.xml", "sitemap.xml", "llms.txt", "_headers", "404.html", "favicon.ico", "og/home.jpg", "og/about.jpg", "og/pitch.jpg"]) if (!existsSync(join(DIST, f))) err(DIST, `${f} is missing`);
 if (!existsSync(join(DIST, `${SITE.indexNow}.txt`)) || read(join(DIST, `${SITE.indexNow}.txt`)).trim() !== SITE.indexNow) err(DIST, "the IndexNow key file is missing or does not match indexNow in src/lib/site.ts");
 if (errors.length) fail();
 
@@ -86,7 +86,11 @@ for (const file of pages) {
   if (/\bTODO\b/.test(html)) err(file, "a TODO placeholder is still on the page");
   if (/data-sample/.test(html) && !sampleAllowed) err(file, "built from the sample projects (CONTENT_DIR is set); the real site must build from src/content/projects");
   const depth = url.split("/").filter(Boolean).length;
-  if (url.startsWith("/projects/") && depth === 2 && !projectIndex.has(url)) err(file, "project page is not linked from /projects/");
+  if (url.startsWith("/projects/") && depth === 2) {
+    if (!projectIndex.has(url)) err(file, "project page is not linked from /projects/");
+    const md = `${url.replace(/\/$/, "")}.md`;
+    if (!exists(md)) err(file, `missing Markdown twin: ${md}`);
+  }
   if (url.startsWith("/projects/") && depth === 3 && !updateIndex.has(url)) err(file, "update page is not linked from /updates/");
   if (!noindex && !/<meta name="robots" content="max-image-preview:large"/.test(html)) err(file, "indexable page must allow large image previews (max-image-preview:large)");
   // The date a reader sees and the date search engines are told must be the same one.
@@ -123,10 +127,17 @@ else {
   if (data.projects.reduce((s, p) => s + p.netCents, 0) + data.overhead.netCents !== data.totals.netCents) err("data.json", "total net does not add up");
   if (/"ref"/.test(read(join(DIST, "data.json")))) err("data.json", "payment references must not be published");
 }
-// Short addresses must point at pages that exist.
+// Short addresses must point at pages that exist, with 301 for permanent day links and 302 for /today.
 if (existsSync(join(DIST, "_redirects"))) for (const line of read(join(DIST, "_redirects")).split("\n").filter(Boolean)) {
-  const [, to] = line.split(" ");
+  const [from, to, code] = line.split(" ");
   if (!to || !exists(to)) err("_redirects", `points at a page that was not built: ${line}`);
+  if (from && /^\/\d+\/?$/.test(from) && code !== "301") err("_redirects", `day short link should be 301, got: ${line}`);
+  if (from && /^\/today\/?$/.test(from) && code !== "302") err("_redirects", `/today redirect should be 302, got: ${line}`);
+}
+// Machine-readable files must carry X-Robots-Tag: noindex in _headers so Google does not index duplicates.
+const headersFile = read(join(DIST, "_headers"));
+for (const pathRule of ["/data.json", "/llms.txt", "/projects/*.md"]) {
+  if (!headersFile.includes(pathRule)) err("_headers", `missing noindex header block for ${pathRule}`);
 }
 
 for (const f of files.filter((f) => f.startsWith(join(DIST, "og")))) {

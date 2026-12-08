@@ -1,14 +1,14 @@
 ---
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Board from "../components/Board.astro";
 import Guess from "../components/Guess.astro";
 import Icon from "../components/Icon.astro";
 import Ledger from "../components/Ledger.astro";
 import News from "../components/News.astro";
-import sean from "../assets/sean.png";
+import sean from "../assets/sean.jpg";
 import { hrs, loadOverhead, loadProjects, net, path, result, short, tone, totals, usd } from "../lib/data";
-import { projectRules, SITE } from "../lib/site";
+import { entityIds, personEntity, projectRules, SITE } from "../lib/site";
 
 const projects = await loadProjects();
 const overhead = await loadOverhead();
@@ -18,67 +18,96 @@ const sum = totals(projects, overhead);
 const started = n > 0 || overhead.entries.length > 0;
 const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at);
 const home = new URL("/", Astro.site).href;
+const ids = entityIds(Astro.site);
+const portrait = await getImage({ src: sean, width: 400, format: "jpg" });
+const portraitUrl = new URL(portrait.src, Astro.site).href;
 
 const jsonLd = [
-  { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: ["100DaysOfSlop", "100daysofslop.com"], url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": ids.website,
+        name: SITE.name,
+        alternateName: ["100DaysOfSlop", "100daysofslop.com"],
+        url: home,
+        description: SITE.description,
+        author: { "@id": ids.person },
+        publisher: { "@id": ids.organization },
+      },
+      personEntity(Astro.site, portraitUrl),
+    ],
+  },
 ];
 ---
 <Base title={`${SITE.name}: one new business project a day for 100 days`} description={SITE.description} jsonLd={jsonLd}>
   <section class="wrap grid items-end gap-x-16 gap-y-4 pt-3 pb-4 md:pt-8 md:pb-7 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-x-12">
     <div>
       <h1>
-        <span class="block text-[17px] font-semibold tracking-[-0.015em] md:text-[28px]">{SITE.tagline}</span>
+        <span class="block text-[17px] font-semibold tracking-[-0.015em] md:text-[28px]">{SITE.tagline}{" "}</span>
         <span class="display mt-3 block text-[42px] leading-[1.04] md:mt-5 md:text-[72px] min-[1400px]:text-[84px] xl:leading-none">Most of them will probably <span class="mark px-2 pb-1 md:px-3 md:pb-1.5">lose money.</span></span>
       </h1>
-      <p class="mt-5 flex items-center gap-3 md:mt-8 md:gap-4">
-        <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
-        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean, a software engineer in Austin. AI made building the easy part. Now I want to see if I can make something that’s worth a dollar to someone else.</span>
+      <p class="mt-4 flex items-center gap-3 md:mt-6 md:gap-4">
+        <Picture src={sean} alt="Sean Flanagan" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full border border-ink/15 object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
+        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean, a software engineer in Austin. AI made building the easy part. Now I want to see if I can make something worth a dollar to someone else.</span>
       </p>
     </div>
-    <div class:list={["items-center gap-x-3 xl:flex xl:flex-col xl:items-start xl:gap-2.5", n ? "flex flex-wrap gap-y-2" : "grid grid-flow-col grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto] gap-y-1 rounded-[4px] bg-surface px-3 py-2 xl:rotate-1 xl:p-6"]} data-score>
+    <div class:list={["items-center gap-x-3 xl:flex xl:flex-col xl:items-start xl:gap-2.5", n ? "flex flex-wrap gap-y-2" : "receipt grid grid-flow-col grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto] gap-y-0.5 px-3 py-2 xl:rotate-1 xl:p-6"]} data-score>
       <p class:list={["text-[16px] font-semibold", n > 0 && "max-xl:hidden"]}>{n ? `Day ${latest!.day} of ${SITE.totalDays}` : "Before day 1"}</p>
       <p class={`num leading-none md:text-[64px] xl:text-[76px] ${n ? "text-[44px]" : "text-[28px]"} ${sum.net ? tone(sum.net) : "text-ink"}`}>{net(sum.net)}</p>
       <p class="text-[14px] leading-[1.4] text-muted md:text-[16px] xl:leading-[1.45]">
-        {!n && overhead.entries.length === 1 ? overhead.entries[0]!.note : started ? <>After costs so far. {n > 0 && <span class="xl:hidden">Day {latest!.day} of {SITE.totalDays}. </span>}<span class="max-md:hidden">{usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} unpaid</>}.</span></> : "No income or costs recorded yet."}
+        {!n && overhead.entries.length === 1 ? overhead.entries[0]!.note : started ? <>After costs so far. {n > 0 && <span class="xl:hidden">Day {latest!.day} of {SITE.totalDays}. </span>}<span class="max-md:hidden">{usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} unpaid</>}.</span></> : "Nothing in or out yet."}
       </p>
-      {!n && overhead.entries.length > 0 && <a href="/about/#day-0" class="link">See the setup costs<Icon name="arrow-right" size={15} /></a>}
+      {!n && overhead.entries.length > 0 && <a href="/about/#day-0" class="link">See setup costs<Icon name="arrow-right" size={15} /></a>}
     </div>
   </section>
 
   <Board />
 
   {latest && (
-    <section class="wrap grid items-start gap-x-8 gap-y-4 pb-9 md:gap-y-5 md:pb-14 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_248px]" aria-labelledby="today">
+    <section class="wrap grid items-start gap-x-8 gap-y-4 pb-9 md:gap-y-5 md:pb-14 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_256px]" aria-labelledby="today">
       <header class="border-t-2 border-ink pt-3 lg:col-start-1 lg:row-start-1">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p class="label">Posted <time datetime={latest.data.publishedAt.toISOString()}>{short(latest.data.publishedAt)}</time></p>
+          <p class="label">Day {latest.day} · posted <time datetime={latest.data.publishedAt.toISOString()}>{short(latest.data.publishedAt)}</time></p>
           <a href={path(latest)} class="link">Read day {latest.day}<Icon name="arrow-right" size={16} /></a>
         </div>
         <h2 id="today" class="display mt-2 text-[32px] md:text-[44px]"><a href={path(latest)} class="hover:text-blue">{latest.data.headline ?? latest.data.title}</a></h2>
       </header>
       <figure class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <Picture src={latest.data.cover!.src} alt={latest.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 35vw, (min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" class="h-auto w-full rounded-[4px] border border-rule" />
+        <a href={path(latest)} class="block" tabindex="-1" aria-hidden="true">
+          <Picture src={latest.data.cover!.src} alt={latest.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 35vw, (min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" class="h-auto w-full rounded-[4px] border border-rule bg-card" />
+        </a>
         {latest.data.cover!.caption && <figcaption class="mt-2 text-[15px] text-muted">{latest.data.cover!.caption}</figcaption>}
       </figure>
       <div class="flex min-w-0 flex-col gap-4 md:gap-5 lg:col-start-1 lg:row-start-2">
         <p class="text-[17px] leading-[1.45] md:text-[20px]">{latest.data.summary}</p>
         <Guess guess={latest.data.guess!} outcome={latest.data.outcome} />
-        {latest.data.url && <p><a href={latest.data.url} rel="noopener" class="link" data-umami-event="product" data-umami-event-day={latest.day}>{latest.data.action ?? "Visit the project"}<Icon name="arrow-up-right" size={16} /></a></p>}
+        <p class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {latest.data.url ? (
+            <>
+              <a href={latest.data.url} rel="noopener" class="btn" data-umami-event="product" data-umami-event-day={latest.day}>{latest.data.action ?? "Visit the project"}<Icon name="arrow-up-right" size={18} /></a>
+              <a href={path(latest)} class="link">Read the full write-up<Icon name="arrow-right" size={16} /></a>
+            </>
+          ) : (
+            <a href={path(latest)} class="btn">Read day {latest.day}<Icon name="arrow-right" size={18} /></a>
+          )}
+        </p>
       </div>
-      <div class="bg-surface p-5 font-mono text-[14px] md:rotate-[1.5deg] lg:max-xl:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1" data-receipt>
+      <div class="receipt p-5 font-mono text-[14px] md:rotate-[1.5deg] lg:max-xl:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1" data-receipt>
         <p class="font-medium">Day {latest.day} receipt</p>
         <div class="dashes my-2.5"></div>
-        {latest.money.entries.length ? <Ledger money={latest.money} brief /> : <p class="py-[5px] text-muted">No income or costs recorded yet.</p>}
+        {latest.money.entries.length ? <Ledger money={latest.money} brief /> : <p class="py-[5px] text-muted">Nothing in or out yet.</p>}
         <p class="flex justify-between py-[5px]"><span>Hours, unpaid</span><span>{latest.data.hours}</span></p>
         <div class="dashes my-2.5"></div>
-        <p class="flex items-center justify-between"><span class="font-medium">After costs, so far</span><span class={`num text-[22px] ${tone(latest.money.net)}`}>{net(latest.money.net)}</span></p>
+        <p class="flex items-center justify-between"><span class="font-medium">After costs{latest.data.outcome ? "" : ", so far"}</span><span class={`num text-[22px] ${tone(latest.money.net)}`}>{net(latest.money.net)}</span></p>
       </div>
     </section>
   )}
 
   {news.length > 0 && (
     <section class="wrap pb-9 md:pb-14" aria-labelledby="news">
-      <div class="bg-surface px-5 py-4 md:px-7">
+      <div class="rounded-[4px] border border-rule bg-surface px-5 py-4 md:px-7">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="news" class="display text-[24px] md:text-[30px]">What happened next</h2>
           <a href="/updates/" class="link">All updates<Icon name="arrow-right" size={15} /></a>
@@ -89,7 +118,7 @@ const jsonLd = [
   )}
 
   {!latest && (
-    <section class="mt-4 bg-surface" aria-labelledby="rules">
+    <section class="mt-4 border-t border-rule bg-surface" aria-labelledby="rules">
       <div class="wrap py-9 md:py-14">
         <h2 id="rules" class="sr-only">The rules</h2>
         <ol class="grid gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-4">
@@ -101,7 +130,10 @@ const jsonLd = [
             </li>
           ))}
         </ol>
-        <p class="mt-7"><a href="/about/" class="link">Why it’s called slop and how I keep score<Icon name="arrow-right" size={15} /></a></p>
+        <p class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <a href="/about/" class="link">About me, why “slop,” and setup costs<Icon name="arrow-right" size={15} /></a>
+          <a href="/pitch/" class="link">Got an idea I should try? Pitch a day<Icon name="arrow-right" size={15} /></a>
+        </p>
       </div>
     </section>
   )}
@@ -112,11 +144,11 @@ const jsonLd = [
       <ul class="mt-3">
         {projects.slice(0, 4).map((p) => (
           <li class="relative flex gap-3 border-b border-rule py-3.5">
-            <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[64, 128, 192]} sizes="64px" loading="lazy" class="size-16 rounded-[4px] border border-rule object-cover object-top" pictureAttributes={{ class: "shrink-0" }} />
+            <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[64, 128, 192]} sizes="64px" loading="eager" class="size-16 rounded-[4px] border border-rule bg-surface object-cover object-top" pictureAttributes={{ class: "shrink-0" }} />
             <div class="min-w-0 flex-1">
               <p class="flex items-baseline justify-between gap-3"><a href={path(p)} class="truncate text-[17px] font-bold after:absolute after:inset-0">{p.data.title}</a><span class={`num text-[15px] ${result(p) === "waiting" ? "text-ink" : tone(p.money.net)}`}>{net(p.money.net)}</span></p>
               <p class="mt-0.5 truncate text-[14px] text-muted">I guessed: {p.data.guess!.text}</p>
-              <p class="mt-0.5 truncate text-[15px] font-semibold">{p.data.outcome?.text ?? "No result yet."}</p>
+              <p class="mt-0.5 truncate text-[15px] font-semibold">{p.data.outcome?.text ?? "Waiting on numbers."}</p>
             </div>
           </li>
         ))}

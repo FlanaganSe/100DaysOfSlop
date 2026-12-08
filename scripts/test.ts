@@ -169,6 +169,11 @@ function contentTests() {
       else ok("matching recorded income and costs break even");
       if (!page().includes('property="article:modified_time" content="2026-12-10T15:02:00.000Z"') || !oldCard || !card() || oldCard === card()) bad("an outcome alone updates the page date and share image URL", String(card()));
       else ok("an outcome alone updates the page date and share image URL");
+      const beforeTitleCard = card();
+      writeFileSync(file, original.replace(/^title:.*$/m, 'title: "Yard Sale Map v2"'));
+      const retitled = build();
+      if (retitled.code || !beforeTitleCard || !card() || beforeTitleCard === card()) bad("a title/headline edit busts the share image URL", `${beforeTitleCard} -> ${card()}`);
+      else ok("a title/headline edit busts the share image URL");
     }
   }
   rmSync(root, { recursive: true, force: true });
@@ -275,7 +280,7 @@ async function behave(browser: Browser) {
     await page.goto(BASE + "/");
     const score = (await page.$eval("[data-score]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
     const tally = (await page.$eval("[data-tally]", (e) => e.textContent ?? "")).replace(/\s+/g, " ");
-    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(score) && score.includes("\u2212$88.14") && /\$149 made, \$237\.14 spent, and 67 hours/.test(score) && /4 made money, 6 lost money, 2 have no financial result yet/.test(tally) && tally.includes("\u2212$74.12"), `${score} | ${tally}`);
+    check("the scoreboard counts every day and the running costs", /Day 12 of 100/.test(score) && score.includes("\u2212$88.14") && /\$149 made, \$237\.14 spent, and 67 hours/.test(score) && /4 made money, 6 lost money, 2 waiting on numbers/.test(tally) && tally.includes("\u2212$74.12"), `${score} | ${tally}`);
     const tiles = await page.$$eval("[data-board] a[data-tile]", (els) => els.filter((e) => e.checkVisibility()).map((e) => `${e.getAttribute("data-tile")} ${e.getAttribute("href")} ${e.getBoundingClientRect().height}`));
     const squares = await page.$$eval("[data-board] ol ol > li", (els) => els.filter((e) => e.checkVisibility()).length);
     check("the board has 100 squares and a tile linking to each of the 12 days", squares === 100 && tiles.length === 12 && tiles[11]!.startsWith("12 /projects/012-invoice-nag/") && tiles.every((t) => Number(t.split(" ")[2]) >= 24), `${squares} squares; ${tiles.join(" | ")}`);
@@ -284,7 +289,12 @@ async function behave(browser: Browser) {
 
     await page.goto(BASE + "/projects/009-yard-sale-map/");
     const map = await page.locator("main").innerText();
-    check("usage can be reported before any money is recorded", map.includes("9, and most were me.") && map.includes("No income or costs recorded.") && !map.includes("$0 made"), map);
+    check("usage can be reported before any money is recorded", map.includes("9, and most were me.") && map.includes("Nothing in or out yet.") && !map.includes("$0 made"), map);
+
+    await page.goto(BASE + "/projects/010-portwho/");
+    const portwho = await page.locator("main").innerText();
+    const hasFacade = (await page.locator("[data-yt-facade]").count()) === 1;
+    check("day page renders pitchedBy credit and zero-bloat YouTube facade", portwho.includes("Pitched by u/portwatcher") && hasFacade, `facade=${hasFacade}`);
 
     await page.goto(BASE + DAY);
     await fakeClipboard(page, true);
@@ -311,18 +321,25 @@ async function behave(browser: Browser) {
     const picked = await page.waitForFunction(() => String(getSelection()) !== "", null, { timeout: 2000 }).then(() => page.evaluate(() => String(getSelection())), () => "");
     check("the Copy button selects the address when copying is blocked", picked === "100daysofslop.com/12", `selected=${picked}`);
 
-    // Short addresses, as Cloudflare serves them.
-    const hop = async (from: string) => (await fetch(BASE + from, { redirect: "manual" })).headers.get("location");
-    const [n, today] = [await hop("/12"), await hop("/today")];
-    check("short addresses /12 and /today reach the day", n === DAY && today === DAY, `/12 -> ${n}, /today -> ${today}`);
+    // Short addresses, as Cloudflare serves them: permanent 301 for /12, non-cached 302 for /today.
+    const [r12, rToday, rLlms, rMd] = await Promise.all([
+      fetch(BASE + "/12", { redirect: "manual" }),
+      fetch(BASE + "/today", { redirect: "manual" }),
+      fetch(BASE + "/llms.txt"),
+      fetch(BASE + "/projects/012-invoice-nag.md"),
+    ]);
+    check("short addresses /12 (301) and /today (302, no-store) reach the day", r12.status === 301 && r12.headers.get("location") === DAY && rToday.status === 302 && rToday.headers.get("location") === DAY && /no-store/i.test(rToday.headers.get("cache-control") ?? ""), `/12 ${r12.status}->${r12.headers.get("location")}, /today ${rToday.status}->${rToday.headers.get("location")} cc=${rToday.headers.get("cache-control")}`);
+    check("llms.txt and per-day Markdown twin load with noindex", rLlms.status === 200 && rLlms.headers.get("x-robots-tag") === "noindex" && rMd.status === 200 && rMd.headers.get("x-robots-tag") === "noindex" && (await rMd.text()).includes("# Day 12:"), `llms=${rLlms.status}/${rLlms.headers.get("x-robots-tag")} md=${rMd.status}/${rMd.headers.get("x-robots-tag")}`);
 
     // An update has its own page, its own share picture, and the day page links to it.
     await page.goto(BASE + DAY + "2026-12-13-follow-up/");
     const og = await page.getAttribute('meta[property="og:image"]', "content");
     const title = await page.title();
     const description = await page.getAttribute('meta[name="description"]', "content");
-    const article = await page.locator('script[type="application/ld+json"]').first().evaluate((s) => JSON.parse(s.textContent!));
-    check("the update preview names the new event and identifies the original photo", Boolean(description?.includes(article.headline) && article.description === description && new URL(article.image).pathname.startsWith("/_astro/") && article.image !== og), String(description));
+    const ld = await page.locator('script[type="application/ld+json"]').first().evaluate((s) => JSON.parse(s.textContent!));
+    const article = ld["@graph"] ? ld["@graph"][0] : ld;
+    const imgs: string[] = Array.isArray(article.image) ? article.image : [article.image];
+    check("the update preview names the new event and identifies clean cover photos", Boolean(description?.includes(article.headline) && article.description === description && imgs.length === 3 && imgs.every((u) => new URL(u).pathname.startsWith("/_astro/") && u !== og)), String(description));
     check("an update has its own title and share picture", /client paid on email four/i.test(title) && /012-invoice-nag--2026-12-13-follow-up\.jpg\?v=/.test(og ?? ""), `${title} ${og}`);
     const img = await fetch(BASE + new URL(og ?? "", BASE).pathname + new URL(og ?? "", BASE).search);
     check("a versioned share picture address still loads", img.status === 200 && img.headers.get("content-type") === "image/jpeg", `status ${img.status}`);
@@ -365,9 +382,9 @@ async function browserTests() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const [state, env, paths] of [
-      ["real", {}, ["/", "/about/", "/nope/"]],
+      ["real", {}, ["/", "/about/", "/pitch/", "/nope/"]],
       ["day-one", { CONTENT_DIR: dayOne(), ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/001-menu-fix/"]],
-      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-invoice-nag/", "/projects/011-bagel-vase/", "/projects/010-portwho/", "/projects/009-yard-sale-map/", "/projects/008-tape-deck/", "/projects/012-invoice-nag/2026-12-13-follow-up/", "/updates/", "/about/"]],
+      ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-invoice-nag/", "/projects/011-bagel-vase/", "/projects/010-portwho/", "/projects/009-yard-sale-map/", "/projects/008-tape-deck/", "/projects/012-invoice-nag/2026-12-13-follow-up/", "/updates/", "/about/", "/pitch/"]],
     ] as const) {
       console.log(`Built site, ${state} content:`);
       const b = run("pnpm", ["build"], env);
@@ -386,7 +403,7 @@ async function browserTests() {
           const day = data.projects.find((p: { day: number }) => p.day === 1);
           if (!page.includes(`rel="canonical" href="${data.url.replace(/\/$/, "")}${first}"`) || !feed.includes(first) || !sitemap.includes(first) ||
               page.includes('data-umami-event="product"') !== linked || feed.includes(product) !== linked ||
-              (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("No public product link yet.")))
+              (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("Still in progress — link coming soon.")))
             bad(`${state}: a day can have a public story before its product, at the same address after release`, first);
           else ok(`${state}: correct product link, hours, feed and canonical story address`);
         }

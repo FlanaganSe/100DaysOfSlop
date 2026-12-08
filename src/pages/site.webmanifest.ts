@@ -3,10 +3,10 @@ export const GET = () =>
   new Response(
     JSON.stringify({
       name: SITE.name,
-      short_name: "Slop",
+      short_name: "100 Days",
       start_url: "/",
       display: "browser",
-      background_color: "#ffffff",
+      background_color: "#faf8f3",
       theme_color: "#111318",
       icons: [
         { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },

@@ -64,6 +64,6 @@ Sign-ups come from the form in the dark block at the foot of every page.
 
 ## After day 1 is live
 
-Submit `https://100daysofslop.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
-Both need you to prove you own the domain; choose the DNS method and Cloudflare can add the record
-for you.
+- Submit `https://100daysofslop.com/sitemap.xml` (or inspect Day 1's canonical URL directly) in Google Search Console and Bing Webmaster Tools.
+- **Cloudflare Dashboard → AI Crawl Control:** Verify `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, and `Googlebot` are allowed (not blocked by Cloudflare's default AI-blocking rule on newer zones).
+- **Optional trailing-slash 301 polish:** Cloudflare Static Assets' built-in `force-trailing-slash` emits `307`. Adding one Cloudflare Single Redirect Rule (`301` appending `/` to extensionless non-slash paths) consolidates external non-slash backlinks permanently.

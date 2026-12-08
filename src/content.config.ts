@@ -28,9 +28,13 @@ const projects = defineCollection({
       // What the link does, as a button: "Install the extension", "See the Etsy listing".
       action: z.string().min(4).max(32).optional(),
       // The search and share title when the name alone says nothing: "I tried selling a 3D-printed vase on Etsy".
-      headline: z.string().min(20).max(56).optional(),
+      headline: z.string().min(20).max(64).optional(),
       // Unpaid hours on this project so far, including work after its numbered day.
       hours: z.number().positive().optional(),
+      // Optional YouTube episode URL or 11-character ID. Rendered via a click-to-load facade with zero page-load bloat.
+      video: z.string().min(11).max(160).optional(),
+      // Optional credit when a reader pitched this project idea.
+      pitchedBy: z.strictObject({ name: z.string().min(2).max(40), url: z.url().optional() }).optional(),
       // Where people talked about it or where the code is: the Reddit thread, the video, the repo.
       links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
       // What I expected, written before it went out, and when I wrote it. Stays on the page for good.

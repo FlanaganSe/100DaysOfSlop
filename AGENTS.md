@@ -30,7 +30,13 @@ Set `url: null` if there isn’t a public product link. Show the concrete step y
 When there is a link, replace null with it and add a dated update to the same project. Only set `action` with a link.
 `hours` is the cumulative unpaid time on the project, not a one-day limit.
 
-Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name. Where the thing has a footer or a listing, put “Day N of 100 Days of Slop” on it with a link to its page here: it is how someone who finds the product finds the series.
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name. Optional frontmatter fields: `video` (YouTube episode link or ID, rendered as a zero-bloat click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built).
+
+## Hosting & SEO strategy across 100 projects
+
+- **Free, zero-login interactive utilities** (calculators, formatters, generators) can live directly on root subpaths (`src/pages/tools/<slug>.astro` → `100daysofslop.com/tools/<slug>/`) so organic backlinks compound `100daysofslop.com` directly and bypass AI Overviews' zero-click drop.
+- **Thin throwaway experiments or separate commercial brands** go on separate domains so thin shells never drag down `100daysofslop.com`'s site-wide quality. Put a visible branded attribution badge ("Day N of 100 Days of Slop") linking to `https://100daysofslop.com/projects/NNN-slug/` (branded anchor only—never commercial keywords; use `rel="nofollow"` if sitewide footer, or a normal follow link on the project's homepage/about page).
+- **Skip `dayN.100daysofslop.com` subdomains for SEO:** they split link equity without isolating site-wide quality risk.
 
 Number the project by the day’s main start, not when it goes on sale. A running print or an app in review counts.
 `publishedAt` dates the write-up. Don’t backdate it or promise an exact time for the next one.
@@ -65,8 +71,9 @@ Record the new total each time you look; never edit an old reading.
 
 ## Addresses and data
 
-- `/19` and `/today` redirect to the day's page (written to `dist/_redirects` at build time).
-- `/data.json` holds every project, ledger entry, reading and update. Bookkeeping refs are left out. `daysStarted` counts published project write-ups; `daysShipped` is the legacy name for that same count. `updatedAt` is the latest recorded activity, or null if there is none.
+- `/19` (301 permanent) and `/today` (302, `Cache-Control: no-store`) redirect to the day's page (written to `dist/_redirects` at build time).
+- `/pitch/` invites readers to pitch future days via Reddit, X, or email.
+- `/data.json`, `/llms.txt`, and `/projects/<folder>.md` expose machine-readable data and Markdown twins for scripts and coding agents (all carry `X-Robots-Tag: noindex`). Bookkeeping refs are left out. `daysStarted` counts published project write-ups; `daysShipped` is the legacy name for that same count. `updatedAt` is the latest recorded activity, or null if there is none.
 - `/updates/` lists every update, newest first.
 - The feed carries the newest 30 items in full; it is what the email service sends.
 

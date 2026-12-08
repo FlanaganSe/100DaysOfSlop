@@ -1,24 +1,62 @@
 ---
-import { Picture } from "astro:assets";
-import sean from "../assets/sean.png";
+import { getImage, Picture } from "astro:assets";
+import sean from "../assets/sean.jpg";
 import Base from "../layouts/Base.astro";
+import Follow from "../components/Follow.astro";
+import Icon from "../components/Icon.astro";
 import Ledger from "../components/Ledger.astro";
 import { loadOverhead, net, tone } from "../lib/data";
-import { projectRules, SITE } from "../lib/site";
-const url = new URL("/about/", Astro.site);
+import { entityIds, personEntity, projectRules, SITE } from "../lib/site";
+
+const url = new URL("/about/", Astro.site).href;
 const overhead = await loadOverhead();
-const feed = new URL("/rss.xml", Astro.site).href;
-const jsonLd = [{ "@context": "https://schema.org", "@type": "AboutPage", url, name: `About ${SITE.name}`, mainEntity: { "@type": "Person", name: SITE.author, url, sameAs: [SITE.accounts[0].url, SITE.accounts[1].url, "https://github.com/FlanaganSe"] } }];
+const ids = entityIds(Astro.site);
+const portrait = await getImage({ src: sean, width: 400, format: "jpg" });
+const portraitUrl = new URL(portrait.src, Astro.site).href;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": url,
+        url,
+        name: `About ${SITE.author} and ${SITE.name}`,
+        mainEntity: personEntity(Astro.site, portraitUrl),
+        isPartOf: { "@id": ids.website },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE.name, item: new URL("/", Astro.site).href },
+          { "@type": "ListItem", position: 2, name: "About & rules", item: url },
+        ],
+      },
+    ],
+  },
+];
 const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
-<Base title={`The rules | ${SITE.name}`} description="What counts as a day of 100 Days of Slop, how I keep score, and why I’m doing this in the first place." jsonLd={jsonLd}>
+<Base
+  title={`About & Rules — ${SITE.author} | ${SITE.name}`}
+  description="Who is behind 100 Days of Slop, the four rules of the challenge, why it’s called slop, and what the whole setup costs."
+  image={{ path: "/og/about.jpg?v=1", alt: `About ${SITE.name} by ${SITE.author}.` }}
+  jsonLd={jsonLd}
+>
   <article class="wrap pt-8 md:pt-14">
     <div class="mx-auto flex max-w-[760px] flex-col gap-10">
       <div>
-        <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[88, 176]} sizes="88px" loading="eager" class="mb-5 size-[72px] rounded-full object-cover md:size-[88px]" />
+        <div class="mb-6 flex items-center gap-4">
+          <Picture src={sean} alt="Sean Flanagan in Austin" formats={["avif", "webp"]} widths={[96, 192]} sizes="96px" loading="eager" class="size-20 rounded-full border border-ink/15 object-cover md:size-24" />
+          <div>
+            <p class="text-[18px] font-bold">{SITE.author}</p>
+            <p class="text-[15px] text-muted">Software engineer in {SITE.location} · <a href={SITE.company.url} rel="noopener" class={a}>{SITE.company.name}</a></p>
+          </div>
+        </div>
         <h1 class="display text-[36px] md:text-[56px]">{SITE.tagline}</h1>
-        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}, a software engineer in Austin. I’m starting one project a day for 100 days to see which ones somebody actually wants.</p>
-        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">It might be an app, something you can hold, or me doing a job for someone. I say who I think might pay, even if it’s free to try.</p>
+        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">For 100 days I’m starting one new business project a day and putting the real numbers in public: what I tried, what I guessed would happen, what it cost, and whether anybody cared.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">I know a 100-day challenge sounds a little cheesy, and I’m not pretending I’m a genius founder (or even the best programmer—if something breaks in public, at least it’s funny). AI made building fast enough that the usual excuses don’t hold anymore. Now I want to find out which ideas actually survive contact with strangers, why the winners work, and why the flops faceplant.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">Some days will be apps or small free tools, some will be physical things you can hold, and some will be services. Got something weird or useful I should try? <a href="/pitch/" class={a}>Pitch me a day</a>.</p>
       </div>
 
       <section aria-labelledby="rules">
@@ -38,20 +76,28 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
 
       <section aria-labelledby="why">
         <h2 id="why" class="display text-[26px] md:text-[32px]">Why “slop”</h2>
-        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call things made too quickly with AI. I’m using AI and I’m in a hurry, so fair enough. I’d still like to make something worth keeping.</p>
+        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call things built too quickly with AI—and honestly, a lot of it is. I’m using AI heavily to code and move fast, while writing every guess, story, and verdict myself. The fun part is finding out whether speed can still produce something worth keeping, or whether the internet is right.</p>
       </section>
 
-      <section id="day-0" class="scroll-mt-4 bg-surface p-5 md:p-6" aria-labelledby="day-0-h">
-        <h2 id="day-0-h" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[15px] font-medium"><span>Day 0: setup costs</span><span class={`num text-[20px] ${overhead.net ? tone(overhead.net) : "text-ink"}`}>{net(overhead.net)}</span></h2>
-        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Costs that aren’t tied to one day. They count in the total on the front page." : "The domain, the tools and the AI bills. No costs recorded yet."}</p>
+      <section id="day-0" class="receipt scroll-mt-4 p-5 md:p-6" aria-labelledby="day-0-h">
+        <h2 id="day-0-h" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[15px] font-medium"><span>Day 0: setup costs{" "}</span><span class={`num text-[20px] ${overhead.net ? tone(overhead.net) : "text-ink"}`}>{net(overhead.net)}</span></h2>
+        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Shared costs that don’t belong to one project. They count in the total on the front page." : "Domain, tools, and shared costs. Nothing spent yet."}</p>
         <Ledger money={overhead} />
-        <p class="mt-3 text-[15px] leading-[1.5] text-muted">Fees count as costs. I count ad income once it’s final, not again when it pays out.</p>
+        <p class="mt-3 text-[14px] leading-[1.5] text-muted">Platform fees come out of each project’s total, and my own hours are unpaid.</p>
       </section>
 
       <section class="border-t border-rule pt-7" aria-labelledby="follow-h">
         <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
-        <p class="mt-3.5 mb-3.5 text-[17px] leading-[1.65] md:text-[18px]">{SITE.newsletter ? "There’s one email on Sundays. I also post each one on X, YouTube and Reddit when it goes out." : "I post each one on X, YouTube and Reddit when it goes out."}</p>
-        <p class="mt-5 text-[15px] leading-[1.6] text-muted">For a feed reader, use <a href="/rss.xml" class={a}>{feed.replace("https://", "")}</a>. You can <a href="/data.json" class={a}>view the project data (JSON)</a>, and <a href={SITE.repo} rel="noopener" class={a}>the code for this site</a> is public.</p>
+        <p class="mt-3 mb-5 text-[17px] leading-[1.6] md:text-[18px]">One short recap on Sundays with what I started, what it cost, and which guesses I got wrong. Daily clips and threads go up on X, YouTube, and Reddit.</p>
+        <Follow cta="Sign up" idPrefix="about" />
+        <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted">
+          <a href="/pitch/" class={a}>Pitch an idea<Icon name="arrow-right" size={14} class="ml-1 inline" /></a>
+          <a href="/data.json" class={a}>Open data (JSON)</a>
+          <a href={SITE.repo} rel="noopener" class={a}>Source code</a>
+          <a href={SITE.personalSite} rel="noopener me" class={a}>flanagansean.com</a>
+          <a href={SITE.linkedin} rel="noopener me" class={a}>LinkedIn</a>
+          <a href={`mailto:${SITE.email}`} class={a}>{SITE.email}</a>
+        </p>
       </section>
     </div>
   </article>

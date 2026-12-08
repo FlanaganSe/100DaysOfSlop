@@ -12,8 +12,8 @@ const shortLinks = {
     "astro:build:done": ({ dir }: { dir: URL }) => {
       const out = fileURLToPath(dir);
       let ids: string[] = [];
-      try { ids = readdirSync(out + "projects").filter((f) => /^\d{3}-/.test(f)).sort(); } catch {}
-      const lines = ids.flatMap((id) => { const n = Number(id.slice(0, 3)); return [`/${n} /projects/${id}/ 302`, `/${n}/ /projects/${id}/ 302`]; });
+      try { ids = readdirSync(out + "projects", { withFileTypes: true }).filter((e) => e.isDirectory() && /^\d{3}-/.test(e.name)).map((e) => e.name).sort(); } catch {}
+      const lines = ids.flatMap((id) => { const n = Number(id.slice(0, 3)); return [`/${n} /projects/${id}/ 301`, `/${n}/ /projects/${id}/ 301`]; });
       const last = ids.at(-1);
       if (last) lines.push(`/today /projects/${last}/ 302`, `/today/ /projects/${last}/ 302`);
       writeFileSync(out + "_redirects", lines.join("\n") + "\n");

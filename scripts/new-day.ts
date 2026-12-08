@@ -27,6 +27,9 @@ type: "TODO"
 # url: null
 # hours: 0
 # guess: { text: "TODO what I think will happen", at: "TODO actual time I wrote this guess, with timezone" }
+# Optional: YouTube episode link or ID, and credit if a reader pitched the idea.
+# video: "https://www.youtube.com/watch?v=..."
+# pitchedBy: { name: "u/handle", url: "https://..." }
 draft: true
 ---
 

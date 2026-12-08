@@ -1,8 +1,8 @@
 ---
 // All 100 days as a board of ten rows. On a wide screen a published day is a tile with its photo, name and
 // what was left after costs, and it links to the day. Photos show for the row in play and the one before it;
-// older rows fold to one line each, so the board is about the same height on day 12 and day 90.
-// On smaller screens, unopened days are numbers and published days are result marks. Story links stay full size.
+// older rows fold to one line each, so the board stays balanced all run.
+// The dashed "Up next" square invites readers to pitch an idea for a future day.
 import { Picture } from "astro:assets";
 import Icon from "./Icon.astro";
 import { loadOverhead, loadProjects, net, pad, path, result, said, sign, tint, tone } from "../lib/data";
@@ -23,10 +23,10 @@ const tally = [
   [count("profit"), "made money"],
   [count("loss"), "lost money"],
   [count("even"), "broke even"],
-  [count("waiting"), count("waiting") === 1 ? "has no financial result yet" : "have no financial result yet"],
+  [count("waiting"), "waiting on numbers"],
 ].filter(([c]) => c).map(([c, t]) => `${c} ${t}`).join(", ");
 const cell = "rounded-[4px]";
-const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-muted`;
+const empty = `${cell} flex border border-rule bg-card/60 px-3 font-mono text-[13px] text-muted`;
 ---
 <section class="wrap pb-6" aria-label={n ? `The ${SITE.totalDays} days` : `The ${SITE.totalDays} days. Day 1 is next.`} data-board>
   <header class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -35,48 +35,61 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
       <a href={path(latestProject)} class="link"><span>Read day {latest}: {latestProject.data.headline ?? latestProject.data.title}</span><Icon name="arrow-right" size={15} class="shrink-0" /></a>
     ) : <a href="#follow" class="link">Follow from the start<Icon name="arrow-right" size={15} /></a>}
   </header>
-  <ol class="flex flex-col gap-1 max-xl:hidden" aria-hidden={!n || undefined}>
-    {rows.map((days, r) => (
-      <li aria-hidden={days.every((d) => !byDay.has(d)) || undefined}><ol class="grid grid-cols-10 items-start gap-2">
-        {days.map((d) => {
-          const p = byDay.get(d);
-          if (p) {
-            const res = result(p);
-            const money = res === "waiting" ? "text-ink" : tone(p.money.net);
-            return tall(r) ? (
-              <li><a href={path(p)} class={`${cell} flex h-[164px] flex-col overflow-hidden border-2 hover:border-blue ${tint[res]} ${d === latest ? "border-ink" : "border-transparent"}`} data-tile={d}>
-                <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[140, 280]} sizes="124px" loading="lazy" class="h-[58px] w-full shrink-0 border-b border-ink/10 object-cover object-top" />
-                <span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-1.5 pb-2">
-                  <span>
-                    <span class="flex items-center justify-between text-[13px]"><span class="font-mono text-muted"><span class="sr-only">Day </span>{pad(d)}</span>{d === latest ? <span class="font-semibold">latest</span> : res === "waiting" && <span class="text-muted">waiting</span>}</span>
-                    <span class="mt-0.5 line-clamp-2 text-[15px] leading-[1.2] font-semibold">{p.data.title}</span>
+  <ol class="flex flex-col gap-1 max-xl:hidden">
+    {rows.map((days, r) => {
+      const hasInteractive = days.some((d) => byDay.has(d) || d === next);
+      const isTall = tall(r);
+      return (
+        <li aria-hidden={!hasInteractive || undefined}><ol class="grid grid-cols-10 items-stretch gap-2">
+          {days.map((d) => {
+            const p = byDay.get(d);
+            if (p) {
+              const res = result(p);
+              const money = res === "waiting" ? "text-ink" : tone(p.money.net);
+              return isTall ? (
+                <li><a href={path(p)} class={`${cell} flex h-[164px] flex-col overflow-hidden border-2 transition-colors hover:border-blue ${tint[res]} ${d === latest ? "border-ink" : "border-transparent"}`} data-tile={d}>
+                  <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[140, 280]} sizes="124px" loading="lazy" class="h-[58px] w-full shrink-0 border-b border-ink/10 object-cover object-top" />
+                  <span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-1.5 pb-2">
+                    <span>
+                      <span class="flex items-center justify-between text-[13px]"><span class="font-mono text-muted"><span class="sr-only">Day </span>{pad(d)}</span>{d === latest ? <span class="font-semibold">latest</span> : res === "waiting" && <span class="text-muted">waiting</span>}</span>
+                      <span class="mt-0.5 line-clamp-2 text-[15px] leading-[1.2] font-semibold">{p.data.title}</span>
+                    </span>
+                    <span class={`num text-[15px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
                   </span>
-                  <span class={`num text-[15px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
-                </span>
-              </a></li>
-            ) : (
-              <li><a href={path(p)} title={p.data.title} class={`${cell} flex h-8 items-center justify-between gap-1 overflow-hidden px-2.5 hover:outline hover:outline-2 hover:outline-blue ${tint[res]}`} data-tile={d}>
-                <span class="font-mono text-[13px] text-muted"><span class="sr-only">Day </span>{pad(d)}<span class="sr-only">, {p.data.title}, </span></span>
-                <span class={`num text-[13px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
-              </a></li>
+                </a></li>
+              ) : (
+                <li><a href={path(p)} title={p.data.title} class={`${cell} flex h-8 items-center justify-between gap-1 overflow-hidden px-2.5 hover:outline hover:outline-2 hover:outline-blue ${tint[res]}`} data-tile={d}>
+                  <span class="font-mono text-[13px] text-muted"><span class="sr-only">Day </span>{pad(d)}<span class="sr-only">, {p.data.title}, </span></span>
+                  <span class={`num text-[13px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
+                </a></li>
+              );
+            }
+            if (d === next) return (
+              <li>
+                <a href="/pitch/" class={`${cell} group flex justify-between border-[1.5px] border-dashed border-ink bg-mark/40 transition-colors hover:border-blue hover:bg-mark/70 ${isTall ? "h-[164px] flex-col px-3 py-2.5" : "h-8 items-center gap-1 px-2.5"}`}>
+                  <span class="font-mono text-[13px]">{pad(d)}</span>
+                  {isTall ? (
+                    <span class="flex flex-col gap-0.5">
+                      <span class="text-[13px] font-semibold">Up next</span>
+                      <span class="text-[12px] font-medium text-blue group-hover:underline">Pitch an idea →</span>
+                    </span>
+                  ) : (
+                    <span class="text-[12px] font-semibold">Up next</span>
+                  )}
+                </a>
+              </li>
             );
-          }
-          if (d === next) return (
-            <li aria-hidden="true" class={`${cell} flex justify-between border-[1.5px] border-dashed border-ink bg-mark/30 ${tall(r) ? "h-[164px] flex-col px-3 py-2" : "h-8 items-center gap-1 px-2.5"}`}>
-              <span class="font-mono text-[13px]">{pad(d)}</span>
-              <span class="text-[13px] font-medium">Up next</span>
-            </li>
-          );
-          return <li aria-hidden="true" class={`${empty} h-8 items-center`}>{pad(d)}</li>;
-        })}
-      </ol></li>
-    ))}
+            return <li aria-hidden="true" class={`${empty} ${isTall ? "h-[164px] items-start border-dashed bg-paper/70 pt-2.5" : "h-8 items-center"}`}>{pad(d)}</li>;
+          })}
+        </ol></li>
+      );
+    })}
   </ol>
 
   <div class="grid grid-cols-10 gap-x-1 gap-y-[3px] xl:hidden" role="img" aria-label={n ? `${n} of ${SITE.totalDays} projects started: ${tally}.` : `The ${SITE.totalDays} days. Day 1 is next.`}>
     {rows.flat().map((d) => {
       const p = byDay.get(d);
-      if (!p) return <span class={`grid h-[30px] place-items-center rounded-[3px] font-mono text-[12px] ${d === next ? "border-[1.5px] border-dashed border-ink bg-mark/30 font-medium" : "border border-rule text-muted"}`}>{d}</span>;
+      if (!p) return <span class={`grid h-[30px] place-items-center rounded-[3px] font-mono text-[12px] ${d === next ? "border-[1.5px] border-dashed border-ink bg-mark/40 font-medium" : "border border-rule bg-card/70 text-muted"}`}>{d}</span>;
       const res = result(p);
       return <span class={`flex h-[30px] items-center justify-center rounded-[3px] font-mono text-[17px] font-medium ${tint[res]} ${res === "waiting" ? "text-ink" : tone(p.money.net)} ${d === latest ? "border-2 border-ink" : ""}`}>{sign[res]}</span>;
     })}
@@ -85,9 +98,9 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
   {n > 0 && (
     <div class="mt-2.5 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 text-[14px] leading-[1.45] text-muted md:text-[15px]">
       <p data-tally>
-        <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? no financial result yet. The solid outline marks the latest day.{next > 0 && " The dashed one is next."} </span>
+        <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? waiting on numbers. Solid outline = latest.{next > 0 && " Dashed = up next."} </span>
         <span class="max-xl:hidden">{tally}. </span>
-        {overhead.entries.length > 0 && <span class="max-xl:hidden"><a href="/about/#day-0" class="underline underline-offset-4 hover:text-ink">Day 0</a>, what it costs to run this at all, is {net(overhead.net)}.</span>}
+        {overhead.entries.length > 0 && <span class="max-xl:hidden"><a href="/about/#day-0" class="underline underline-offset-4 hover:text-ink">Setup costs</a> (Day 0): {net(overhead.net)}.</span>}
       </p>
       <a href="/projects/" class="link max-xl:hidden md:text-[15px]">{n === 1 ? "The list of days" : `All ${n} days, sortable`}<Icon name="arrow-right" size={15} /></a>
     </div>

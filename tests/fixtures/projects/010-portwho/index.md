@@ -6,6 +6,8 @@ publishedAt: 2026-12-10T20:10:00.000Z
 url: https://example.com/portwho
 action: "Install it"
 hours: 4
+video: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+pitchedBy: { name: "u/portwatcher", url: "https://www.reddit.com/r/100daysofslop/" }
 cover:
   src: ./cover.jpg
   alt: "A sample picture standing in for Portwho"

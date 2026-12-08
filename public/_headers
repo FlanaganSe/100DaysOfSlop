@@ -7,8 +7,23 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# The numbers as a file are for people and tools to read, not a page to rank in search.
+# /today changes whenever a new day launches, so never cache its redirect.
+/today
+  Cache-Control: no-store
+
+/today/
+  Cache-Control: no-store
+
+# Machine-readable endpoints are for people, scripts, and coding agents—never duplicate pages in Google Search.
 /data.json
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+
+/projects/*.md
   X-Robots-Tag: noindex
   Access-Control-Allow-Origin: *
 

@@ -3,19 +3,20 @@
 /* Every colour and font on the site. Change the look here, not page by page. */
 @theme {
   --color-ink: #111318;
-  --color-paper: #ffffff;
-  --color-blue: #243fa9;
-  --color-muted: #5c6470;
-  --color-rule: #dfe2dd;
-  --color-surface: #f3f4f1;
-  --color-profit: #0f6b45;
+  --color-paper: #faf8f3;
+  --color-card: #ffffff;
+  --color-blue: #203da6;
+  --color-muted: #565d67;
+  --color-rule: #dfddd4;
+  --color-surface: #f0eee6;
+  --color-profit: #0d6842;
   --color-loss: #b5341f;
-  --color-profit-tint: #e2f2e9;
-  --color-loss-tint: #fbe8e3;
+  --color-profit-tint: #dff1e7;
+  --color-loss-tint: #fbe6e0;
   /* The one highlight: the yellow marker behind a few words and on the sign-up button. */
   --color-mark: #ffe14d;
   /* Body text on the dark block. */
-  --color-on-ink: #c9ced6;
+  --color-on-ink: #cfd4dc;
   --font-sans: var(--font-bricolage);
   --font-mono: var(--font-dm-mono);
 }
@@ -36,10 +37,11 @@
   .label-sm { @apply text-[14px] font-medium; }
   .display { @apply leading-[1.04] font-extrabold tracking-[-0.035em] text-balance; }
   .num { @apply font-mono font-medium tracking-[-0.04em] whitespace-nowrap; }
-  .btn { @apply inline-flex h-[48px] items-center justify-center gap-2 rounded-[6px] bg-ink px-5 text-[16px] font-semibold text-white hover:bg-blue md:text-[17px]; }
-  .btn-mark { @apply inline-flex h-[40px] shrink-0 items-center justify-center gap-2 rounded-[4px] bg-mark px-4 text-[16px] font-bold text-ink hover:bg-white; }
+  .btn { @apply inline-flex h-[48px] items-center justify-center gap-2 rounded-[6px] bg-ink px-5 text-[16px] font-semibold text-white transition-colors hover:bg-blue md:text-[17px]; }
+  .btn-mark { @apply inline-flex h-[40px] shrink-0 items-center justify-center gap-2 rounded-[4px] bg-mark px-4 text-[16px] font-bold text-ink transition-colors hover:bg-white; }
   .link { @apply inline-flex items-center gap-[5px] text-[16px] font-semibold text-blue underline-offset-4 hover:underline; }
   .mark { @apply inline-block -rotate-1 bg-mark; }
+  .receipt { @apply rounded-[4px] border border-rule bg-card shadow-[0_2px_10px_rgba(17,19,24,0.06)]; }
   .dashes { @apply border-t border-dashed border-ink; }
   .prose p, .prose ul, .prose ol { @apply my-5 text-[17px] leading-[1.6] md:text-[19px]; }
   .prose > :first-child { @apply mt-0; }

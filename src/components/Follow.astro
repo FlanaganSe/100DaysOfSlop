@@ -1,41 +1,55 @@
 ---
-// How a reader keeps up: the Sunday email when SITE.newsletter is set, then the accounts and the feed.
-// Without a newsletter there is no form, only the links.
+// How a reader keeps up: the Sunday email when SITE.newsletter is set, plus the social channels and RSS.
+// Accepts idPrefix so the component can appear multiple times on a page without duplicate HTML IDs.
+import Icon from "./Icon.astro";
 import { SITE } from "../lib/site";
 interface Props {
   /** On the dark block the links are white. */
   dark?: boolean;
   cta?: string;
+  idPrefix?: string;
+  showSocial?: boolean;
 }
-const { dark = false, cta = "Sign up" } = Astro.props;
+const { dark = false, cta = "Sign up", idPrefix = "follow", showSocial = true } = Astro.props;
+const inputId = `${idPrefix}-email`;
 const a = dark
-  ? "inline-flex h-11 items-center rounded-[6px] border border-white/40 px-4 text-[16px] font-semibold text-white hover:border-mark hover:bg-mark hover:text-ink"
-  : "inline-flex h-11 items-center rounded-[6px] border border-ink px-4 text-[16px] font-semibold text-ink hover:bg-ink hover:text-white";
+  ? "inline-flex h-11 items-center gap-2 rounded-[6px] border border-white/35 px-4 text-[15px] font-semibold text-white transition-colors hover:border-mark hover:bg-mark hover:text-ink"
+  : "inline-flex h-11 items-center gap-2 rounded-[6px] border border-ink/25 bg-card px-4 text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white";
+const iconFor = (name: string) => (name === "YouTube" ? "video" : name === "Reddit" ? "message-square" : name === "X" ? "send" : "arrow-up-right");
 ---
 <div class="flex flex-col gap-3">
   {SITE.newsletter && (
     <form action={SITE.newsletter} method="post" hidden data-subscribe class="flex h-14 items-center rounded-[4px] border border-ink bg-white pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue" data-umami-event="subscribe">
-      <label class="sr-only" for="email">Email address</label>
-      <input id="email" name="field_0" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted" />
+      <label class="sr-only" for={inputId}>Email address</label>
+      <input id={inputId} name="field_0" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted" />
       {/* EmailOctopus drops a sign-up that fills this in. People never see it; form-filling bots do. */}
       <input type="text" name="hpc4b27b6e-eb38-11e9-be00-06b4694bee2a" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
       <button class="btn-mark">{cta}</button>
     </form>
-    <p hidden data-subscribe-said role="status" class={`text-[17px] leading-[1.45] font-semibold ${dark ? "text-white" : "text-ink"}`}></p>
+    <p hidden data-subscribe-said role="status" class={`text-[16px] leading-[1.45] font-semibold ${dark ? "text-white" : "text-ink"}`}></p>
   )}
-  <p class={`flex flex-wrap items-center gap-2 text-[15px] ${dark ? "text-on-ink" : "text-muted"}`}>
-    <span class="w-full">{SITE.newsletter ? "Or follow each day on" : "Follow each day on"}</span>
-    {SITE.accounts.map((acc) => <a href={acc.url} rel="noopener me" class={a} data-umami-event="follow" data-umami-event-on={acc.name}>{acc.name}</a>)}
-    <a href="/rss.xml" class={a}>RSS</a>
-  </p>
+  {showSocial && (
+    <p class={`flex flex-wrap items-center gap-2 text-[15px] ${dark ? "text-on-ink" : "text-muted"}`}>
+      <span class="w-full">{SITE.newsletter ? "Or follow each day on" : "Follow each day on"}</span>
+      {SITE.accounts.map((acc) => (
+        <a href={acc.url} rel="noopener me" class={a} data-umami-event="follow" data-umami-event-on={acc.name}>
+          <Icon name={iconFor(acc.name)} size={15} />
+          <span>{acc.name}</span>
+        </a>
+      ))}
+      <a href="/rss.xml" class={a}><Icon name="rss" size={15} /><span>RSS</span></a>
+    </p>
+  )}
 </div>
 <script>
   // EmailOctopus answers a sign-up with JSON, not a page, so the form is sent from here and the answer
   // is shown in its place. Without JavaScript the form stays hidden and the follow links do the job.
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-subscribe]")) {
-    const said = form.parentElement?.querySelector<HTMLElement>("[data-subscribe-said]");
+    if (form.dataset.bound) continue;
+    form.dataset.bound = "1";
+    const said = form.nextElementSibling as HTMLElement | null;
     const button = form.querySelector("button");
-    if (!said || !button) continue;
+    if (!said?.hasAttribute("data-subscribe-said") || !button) continue;
     form.hidden = false;
     form.addEventListener("submit", async (e) => {
       e.preventDefault();

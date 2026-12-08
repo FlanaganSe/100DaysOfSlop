@@ -19,8 +19,8 @@ export async function GET(context: APIContext) {
   const items = (
     await Promise.all(
       projects.map(async (p) => {
-        const balance = p.money.entries.length ? `${net(p.money.net)} after costs so far.` : "No income or costs recorded.";
-        const money = `<p><strong>${balance}</strong> ${p.money.entries.length ? `I’ve recorded ${usd(p.money.earned)} made and ${usd(p.money.spent)} spent. ` : ""}<a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
+        const balance = p.money.entries.length ? `${net(p.money.net)} after costs.` : "Nothing in or out yet.";
+        const money = `<p><strong>${balance}</strong> ${p.money.entries.length ? `${usd(p.money.earned)} made and ${usd(p.money.spent)} spent so far. ` : ""}<a href="${abs(path(p))}">The live page has the current numbers</a>.</p>`;
         const guess = `<p>My guess: ${p.data.guess!.text}<br><strong>So far: ${p.data.outcome?.text ?? "No result yet."}</strong></p>`;
         const link = p.data.url ? `<p><a href="${p.data.url}">${p.data.action ?? "Visit the project"}</a></p>` : "";
         return [
