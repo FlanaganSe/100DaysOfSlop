@@ -8,7 +8,9 @@ interface Props {
   cta?: string;
 }
 const { dark = false, cta = "Sign up" } = Astro.props;
-const a = dark ? "font-semibold text-white underline-offset-4 hover:underline" : "font-semibold text-blue underline-offset-4 hover:underline";
+const a = dark
+  ? "inline-flex h-11 items-center rounded-[6px] border border-white/40 px-4 text-[16px] font-semibold text-white hover:border-mark hover:bg-mark hover:text-ink"
+  : "inline-flex h-11 items-center rounded-[6px] border border-ink px-4 text-[16px] font-semibold text-ink hover:bg-ink hover:text-white";
 ---
 <div class="flex flex-col gap-3">
   {SITE.newsletter && (
@@ -19,8 +21,8 @@ const a = dark ? "font-semibold text-white underline-offset-4 hover:underline" :
       <button class="btn-mark">{cta}</button>
     </form>
   )}
-  <p class={`flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] ${dark ? "text-on-ink" : "text-muted"}`}>
-    <span>{SITE.newsletter ? "Or follow each day on" : "Follow each day on"}</span>
+  <p class={`flex flex-wrap items-center gap-2 text-[15px] ${dark ? "text-on-ink" : "text-muted"}`}>
+    <span class="w-full">{SITE.newsletter ? "Or follow each day on" : "Follow each day on"}</span>
     {SITE.accounts.map((acc) => <a href={acc.url} rel="noopener me" class={a} data-umami-event="follow" data-umami-event-on={acc.name}>{acc.name}</a>)}
     <a href="/rss.xml" class={a}>RSS</a>
   </p>

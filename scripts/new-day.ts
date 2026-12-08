@@ -32,6 +32,7 @@ draft: true
 
 <!-- Who can use it today? Who might pay, and for what? If ads are only planned, say so.
      Who saw it, what did they do, and over what period? Say what you don’t know yet.
+     Put “Day N of 100 Days of Slop” with a link to this page on the thing itself, where it has somewhere to go.
      Before shipping: a real cover, 80 words, and the guess you dated before launch. -->
 `,
 );

@@ -20,13 +20,13 @@ const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, 
 const home = new URL("/", Astro.site).href;
 const rules = [
   launchRule,
-  { name: "I’ll [wrongly] guess the outcome", text: "Before each one goes out I write down what I think will happen." },
+  { name: "I’ll (wrongly) guess the outcome.", text: "Before each one goes out I write down what I think will happen." },
   { name: "I post the money.", text: "Everything I spend and everything it earns, with the fees." },
-  { name: "The flops stay up.", text: "Really hope this doesn’t end up being everything.." },
+  { name: "The flops stay up.", text: "Really hope that doesn’t end up being all of them." },
 ];
 
 const jsonLd = [
-  { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
+  { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: ["100DaysOfSlop", "100daysofslop.com"], url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
 ];
 ---
 <Base title={`${SITE.name}: a new business idea every day, and what each one made`} description={SITE.description} jsonLd={jsonLd}>
@@ -38,23 +38,24 @@ const jsonLd = [
       </h1>
       <p class="mt-5 flex items-center gap-3 md:mt-8 md:gap-4">
         <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
-        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean. Software engineer that’s vibin’ around and building things. Well, if building is the easy part, lets see how things go each day..</span>
+        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean, a software engineer in Austin. AI made building the easy part. I want to see if anything I build can make a dollar (and be good?).</span>
       </p>
     </div>
-    <div class="flex items-center gap-x-4 xl:flex-col xl:items-start xl:gap-2.5" data-score>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 xl:flex-col xl:items-start xl:gap-2.5" data-score>
       <p class="text-[16px] font-semibold max-xl:hidden">{n ? `Day ${latest!.day} of ${SITE.totalDays}` : "Before day 1"}</p>
       <p class={`num text-[44px] leading-none md:text-[64px] xl:text-[76px] ${sum.net ? tone(sum.net) : "text-ink"}`}>{net(sum.net)}</p>
       <p class="text-[14px] leading-[1.4] text-muted md:text-[16px] xl:leading-[1.45]">
         {started ? <>after costs, so far<span class="xl:hidden">, {n ? `day ${latest!.day} of ${SITE.totalDays}` : "before day 1"}</span>. <span class="max-md:hidden">I’ve recorded {usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} I didn’t pay myself for</>}.</span></> : <><span class="xl:hidden">Before day 1. </span>No income or costs recorded yet.</>}
       </p>
-      <p class="text-[16px] leading-[1.45] font-semibold max-xl:hidden">Lets get the overall to end above $0 (hopefully)</p>
+      <p class="text-[15px] leading-[1.45] font-semibold max-xl:w-full md:text-[16px]">Let’s get the total to end above $0 (hopefully)</p>
     </div>
   </section>
 
-  <Board />
+  <div class="flex flex-col" data-top>
+  <div class={latest ? "max-xl:order-2" : undefined}><Board /></div>
 
   {latest ? (
-    <section class="wrap grid items-start gap-x-14 gap-y-6 pt-6 md:pt-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_260px] xl:gap-x-10" aria-labelledby="today">
+    <section class="wrap grid items-start max-xl:pt-0 max-xl:pb-8 gap-x-14 gap-y-6 pt-6 md:pt-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_260px] xl:gap-x-10" aria-labelledby="today">
       <a href={path(latest)} class="block" tabindex="-1" aria-hidden="true">
         <Picture src={latest.data.cover!.src} alt={latest.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 40vw, (min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" class="aspect-[4/3] h-auto w-full rounded-[4px] border border-rule object-cover object-top md:max-lg:aspect-[16/9]" />
       </a>
@@ -90,10 +91,11 @@ const jsonLd = [
             </li>
           ))}
         </ol>
-        <p class="mt-7"><a href="/about/" class="link">All five rules, and why it’s called slop<Icon name="arrow-right" size={15} /></a></p>
+        <p class="mt-7"><a href="/about/" class="link">All the rules, and why it’s called slop<Icon name="arrow-right" size={15} /></a></p>
       </div>
     </section>
   )}
+  </div>
 
   {n > 1 && (
     <section class="wrap pt-10 xl:hidden" aria-labelledby="latest-days">
@@ -127,5 +129,6 @@ const jsonLd = [
 </Base>
 <style is:global>
   /* The dark block sits flush under the grey one when the page ends on it. */
-  main:has(> section.bg-surface:last-child) + #follow { margin-top: 0; }
+  main:has(> section.bg-surface:last-child) + #follow,
+  main:has(> [data-top]:last-child > section.bg-surface:last-child) + #follow { margin-top: 0; }
 </style>

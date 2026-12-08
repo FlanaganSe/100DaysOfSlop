@@ -25,14 +25,14 @@ const heading = p.data.headline ?? p.data.title;
 // The plain picture, 1200 wide: Google asks for a large image that is not mostly text. The share card stays as og:image.
 const photo = await getImage({ src: p.data.cover!.src, width: 1200, format: "jpg" });
 const ogImage = `/og/${p.id}.jpg?v=${p.version}`;
-const shareText = p.data.shareLine ?? `Day ${p.day} of ${SITE.name}: ${p.data.title}${p.money.entries.length ? ` (${net(p.money.net)} after costs so far)` : ""}`;
+const shareText = p.data.shareLine ?? `Day ${p.day} of ${SITE.name}: ${heading}${p.money.entries.length ? ` (${net(p.money.net)} after costs so far)` : ""}`;
 const jsonLd = [
   {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: heading, description: p.data.summary,
     datePublished: p.data.publishedAt.toISOString(), dateModified: p.modifiedAt.toISOString(), mainEntityOfPage: url,
     image: [new URL(photo.src, Astro.site), new URL(ogImage, Astro.site)],
     isPartOf: { "@type": "WebSite", name: SITE.name, url: new URL("/", Astro.site) },
-    author: { "@type": "Person", name: SITE.author, url: about },
+    author: { "@type": "Person", name: SITE.author, url: about, sameAs: [...SITE.accounts.slice(0, 2).map((acc) => acc.url), "https://github.com/FlanaganSe"] },
     publisher: { "@type": "Person", name: SITE.author, url: about },
   },
   {

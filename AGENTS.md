@@ -28,7 +28,7 @@ time it really goes live), run `pnpm build`, and push to `main`. The build refus
 with no cover, no `url` where someone can try it, order it or hire you, no `hours`, no `guess` dated before publishing,
 or a write-up under 80 words.
 
-Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name.
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name. Where the thing has a footer or a listing, put “Day N of 100 Days of Slop” on it with a link to its page here: it is how someone who finds the product finds the series.
 
 A missed day is not skipped: the next thing shipped takes the next number. Never backdate `publishedAt`
 and never promise on the site when the next day goes up.

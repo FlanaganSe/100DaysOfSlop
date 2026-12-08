@@ -1,4 +1,6 @@
 ---
+import { Picture } from "astro:assets";
+import sean from "../assets/sean.png";
 import Base from "../layouts/Base.astro";
 import Ledger from "../components/Ledger.astro";
 import { loadOverhead, net, tone } from "../lib/data";
@@ -8,7 +10,7 @@ const overhead = await loadOverhead();
 const feed = new URL("/rss.xml", Astro.site).href;
 const rules = [
   launchRule,
-  { name: "I’ll [wrongly] guess the outcome", text: "Before each one goes out I write down what I think will happen." },
+  { name: "I’ll (wrongly) guess the outcome.", text: "Before each one goes out I write down what I think will happen." },
   { name: "I post the money.", text: "Everything I spend and everything a day earns, with the date. Fees count as costs. I count ad earnings once they’re final, not again when they’re paid out." },
   { name: "I post the hours too.", text: "I don’t pay myself for them." },
   { name: "The flops stay up.", text: "If something changes later I add a note with the date. I don’t rewrite the page." },
@@ -20,8 +22,9 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
   <article class="wrap pt-8 md:pt-14">
     <div class="mx-auto flex max-w-[760px] flex-col gap-10">
       <div>
+        <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[88, 176]} sizes="88px" loading="eager" class="mb-5 size-[72px] rounded-full object-cover md:size-[88px]" />
         <h1 class="display text-[36px] md:text-[56px]">{SITE.tagline}</h1>
-        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}, a software engineer. I’m trying a new business idea every day for 100 days and posting what each one cost and what it made.</p>
+        <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">I’m {SITE.author}, a software engineer in Austin. I’m trying a new business idea every day for 100 days and posting what each one cost and what it made.</p>
         <p class="mt-5 text-[18px] leading-[1.5] md:text-[20px]">Some will be apps, some will be things you can hold, and some will be me doing a job for someone. A free app with ads counts. If I miss a day, the next launch takes its number.</p>
       </div>
 
@@ -55,7 +58,7 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
       <section class="border-t border-rule pt-7" aria-labelledby="follow-h">
         <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
         <p class="mt-3.5 mb-3.5 text-[17px] leading-[1.65] md:text-[18px]">{SITE.newsletter ? "There’s one email on Sundays. I also post each one on X, YouTube and Reddit when it goes out." : "I post each one on X, YouTube and Reddit when it goes out."}</p>
-        <p class="mt-5 text-[15px] leading-[1.6] text-muted">For a feed reader, use <a href="/rss.xml" class={a}>{feed.replace("https://", "")}</a>. Every number on the site is in <a href="/data.json" class={a}>one file</a>, and <a href={SITE.repo} rel="noopener" class={a}>the code for this site</a> is public.</p>
+        <p class="mt-5 text-[15px] leading-[1.6] text-muted">For a feed reader, use <a href="/rss.xml" class={a}>{feed.replace("https://", "")}</a>. All the numbers on the site are in <a href="/data.json" class={a}>one JSON file</a>, and <a href={SITE.repo} rel="noopener" class={a}>the code for this site</a> is public.</p>
       </section>
     </div>
   </article>
