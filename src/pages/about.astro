@@ -2,7 +2,6 @@
 import { getImage, Picture } from "astro:assets";
 import sean from "../assets/sean.jpg";
 import Base from "../layouts/Base.astro";
-import Follow from "../components/Follow.astro";
 import Icon from "../components/Icon.astro";
 import Ledger from "../components/Ledger.astro";
 import { loadOverhead, net, tone } from "../lib/data";
@@ -54,9 +53,9 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
           </div>
         </div>
         <h1 class="display text-[36px] md:text-[56px]">{SITE.tagline}</h1>
-        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Every day for 100 days I’m putting out something new that tries to make money, then posting what it cost and what it made.</p>
-        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">“Business” is a stretch for something built in a day. Some will be closer to a product, and a few closer to an idea. Each one is a real attempt though, and I’ll keep working on the ones that get somewhere. Some days will be smaller than others, like Christmas.</p>
-        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">Some will be apps or websites. Some will be things off my 3D printer. Some will be me cold calling people, or a new YouTube channel, or an affiliate site. Got one I should try? <a href="/pitch/" class={a}>Pitch it</a>.</p>
+        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Every day I put out something new that tries to make money, then post what it cost and what it made.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">“Business” is a stretch for something built in a day. Each one is a real attempt though, and I’ll keep working on the ones that get somewhere.</p>
+        <p class="mt-4 text-[18px] leading-[1.55] md:text-[20px]">Some will be apps or websites. Some will be things off my 3D printer. Some will be me cold calling people. Got one I should try? <a href="/pitch/" class={a}>Pitch it</a>.</p>
       </div>
 
       <section aria-labelledby="rules">
@@ -76,20 +75,17 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
 
       <section aria-labelledby="why">
         <h2 id="why" class="display text-[26px] md:text-[32px]">Why “slop”</h2>
-        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call anything made fast with AI, and all of this is made fast with AI. Getting something to exist takes one prompt now. I want to see how many of these I can turn into something real.</p>
+        <p class="mt-3.5 text-[17px] leading-[1.65] md:text-[18px]">It’s what people call anything made fast with AI, which this is. I want to see how many I can turn into something real.</p>
       </section>
 
       <section id="day-0" class="receipt scroll-mt-4 p-5 md:p-6" aria-labelledby="day-0-h">
         <h2 id="day-0-h" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[15px] font-medium"><span>Day 0: setup costs{" "}</span><span class={`num text-[20px] ${overhead.net ? tone(overhead.net) : "text-ink"}`}>{net(overhead.net)}</span></h2>
-        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Shared costs that don’t belong to one project. They count in the total on the front page." : "Domain, tools, and shared costs. Nothing spent yet."}</p>
+        <p class="mt-3 mb-3 text-[15px] leading-[1.5] text-muted">{overhead.entries.length ? "Costs that aren’t for one day. They count in the total." : "Domain, tools, and shared costs. Nothing spent yet."}</p>
         <Ledger money={overhead} />
       </section>
 
-      <section class="border-t border-rule pt-7" aria-labelledby="follow-h">
-        <h2 id="follow-h" class="display text-[26px] md:text-[32px]">Following along</h2>
-        <p class="mt-3 mb-5 text-[17px] leading-[1.6] md:text-[18px]">One short email on Sundays: what I started, what it cost, and which guesses I got wrong. I also post on X, YouTube and Reddit.</p>
-        <Follow cta="Sign up" idPrefix="about" />
-        <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted">
+      <section class="border-t border-rule pt-7" aria-label="Links">
+        <p class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted">
           <a href="/pitch/" class={a}>Pitch an idea<Icon name="arrow-right" size={14} class="ml-1 inline" /></a>
           <a href={SITE.repo} rel="noopener" class={a}>Source code</a>
           <a href={SITE.personalSite} rel="noopener me" class={a}>flanagansean.com</a>

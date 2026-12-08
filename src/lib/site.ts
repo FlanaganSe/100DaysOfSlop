@@ -43,19 +43,19 @@ export const SITE = {
 export const projectRules = [
   {
     name: "Something new every day.",
-    text: "It has to be real by the time I post it: a live site, an app sent for review, a print up for sale.",
+    text: "It has to be live by the time I post it.",
   },
   {
     name: "It has to try to make money.",
-    text: "Sales, subscriptions, ads, affiliate links, whatever fits. A few won’t, and I’ll say which.",
+    text: "Sales, ads, subscriptions, whatever fits.",
   },
   {
     name: "I guess first.",
-    text: "I write down what I think will happen before it goes out, so you can watch me be wrong.",
+    text: "So you can watch me be wrong.",
   },
   {
     name: "Everything stays up.",
-    text: "Every dollar in and out, plus my hours. Flops don’t get deleted, and the numbers keep updating.",
+    text: "The money, my hours and the flops.",
   },
 ];
 
