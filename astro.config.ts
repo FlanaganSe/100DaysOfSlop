@@ -28,7 +28,7 @@ export default defineConfig({
   trailingSlash: "always",
   // Astro hashes every inline script and style at build time and writes the policy into each page.
   // static.cloudflareinsights.com is Cloudflare Web Analytics, which Cloudflare adds at the edge.
-  // buttondown.com is where the email form posts when SITE.newsletter is set.
+  // The email form may post to the address in SITE.newsletter, when one is set.
   security: {
     csp: {
       scriptDirective: { resources: ["'self'", "https://static.cloudflareinsights.com", "https://cloud.umami.is"] },
@@ -38,7 +38,7 @@ export default defineConfig({
         "connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is",
         // Videos in a write-up. The no-cookie host sets nothing until the reader presses play.
         "frame-src https://www.youtube-nocookie.com",
-        "form-action 'self' https://buttondown.com",
+        `form-action 'self'${SITE.newsletter ? ` ${new URL(SITE.newsletter).origin}` : ""}`,
         "base-uri 'self'",
         "object-src 'none'",
       ],

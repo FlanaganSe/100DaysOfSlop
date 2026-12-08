@@ -126,7 +126,7 @@ The site is written by one person, in the first person, plainly.
 - After publishing, open the new page and its share image (`dist/og/<folder>.jpg`) and look at them.
 - Dates in content files are ISO with an offset or `Z`. Pages show US Central time.
 - TypeScript stays on 5.9: `astro check` does not support 7 yet.
-- The email form appears when `newsletter` in `src/lib/site.ts` is set to a Buttondown username.
+- The email form appears when `newsletter` in `src/lib/site.ts` is set to the EmailOctopus form address (see `DEPLOY.md`).
   Until then there is no form: the button reads "Follow" and the dark block at the foot of every page shows the three accounts and RSS.
 - Small print is sentence case. No small capital-letter labels anywhere.
 - A cover is cropped to a 124 x 58 tile on the board, from the top. Pick one that still reads at that size.

@@ -9,7 +9,8 @@ export const SITE = {
   author: "Sean Flanagan",
   timeZone: "America/Chicago",
   repo: "https://github.com/FlanaganSe/100DaysOfSlop",
-  // Buttondown username. Leave empty and the site offers the RSS feed instead of an email form.
+  // The address the email sign-up form posts to (the EmailOctopus form address; see DEPLOY.md).
+  // Leave empty and there is no form, only the follow links.
   newsletter: "",
   // Where the daily posts go. Empty ones are left out everywhere.
   accounts: [
