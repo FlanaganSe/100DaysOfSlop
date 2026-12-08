@@ -1,6 +1,6 @@
 # 100 Days of Slop
 
-A new business idea every day for 100 days, each with a page showing my guess, what happened, what it cost and what it made.
+One main project started each day for 100 days. Each gets a page with my guess, what happened, what it cost and what it made.
 Live at https://100daysofslop.com. This repo is the whole site.
 
 It is a static Astro site served from Cloudflare as plain files. There is no database, no server code
@@ -25,16 +25,17 @@ A project folder holds:
 
 Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
 time it really goes live), run `pnpm build`, and push to `main`. The build refuses a published day
-with no cover, no `url` where someone can try it, order it or hire you, no `hours`, no `guess` dated before publishing,
-or a write-up under 80 words.
+with no cover, no `url` field, no positive `hours`, no `guess` dated before publishing, or a write-up under 80 words.
+Set `url: null` if there isn’t a public product link. Show the concrete step you took in the write-up and cover.
+When there is a link, replace null with it and add a dated update to the same project. Only set `action` with a link.
+`hours` is the cumulative unpaid time on the project, not a one-day limit.
 
 Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name. Where the thing has a footer or a listing, put “Day N of 100 Days of Slop” on it with a link to its page here: it is how someone who finds the product finds the series.
 
-A missed day is not skipped: the next thing shipped takes the next number. Never backdate `publishedAt`
-and never promise on the site when the next day goes up.
+Number the project by the day’s main start, not when it goes on sale. A running print or an app in review counts.
+`publishedAt` dates the write-up. Don’t backdate it or promise an exact time for the next one.
 
-Costs that belong to no single day (domain, email tool, AI bills) go in the `000-day-zero` folder:
-`pnpm ledger 000-day-zero spent 10.44 "100daysofslop.com, one year"`. They count in every total. The push deploys it (see `DEPLOY.md`);
+Costs that belong to no single day (domain, email tool, AI bills) go in the `000-day-zero` folder. They count in every total. The push deploys it (see `DEPLOY.md`);
 `gh run watch` follows the deploy. A draft leaves no trace on the site.
 
 Adding a folder is the whole job. The home page, the board of 100 squares, the list of days, the feed,
@@ -46,10 +47,9 @@ of as a loss. Add it, with the time, when you know; keep later news dated. A usa
 ## Record money
 
     pnpm ledger 019-sticker-club spent 11.50 "Stamps and stickers"
-    pnpm ledger 019-sticker-club earned 7 "Two tips" --source stripe --ref ch_123
+    pnpm ledger 019-sticker-club earned 7 "Two tips" --source manual --ref day19-tips-01
 
-`--ref` is the payment or order id; with it the command is safe to run twice. `--at <ISO date>`
-records a past entry.
+`--ref` is a stable, non-sensitive bookkeeping label; with it the command is safe to run twice. The source repo is public: don’t enter customer details or private payment references. `--at <ISO date>` records a past entry.
 
 Record ad income once when the amount is finalized, not as an estimate or again at payout. Amounts are always positive. Record a sale at the full price and the platform's fee as a separate
 `spent` entry. A refund is a `spent` entry with a note that starts "Refund:".
@@ -66,7 +66,7 @@ Record the new total each time you look; never edit an old reading.
 ## Addresses and data
 
 - `/19` and `/today` redirect to the day's page (written to `dist/_redirects` at build time).
-- `/data.json` holds every project, ledger entry, reading and update. Payment refs are left out.
+- `/data.json` holds every project, ledger entry, reading and update. Bookkeeping refs are left out. `daysStarted` counts published project write-ups; `daysShipped` is the legacy name for that same count. `updatedAt` is the latest recorded activity, or null if there is none.
 - `/updates/` lists every update, newest first.
 - The feed carries the newest 30 items in full; it is what the email service sends.
 

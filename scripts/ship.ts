@@ -17,7 +17,8 @@ const m = /^---\n([\s\S]*?)\n---\n/.exec(text) ?? die(`${file} has no front matt
 let front = m[1] as string;
 if (!/^draft:\s*true\s*$/m.test(front)) die(`${project} is not a draft; it is already published`);
 if (/\bTODO\b/.test(front)) die(`${project} still has a TODO in its front matter`);
-if (!/^hours:/m.test(front) || /^hours:\s*0\s*$/m.test(front)) die(`${project}: set "hours" to how long it took`);
+if (!/^hours:/m.test(front) || /^hours:\s*0\s*$/m.test(front)) die(`${project}: set "hours" to the time spent so far`);
+if (!/^url:/m.test(front)) die(`${project}: set "url" to a product link, or null if there is none yet`);
 front = front.replace(/^draft:.*\n?/m, "").replace(/^publishedAt:.*\n?/m, "").trimEnd() + `\npublishedAt: ${new Date().toISOString()}`;
 writeFileSync(file, `---\n${front}\n---\n` + text.slice(m[0].length));
 console.log(`ship: ${project} is published as of now. Run pnpm build, look at the page, then push.`);

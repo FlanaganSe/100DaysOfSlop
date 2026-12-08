@@ -42,12 +42,13 @@ async function load(): Promise<Project[]> {
     .filter((p) => !p.data.draft)
     .map((p) => {
       const day = Number(p.id.slice(0, 3));
-      // A published day has to be a real one: dated, pictured, linked and written up.
+      // A published day documents real work. The write-up can be public before the product is.
       const publishedAt = p.data.publishedAt ?? fail(`${p.id}: no publishedAt. Publish with "pnpm ship ${p.id}", which sets it`);
       if (!p.data.cover) fail(`${p.id}: a published day needs a cover photo or screenshot (cover.jpg beside index.md)`);
       else if (p.data.cover.src.width < 1200) fail(`${p.id}: the cover is ${p.data.cover.src.width}px wide; it needs at least 1200 so link previews and Google can show it large`);
-      if (!p.data.url) fail(`${p.id}: a published day needs "url", the place someone can try it, order it or hire you`);
-      if (!p.data.hours) fail(`${p.id}: a published day needs "hours", how long it took`);
+      if (p.data.url === undefined) fail(`${p.id}: a published day needs "url": a real product link, or null if there is none yet`);
+      if (p.data.action && !p.data.url) fail(`${p.id}: "action" needs a product link; remove the button label until there is one`);
+      if (!p.data.hours) fail(`${p.id}: a published day needs "hours", the time I have spent so far`);
       if (!p.data.guess) fail(`${p.id}: a published day needs "guess", what I expected before it went out`);
       else if (p.data.guess.at > publishedAt) fail(`${p.id}: the guess is dated after the day was published; a guess has to come first`);
       const n = words(p.body ?? "");

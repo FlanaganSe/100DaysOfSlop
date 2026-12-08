@@ -23,17 +23,17 @@ title: ${JSON.stringify(title)}
 headline: "TODO describe it to someone who hasn’t heard the name"
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
-# Uncomment these three fields when you fill them in.
-# url: "TODO where someone can try it, order it or hire me"
+# Uncomment these fields. Set url to a real product link, or null if there isn't one yet.
+# url: null
 # hours: 0
 # guess: { text: "TODO what I think will happen", at: "TODO actual time I wrote this guess, with timezone" }
 draft: true
 ---
 
-<!-- Who can use it today? Who might pay, and for what? If ads are only planned, say so.
-     Who saw it, what did they do, and over what period? Say what you don’t know yet.
-     Put “Day N of 100 Days of Slop” with a link to this page on the thing itself, where it has somewhere to go.
-     Before shipping: a real cover, 80 words, and the guess you dated before launch. -->
+<!-- Open with the thing that actually happened: the print started, the app went into review, someone tried it.
+     Who is it for? What do you think they’ll do? If you know why it worked or flopped, show the evidence.
+     If you don’t know yet, say what you’re waiting to find out. Add a dated update when you know more.
+     Use a real cover, not a mockup of the result. Where the product has a listing, link it back to this day. -->
 `,
 );
 console.log(`new: created ${dir}/index.md (day ${day}, draft). Fill it in, then run: pnpm ship ${String(day).padStart(3, "0")}-${slug}`);

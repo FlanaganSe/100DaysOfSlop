@@ -1,7 +1,7 @@
 ---
 // One later piece of news on its own address, so it can be shared with its own headline and picture.
 // The day's page still shows every update in full; this page points back to it as the place to read on.
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import sean from "../../../assets/sean.png";
 import { render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
@@ -20,10 +20,12 @@ const { Content } = await render(u);
 const url = new URL(updatePath(p, u), Astro.site);
 const about = new URL("/about/", Astro.site);
 const image = `/og/${p.id}--${slug(u)}.jpg?v=${p.version}`;
+const photo = await getImage({ src: p.data.cover!.src, width: 1200, format: "jpg" });
+const description = `${u.data.headline} — a ${day(u.data.at)} update on ${p.data.title}, day ${p.day} of ${SITE.name}.`;
 const jsonLd = [
   {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: u.data.headline, datePublished: u.data.at.toISOString(), mainEntityOfPage: url,
-    image: new URL(image, Astro.site), author: { "@type": "Person", name: SITE.author, url: about },
+    description, image: new URL(photo.src, Astro.site), author: { "@type": "Person", name: SITE.author, url: about },
     isPartOf: { "@type": "BlogPosting", headline: p.data.headline ?? p.data.title, url: new URL(path(p), Astro.site) },
   },
   {
@@ -36,8 +38,8 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={`${u.data.headline} | ${p.data.title}, day ${p.day}`} description={`${day(u.data.at)}, an update on ${p.data.title}, day ${p.day} of ${SITE.name}. ${p.data.summary}`.slice(0, 198)} type="article" publishedAt={u.data.at} image={{ path: image, alt: `${u.data.headline}. ${p.data.title}, day ${p.day} of ${SITE.totalDays}.` }} jsonLd={jsonLd}>
-  <div slot="hello" class="wrap"><p class="flex items-center gap-3 rounded-[4px] bg-surface px-4 py-2.5 text-[15px] leading-[1.4] md:text-[16px]"><Picture src={sean} alt="Sean" formats={["avif", "webp"]} widths={[28, 56]} sizes="28px" class="size-7 rounded-full object-cover" pictureAttributes={{ class: "shrink-0" }} /><span>I’m Sean. This is news about day {p.day} of trying a new business idea every day for 100 days. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p></div>
+<Base title={`${u.data.headline} | ${p.data.title}, day ${p.day}`} description={description} type="article" publishedAt={u.data.at} image={{ path: image, alt: `${u.data.headline}. ${p.data.title}, day ${p.day} of ${SITE.totalDays}.` }} jsonLd={jsonLd}>
+  <div slot="hello" class="wrap"><p class="flex items-center gap-3 rounded-[4px] bg-surface px-4 py-2.5 text-[15px] leading-[1.4] md:text-[16px]"><Picture src={sean} alt="Sean" formats={["avif", "webp"]} widths={[28, 56]} sizes="28px" class="size-7 rounded-full object-cover" pictureAttributes={{ class: "shrink-0" }} /><span>I’m Sean. I start one project a day for 100 days. Here’s what happened after day {p.day}. <a href="/about/" class="font-semibold whitespace-nowrap text-blue underline-offset-4 hover:underline">What is this?</a></span></p></div>
   <article class="wrap grid gap-x-16 gap-y-10 pt-6 md:pt-10 lg:grid-cols-[minmax(0,700px)_minmax(300px,400px)] lg:justify-between">
     <div class="min-w-0">
       <p class="label"><a href={path(p)} class="text-blue underline underline-offset-4">Day {p.day}, {p.data.title}</a>. News from <time datetime={u.data.at.toISOString()}>{day(u.data.at)}</time>.</p>

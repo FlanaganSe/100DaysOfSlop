@@ -8,7 +8,7 @@ import Ledger from "../components/Ledger.astro";
 import News from "../components/News.astro";
 import sean from "../assets/sean.png";
 import { hrs, loadOverhead, loadProjects, net, path, result, short, tone, totals, usd } from "../lib/data";
-import { launchRule, SITE } from "../lib/site";
+import { projectRules, SITE } from "../lib/site";
 
 const projects = await loadProjects();
 const overhead = await loadOverhead();
@@ -18,18 +18,12 @@ const sum = totals(projects, overhead);
 const started = n > 0 || overhead.entries.length > 0;
 const news = projects.flatMap((p) => p.updates.map((u) => ({ p, u }))).sort((a, b) => +b.u.data.at - +a.u.data.at);
 const home = new URL("/", Astro.site).href;
-const rules = [
-  launchRule,
-  { name: "I’ll (wrongly) guess the outcome.", text: "Before each one goes out I write down what I think will happen." },
-  { name: "I post the money.", text: "Everything I spend and everything it earns, with the fees." },
-  { name: "The flops stay up.", text: "Really hope that doesn’t end up being all of them." },
-];
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: ["100DaysOfSlop", "100daysofslop.com"], url: home, description: SITE.description, author: { "@type": "Person", name: SITE.author, url: new URL("/about/", Astro.site) } },
 ];
 ---
-<Base title={`${SITE.name}: a new business idea every day, and what each one made`} description={SITE.description} jsonLd={jsonLd}>
+<Base title={`${SITE.name}: one new business project a day for 100 days`} description={SITE.description} jsonLd={jsonLd}>
   <section class="wrap grid items-end gap-x-16 gap-y-6 pt-5 pb-7 md:pt-14 md:pb-12 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-x-12 xl:pt-[72px] xl:pb-14">
     <div>
       <h1>
@@ -38,38 +32,38 @@ const jsonLd = [
       </h1>
       <p class="mt-5 flex items-center gap-3 md:mt-8 md:gap-4">
         <Picture src={sean} alt="A screenprint-style portrait of Sean" formats={["avif", "webp"]} widths={[56, 112]} sizes="56px" loading="eager" class="size-11 rounded-full object-cover md:size-14" pictureAttributes={{ class: "shrink-0" }} />
-        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean, a software engineer in Austin. AI made building the easy part. I want to see if anything I build can make a dollar (and be good?).</span>
+        <span class="max-w-[560px] text-[16px] leading-[1.4] md:text-[20px]">I’m Sean, a software engineer in Austin. AI made building the easy part. Now I want to see if I can make something that’s worth a dollar to someone else.</span>
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 xl:flex-col xl:items-start xl:gap-2.5" data-score>
-      <p class="text-[16px] font-semibold max-xl:hidden">{n ? `Day ${latest!.day} of ${SITE.totalDays}` : "Before day 1"}</p>
+    <div class:list={["flex flex-wrap items-center gap-x-4 gap-y-2 xl:flex-col xl:items-start xl:gap-2.5", !n && "rounded-[4px] bg-surface px-5 py-4 xl:rotate-1 xl:p-6"]} data-score>
+      <p class:list={["text-[16px] font-semibold", n ? "max-xl:hidden" : "w-full"]}>{n ? `Day ${latest!.day} of ${SITE.totalDays}` : "Before day 1"}</p>
       <p class={`num text-[44px] leading-none md:text-[64px] xl:text-[76px] ${sum.net ? tone(sum.net) : "text-ink"}`}>{net(sum.net)}</p>
       <p class="text-[14px] leading-[1.4] text-muted md:text-[16px] xl:leading-[1.45]">
-        {started ? <>after costs, so far<span class="xl:hidden">, {n ? `day ${latest!.day} of ${SITE.totalDays}` : "before day 1"}</span>. <span class="max-md:hidden">I’ve recorded {usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} I didn’t pay myself for</>}.</span></> : <><span class="xl:hidden">Before day 1. </span>No income or costs recorded yet.</>}
+        {!n && overhead.entries.length === 1 ? overhead.entries[0]!.note : started ? <>After costs so far. {n > 0 && <span class="xl:hidden">Day {latest!.day} of {SITE.totalDays}. </span>}<span class="max-md:hidden">{usd(sum.earned)} made, {usd(sum.spent)} spent{n > 0 && <>, and {hrs(sum.hours)} unpaid</>}.</span></> : "No income or costs recorded yet."}
       </p>
-      <p class="text-[15px] leading-[1.45] font-semibold max-xl:w-full md:text-[16px]">Let’s get the total to end above $0 (hopefully)</p>
+      {!n && overhead.entries.length > 0 && <a href="/about/#day-0" class="link max-xl:w-full">See the setup costs<Icon name="arrow-right" size={15} /></a>}
     </div>
   </section>
 
-  <div class="flex flex-col" data-top>
-  <div class={latest ? "max-xl:order-2" : undefined}><Board /></div>
-
-  {latest ? (
-    <section class="wrap grid items-start max-xl:pt-0 max-xl:pb-8 gap-x-14 gap-y-6 pt-6 md:pt-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_260px] xl:gap-x-10" aria-labelledby="today">
-      <a href={path(latest)} class="block" tabindex="-1" aria-hidden="true">
-        <Picture src={latest.data.cover!.src} alt={latest.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 40vw, (min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" class="aspect-[4/3] h-auto w-full rounded-[4px] border border-rule object-cover object-top md:max-lg:aspect-[16/9]" />
-      </a>
-      <div class="flex min-w-0 flex-col gap-4 md:gap-5">
-        <p class="label">Day {latest.day}, out since {short(latest.data.publishedAt)}</p>
-        <h2 id="today" class="display text-[38px] leading-none md:text-[56px]"><a href={path(latest)} class="hover:text-blue">{latest.data.title}</a></h2>
+  {latest && (
+    <section class="wrap grid items-start gap-x-8 gap-y-4 pb-9 md:gap-y-5 md:pb-14 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_248px]" aria-labelledby="today">
+      <header class="border-t-2 border-ink pt-3 lg:col-start-1 lg:row-start-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p class="label">Posted <time datetime={latest.data.publishedAt.toISOString()}>{short(latest.data.publishedAt)}</time></p>
+          <a href={path(latest)} class="link">Read day {latest.day}<Icon name="arrow-right" size={16} /></a>
+        </div>
+        <h2 id="today" class="display mt-2 text-[32px] md:text-[44px]"><a href={path(latest)} class="hover:text-blue">{latest.data.headline ?? latest.data.title}</a></h2>
+      </header>
+      <figure class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <Picture src={latest.data.cover!.src} alt={latest.data.cover!.alt} formats={["avif", "webp"]} widths={[480, 800, 1120]} sizes="(min-width: 1280px) 35vw, (min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" class="h-auto w-full rounded-[4px] border border-rule" />
+        {latest.data.cover!.caption && <figcaption class="mt-2 text-[15px] text-muted">{latest.data.cover!.caption}</figcaption>}
+      </figure>
+      <div class="flex min-w-0 flex-col gap-4 md:gap-5 lg:col-start-1 lg:row-start-2">
         <p class="text-[17px] leading-[1.45] md:text-[20px]">{latest.data.summary}</p>
         <Guess guess={latest.data.guess!} outcome={latest.data.outcome} />
-        <p class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a href={latest.data.url} rel="noopener" class="btn" data-umami-event="product" data-umami-event-day={latest.day}>{latest.data.action ?? "See it live"}<Icon name="arrow-up-right" size={18} /></a>
-          <a href={path(latest)} class="link md:text-[17px]">Read how it went<span class="sr-only">, day {latest.day}</span></a>
-        </p>
+        {latest.data.url && <p><a href={latest.data.url} rel="noopener" class="link" data-umami-event="product" data-umami-event-day={latest.day}>{latest.data.action ?? "Visit the project"}<Icon name="arrow-up-right" size={16} /></a></p>}
       </div>
-      <div class="bg-surface p-5 font-mono text-[14px] md:rotate-[1.5deg] lg:max-xl:col-start-2" data-receipt>
+      <div class="bg-surface p-5 font-mono text-[14px] md:rotate-[1.5deg] lg:max-xl:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1" data-receipt>
         <p class="font-medium">Day {latest.day} receipt</p>
         <div class="dashes my-2.5"></div>
         {latest.money.entries.length ? <Ledger money={latest.money} brief /> : <p class="py-[5px] text-muted">No income or costs recorded yet.</p>}
@@ -78,12 +72,28 @@ const jsonLd = [
         <p class="flex items-center justify-between"><span class="font-medium">After costs, so far</span><span class={`num text-[22px] ${tone(latest.money.net)}`}>{net(latest.money.net)}</span></p>
       </div>
     </section>
-  ) : (
+  )}
+
+  {news.length > 0 && (
+    <section class="wrap pb-9 md:pb-14" aria-labelledby="news">
+      <div class="bg-surface px-5 py-4 md:px-7">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="news" class="display text-[24px] md:text-[30px]">What happened next</h2>
+          <a href="/updates/" class="link">All updates<Icon name="arrow-right" size={15} /></a>
+        </div>
+        <News news={news.slice(0, 1)} />
+      </div>
+    </section>
+  )}
+
+  <Board />
+
+  {!latest && (
     <section class="mt-4 bg-surface" aria-labelledby="rules">
       <div class="wrap py-9 md:py-14">
         <h2 id="rules" class="sr-only">The rules</h2>
         <ol class="grid gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-4">
-          {rules.map((r, i) => (
+          {projectRules.map((r, i) => (
             <li>
               <span class="font-mono text-[14px] text-muted" aria-hidden="true">{i + 1}</span>
               <h3 class="mt-1.5 text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em] md:text-[24px]">{r.name}</h3>
@@ -91,11 +101,10 @@ const jsonLd = [
             </li>
           ))}
         </ol>
-        <p class="mt-7"><a href="/about/" class="link">All the rules, and why it’s called slop<Icon name="arrow-right" size={15} /></a></p>
+        <p class="mt-7"><a href="/about/" class="link">Why it’s called slop and how I keep score<Icon name="arrow-right" size={15} /></a></p>
       </div>
     </section>
   )}
-  </div>
 
   {n > 1 && (
     <section class="wrap pt-10 xl:hidden" aria-labelledby="latest-days">
@@ -116,19 +125,8 @@ const jsonLd = [
     </section>
   )}
 
-  {news.length > 0 && (
-    <section class="mt-10 bg-surface md:mt-16" aria-labelledby="news">
-      <div class="wrap py-9 md:py-14">
-        <h2 id="news" class="display text-[26px] md:text-[36px]">Meanwhile, on older days</h2>
-        <p class="mt-2 mb-5 text-[15px] text-muted md:text-[16px]">I don’t rewrite old pages. When something changes I add a note with the date.</p>
-        <News news={news.slice(0, 3)} />
-        {news.length > 3 && <p class="mt-4"><a href="/updates/" class="link">All {news.length} updates<Icon name="arrow-right" size={15} /></a></p>}
-      </div>
-    </section>
-  )}
 </Base>
 <style is:global>
   /* The dark block sits flush under the grey one when the page ends on it. */
-  main:has(> section.bg-surface:last-child) + #follow,
-  main:has(> [data-top]:last-child > section.bg-surface:last-child) + #follow { margin-top: 0; }
+  main:has(> section.bg-surface:last-child) + #follow { margin-top: 0; }
 </style>

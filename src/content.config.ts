@@ -23,14 +23,14 @@ const projects = defineCollection({
       publishedAt: z.coerce.date().optional(),
       status: z.enum(["running", "ended"]).default("running"),
       cover: z.strictObject({ src: image(), alt: z.string().min(10), caption: z.string().max(80).optional() }).optional(),
-      // Where someone can try the product, order it or hire you.
-      url: z.url().optional(),
+      // Where someone can try it. Set null deliberately when there is no public product link yet.
+      url: z.url().nullable().optional(),
       // What the link does, as a button: "Install the extension", "See the Etsy listing".
       action: z.string().min(4).max(32).optional(),
       // The search and share title when the name alone says nothing: "I tried selling a 3D-printed vase on Etsy".
       headline: z.string().min(20).max(56).optional(),
-      // Hours I put in. Shown, never priced.
-      hours: z.number().positive().max(24).optional(),
+      // Unpaid hours on this project so far, including work after its numbered day.
+      hours: z.number().positive().optional(),
       // Where people talked about it or where the code is: the Reddit thread, the video, the repo.
       links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
       // What I expected, written before it went out, and when I wrote it. Stays on the page for good.

@@ -29,9 +29,22 @@ const cell = "rounded-[4px]";
 const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-muted`;
 ---
 <section class="wrap pb-6" aria-label={`The ${SITE.totalDays} days`} data-board>
+  {!n ? (
+    <>
+      <div class="mb-3 flex items-baseline justify-between gap-4">
+        <h2 class="text-[18px] font-bold">Day 1 is next</h2>
+        <a href="#follow" class="link">Follow from the start<Icon name="arrow-right" size={15} /></a>
+      </div>
+      <div aria-hidden="true" class="grid grid-cols-[repeat(25,minmax(0,1fr))] gap-1 md:grid-cols-[repeat(50,minmax(0,1fr))] xl:grid-cols-[repeat(100,minmax(0,1fr))]">
+        {rows.flat().map((d) => <span class={`h-2 rounded-[2px] ${d === 1 ? "bg-mark outline-1 outline-ink" : "bg-rule"}`} />)}
+      </div>
+    </>
+  ) : (
+  <>
+  <h2 class="display mb-3 text-[26px] md:text-[36px]">The 100 days</h2>
   <ol class="flex flex-col gap-2 max-xl:hidden">
     {rows.map((days, r) => (
-      <li><ol class="grid grid-cols-10 items-start gap-2">
+      <li aria-hidden={days.every((d) => !byDay.has(d)) || undefined}><ol class="grid grid-cols-10 items-start gap-2">
         {days.map((d) => {
           const p = byDay.get(d);
           if (p) {
@@ -56,18 +69,18 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
             );
           }
           if (d === next) return (
-            <li class={`${cell} flex flex-col justify-between border-[1.5px] border-dashed border-ink px-3 pt-2 pb-2.5 ${tall(r) ? "h-[164px]" : "h-24"}`}>
+            <li aria-hidden="true" class={`${cell} flex flex-col justify-between border-[1.5px] border-dashed border-ink px-3 pt-2 pb-2.5 ${tall(r) ? "h-[164px]" : "h-24"}`}>
               <span class="font-mono text-[13px] text-muted"><span class="sr-only">Day </span>{pad(d)}</span>
-              <span class="text-[14px] leading-[1.25]">{latest ? "Next." : "First."} I don’t know what it is yet.</span>
+              <span class="text-[14px] leading-[1.25]">Next project</span>
             </li>
           );
-          return <li class={`${empty} ${latest === 0 && r === 0 ? "h-24 pt-2" : "h-8 items-center"}`}><span class="sr-only">Day </span>{pad(d)}<span class="sr-only">, not out yet</span></li>;
+          return <li aria-hidden="true" class={`${empty} h-8 items-center`}>{pad(d)}</li>;
         })}
       </ol></li>
     ))}
   </ol>
 
-  <div class="grid grid-cols-10 gap-1 xl:hidden" role="img" aria-label={n ? `${n} of ${SITE.totalDays} days done: ${tally}.` : `${SITE.totalDays} empty squares. Nothing is out yet.`}>
+  <div class="grid grid-cols-10 gap-1 xl:hidden" role="img" aria-label={`${n} of ${SITE.totalDays} projects started: ${tally}.`}>
     {rows.flat().map((d) => {
       const p = byDay.get(d);
       if (!p) return <span class={`h-[31px] rounded-[3px] ${d === next ? "border-[1.5px] border-dashed border-ink" : "border border-rule"}`} />;
@@ -76,7 +89,6 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
     })}
   </div>
 
-  {n ? (
     <div class="mt-2.5 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 text-[14px] leading-[1.45] text-muted md:text-[15px]">
       <p data-tally>
         <span class="xl:hidden">+ made money, − lost it, 0 broke even, ? no financial result yet. The outlined one is the latest. </span>
@@ -85,5 +97,6 @@ const empty = `${cell} flex border border-rule px-3 font-mono text-[13px] text-m
       </p>
       <a href="/projects/" class="link max-xl:hidden md:text-[15px]">{n === 1 ? "The list of days" : `All ${n} days, sortable`}<Icon name="arrow-right" size={15} /></a>
     </div>
-  ) : null}
+  </>
+  )}
 </section>

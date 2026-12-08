@@ -38,7 +38,8 @@ const cases: Case[] = [
   { name: "day out of range", file: "101-extra/index.md", content: good, expect: /day must be 1-100/ },
   { name: "missing cover photo", file: "013-extra/index.md", content: good.replace("./cover.jpg", "./not-there.jpg"), expect: /cover|not-there/ },
   { name: "published day without a cover", file: "013-extra/index.md", content: good.replace(/cover:\n.*\n.*\n/, ""), expect: /needs a cover photo/ },
-  { name: "published day without a link", file: "013-extra/index.md", content: good.replace(/^url:.*\n/m, ""), expect: /needs "url"/ },
+  { name: "published day without an explicit link decision", file: "013-extra/index.md", content: good.replace(/^url:.*\n/m, ""), expect: /needs "url"/ },
+  { name: "button label without a product link", file: "013-extra/index.md", content: good.replace(/^url:.*$/m, 'url: null\naction: "Buy the print"'), expect: /"action" needs a product link/ },
   { name: "published day with headings but no story", file: "013-extra/index.md", content: good.replace(body, `<!-- ${body} -->\n\n## What I made\n\n## Who I showed it to\n\n## What happened`), expect: /write-up is 0 words/ },
   { name: "published day without hours", file: "013-extra/index.md", content: good.replace(/^hours:.*\n/m, ""), expect: /needs "hours"/ },
   { name: "published day without a guess", file: "013-extra/index.md", content: good.replace(/^guess:.*\n/m, ""), expect: /needs "guess"/ },
@@ -107,7 +108,7 @@ function contentTests() {
     else ok("ship refuses a draft with TODOs");
     const filled = draft.replace(/^headline:.*$/m, 'headline: "Can a free map earn enough from ads?"')
       .replace(/^summary:.*$/m, 'summary: "A free map of local sales. I want to see whether ads can cover the hosting."')
-      .replace('type: "TODO"', "type: Test").replace(/^# url:.*$/m, "url: https://example.com/cli")
+      .replace('type: "TODO"', "type: Test").replace(/^# url:.*$/m, "url: null")
       .replace(/^# guess:.*$/m, 'guess: { text: "Ten visitors.", at: "2026-01-01T14:00:00Z" }');
     writeFileSync(join(dir, "013-cli-test/index.md"), filled);
     const noHours = run("node", ["scripts/ship.ts", "013-cli-test"], env);
@@ -202,6 +203,24 @@ async function audit(browser: Browser, state: string, paths: string[]) {
       if (path === "/nope/" ? res?.status() !== 404 : res?.status() !== 200) problems.push(`status ${res?.status()}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 0) problems.push(`scrolls sideways by ${overflow}px`);
+      if ((state === "day-one" || state === "sample") && path === "/") {
+        await page.evaluate(() => document.fonts.ready);
+        const headline = page.locator("#today a");
+        const bounds = await headline.boundingBox();
+        const expected = state === "day-one" ? "I rewrote a taqueria’s menu and offered it for $40" : "I built an app that nags your clients until they pay you";
+        if (await headline.innerText() !== expected || !bounds || bounds.y + bounds.height > viewport.height)
+          problems.push("the latest story headline is missing or below the first screen");
+        const readDay = page.locator('section[aria-labelledby="today"] header a.link');
+        const linkBox = await readDay.boundingBox();
+        if (!linkBox || linkBox.y + linkBox.height > viewport.height || await readDay.getAttribute("href") !== await headline.getAttribute("href"))
+          problems.push("the first screen has no clear link to read the latest day");
+        if (!await page.locator("#today").evaluate((h) => Boolean(h.compareDocumentPosition(document.querySelector("[data-board]")!) & Node.DOCUMENT_POSITION_FOLLOWING)))
+          problems.push("the board is read before the latest story");
+        if (size === "desktop" && /not out yet/i.test(await page.locator("[data-board]").ariaSnapshot()))
+          problems.push("the board announces empty squares");
+      }
+      if (state === "sample" && path === "/" && !await page.locator('section[aria-labelledby="news"] a[href="/updates/"]').isVisible())
+        problems.push("the latest follow-up has no path to all updates");
       const axe = await new AxeBuilder({ page }).analyze();
       for (const v of axe.violations) problems.push(`accessibility: ${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.target}`);
       await page.screenshot({ path: `shots/${state}-${size}${path.replace(/\//g, "_")}.png`, fullPage: true });
@@ -286,6 +305,9 @@ async function behave(browser: Browser) {
     await page.goto(BASE + DAY + "2026-12-13-follow-up/");
     const og = await page.getAttribute('meta[property="og:image"]', "content");
     const title = await page.title();
+    const description = await page.getAttribute('meta[name="description"]', "content");
+    const article = await page.locator('script[type="application/ld+json"]').first().evaluate((s) => JSON.parse(s.textContent!));
+    check("the update preview names the new event and identifies the original photo", Boolean(description?.includes(article.headline) && article.description === description && new URL(article.image).pathname.startsWith("/_astro/") && article.image !== og), String(description));
     check("an update has its own title and share picture", /client paid on email four/i.test(title) && /012-invoice-nag--2026-12-13-follow-up\.jpg\?v=/.test(og ?? ""), `${title} ${og}`);
     const img = await fetch(BASE + new URL(og ?? "", BASE).pathname + new URL(og ?? "", BASE).search);
     check("a versioned share picture address still loads", img.status === 200 && img.headers.get("content-type") === "image/jpeg", `status ${img.status}`);
@@ -312,14 +334,14 @@ async function behave(browser: Browser) {
   }
 }
 
-// The first morning: one day out, nothing known about it yet.
+// One project has a write-up but no public product link. It can accrue hours beyond its first day.
 function dayOne() {
   const dir = ".test-tmp/day-one/projects";
   rmSync(".test-tmp", { recursive: true, force: true });
   for (const f of ["000-day-zero", "001-menu-fix"]) cpSync(join(FIXTURES, f), join(dir, f), { recursive: true });
   rmSync(join(dir, "001-menu-fix/updates"), { recursive: true });
   const file = join(dir, "001-menu-fix/index.md");
-  writeFileSync(file, readFileSync(file, "utf8").replace(/^outcome:.*\n/m, ""));
+  writeFileSync(file, readFileSync(file, "utf8").replace(/^outcome:.*\n/m, "").replace(/^url:.*$/m, "url: null").replace(/^action:.*\n/m, "").replace(/^hours:.*$/m, "hours: 26"));
   return `./${dir}`;
 }
 
@@ -340,6 +362,19 @@ async function browserTests() {
       }
       ok(b.out.trim().split("\n").at(-1) ?? "");
       await serve(async () => {
+        if (state !== "real") {
+          const first = "/projects/001-menu-fix/";
+          const product = "https://example.com/menu-fix";
+          const linked = state === "sample"; // Same project, now with a public destination.
+          const [page, feed, sitemap] = await Promise.all([first, "/rss.xml", "/sitemap.xml"].map(async (path) => (await fetch(BASE + path)).text()));
+          const data = await (await fetch(BASE + "/data.json")).json();
+          const day = data.projects.find((p: { day: number }) => p.day === 1);
+          if (!page.includes(`rel="canonical" href="${data.url.replace(/\/$/, "")}${first}"`) || !feed.includes(first) || !sitemap.includes(first) ||
+              page.includes('data-umami-event="product"') !== linked || feed.includes(product) !== linked ||
+              (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("No public product link yet.")))
+            bad(`${state}: a day can have a public story before its product, at the same address after release`, first);
+          else ok(`${state}: correct product link, hours, feed and canonical story address`);
+        }
         await audit(browser, state, [...paths]);
         if (state === "sample") await behave(browser);
       });

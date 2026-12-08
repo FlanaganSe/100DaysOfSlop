@@ -4,7 +4,7 @@ export const SITE = {
   url: "https://100daysofslop.com",
   tagline: "A new business idea every day for 100 days.",
   description:
-    "I’m trying a new business idea every day for 100 days. Each one gets a page with my guess, what happened, what it cost, what it made and how long it took.",
+    "I’m Sean, a software engineer in Austin. I’m starting one business project a day for 100 days. I post my guess, what it costs and what actually happens.",
   totalDays: 100,
   author: "Sean Flanagan",
   timeZone: "America/Chicago",
@@ -30,10 +30,12 @@ export const SITE = {
 } as const;
 
 // The homepage and the rules page make the same promise.
-export const launchRule = {
-  name: "It has to be out in the world.",
-  text: "By midnight, someone I don’t know can try it, order it or hire me. Before it goes out I say how it could earn money, even if it’s free to use.",
-};
+export const projectRules = [
+  { name: "I start one project a day.", text: "A print running overnight counts. So does an app I’ve submitted for review." },
+  { name: "I write down my guess first.", text: "That way you can see what I thought would happen, even when I’m wrong." },
+  { name: "I count the money and the hours.", text: "I show what came in, what I spent and how much unpaid time I put in." },
+  { name: "The flops stay up.", text: "If something changes later, I add a dated note. You can still read the original guess." },
+];
 
 // Where the project folders live. `pnpm dev:sample` and the tests point this at tests/fixtures/projects.
 const REAL_CONTENT = "./src/content/projects";

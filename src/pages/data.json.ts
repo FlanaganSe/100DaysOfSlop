@@ -10,12 +10,14 @@ export async function GET({ site }: { site: URL | undefined }) {
   const overhead = await loadOverhead();
   const sum = totals(projects, overhead);
   const line = (e: (typeof overhead.entries)[number]) => ({ at: e.at.toISOString(), kind: e.kind, cents: e.cents, note: e.note, source: e.source });
+  const latest = projects.reduce<Date | undefined>((d, p) => !d || p.modifiedAt > d ? p.modifiedAt : d, overhead.asOf);
   const body = {
     name: SITE.name,
     url: abs("/"),
-    updatedAt: projects.reduce((d, p) => (p.modifiedAt > d ? p.modifiedAt : d), new Date(0)).toISOString(),
+    updatedAt: latest?.toISOString() ?? null,
     currency: "USD",
-    daysShipped: projects.length,
+    daysStarted: projects.length,
+    daysShipped: projects.length, // Historical name for the count of published write-ups, not products on sale.
     totalDays: SITE.totalDays,
     totals: { earnedCents: sum.earned, spentCents: sum.spent, netCents: sum.net, hours: sum.hours },
     // Costs that belong to no single day. Included in the totals above.

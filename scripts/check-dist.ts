@@ -112,7 +112,10 @@ for (const link of all(read(join(DIST, "rss.xml")), /<link>([^<]+)<\/link>/g)) i
 // The open data file must parse and agree with the pages.
 if (!existsSync(join(DIST, "data.json"))) err(DIST, "data.json is missing");
 else {
-  const data = JSON.parse(read(join(DIST, "data.json"))) as { projects: { url: string; netCents: number; earnedCents: number; spentCents: number }[]; totals: { netCents: number }; overhead: { netCents: number } };
+  const data = JSON.parse(read(join(DIST, "data.json"))) as { updatedAt: string | null; daysStarted: number; projects: { url: string; modifiedAt: string; netCents: number; earnedCents: number; spentCents: number }[]; totals: { netCents: number }; overhead: { netCents: number; ledger: { at: string }[] } };
+  const recorded = [...data.projects.map((p) => p.modifiedAt), ...data.overhead.ledger.map((e) => e.at)];
+  if (data.updatedAt !== (recorded.sort().at(-1) ?? null)) err("data.json", "updatedAt does not match the latest recorded activity, including setup costs");
+  if (data.daysStarted !== data.projects.length) err("data.json", "daysStarted does not match the number of published projects");
   for (const p of data.projects) {
     if (!exists(p.url.slice(ORIGIN.length))) err("data.json", `lists a page that was not built: ${p.url}`);
     if (p.earnedCents - p.spentCents !== p.netCents) err("data.json", `net does not add up for ${p.url}`);
