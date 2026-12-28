@@ -138,3 +138,12 @@ The site is written by one person, in the first person, plainly.
 - Small print is sentence case. No small capital-letter labels anywhere.
 - A cover is cropped to a 124 x 58 tile on the board, from the top. Pick one that still reads at that size.
 - "After costs" is the only name for money in minus money out. Do not add a second label for the same number.
+
+## Project records
+
+Dated and not shown on the site. Recheck before relying on them.
+
+- [`docs/measurement.md`](docs/measurement.md): Search Console, Cloudflare and Umami, and what each number means.
+- [`docs/directory-listings.md`](docs/directory-listings.md): where the show is submitted and which directories were skipped.
+- `docs/decisions.md`: one dated line per decision, with Sean's reason. Create it with the first one.
+- Research and project ideas from before launch are in `~/knowledge` (`qmd search '100 days of slop' -c knowledge`).
