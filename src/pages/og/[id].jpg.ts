@@ -30,7 +30,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       },
     },
     { params: { id: "about" }, props: { pageCard: ["About & rules", "100 projects, 100 days.", "Every receipt stays up.", `${SITE.author} · ${SITE.location}`] } },
-    { params: { id: "pitch" }, props: { pageCard: ["100 projects is a lot of ideas", "Pitch me a", "future day.", "100daysofslop.com/pitch"] } },
+    { params: { id: "pitch" }, props: { pageCard: ["I need 100 of these", "Pitch me a", "business.", "100daysofslop.com/pitch"] } },
     ...projects.map((p) => ({ params: { id: p.id }, props: { p } })),
     // An update gets its own card, so a shared update shows what changed.
     ...projects.flatMap((p) => p.updates.map((u) => ({ params: { id: `${p.id}--${slug(u)}` }, props: { p, news: { headline: u.data.headline, at: short(u.data.at) } } }))),

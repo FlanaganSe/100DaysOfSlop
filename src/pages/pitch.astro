@@ -7,15 +7,15 @@ import { entityIds, SITE } from "../lib/site";
 const url = new URL("/pitch/", Astro.site).href;
 const reddit = SITE.accounts.find((a) => a.name === "Reddit")!.url;
 const xIntent = `https://x.com/intent/post?text=${encodeURIComponent(`${SITE.xHandle} Idea for 100 Days of Slop: `)}`;
-const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent("Idea for 100 Days of Slop")}&body=${encodeURIComponent("Idea:\n\nWho would actually use or pay for it:\n\nName/handle to credit if you build it:\n")}`;
+const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent("Idea for 100 Days of Slop")}`;
 const ids = entityIds(Astro.site);
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
     url,
-    name: `Pitch a day | ${SITE.name}`,
-    description: "Got a weird, useful, or mildly unhinged business idea? Pitch it for a future day of 100 Days of Slop.",
+    name: `Pitch an idea | ${SITE.name}`,
+    description: "Have a business I should try for 100 Days of Slop? Send it. If I build it, you get the credit.",
     isPartOf: { "@id": ids.website },
   },
   {
@@ -29,43 +29,41 @@ const jsonLd = [
 ---
 <Base
   title={`Pitch an idea | ${SITE.name}`}
-  description="Got a weird, useful, or mildly terrible business idea? Pitch it for a future day of 100 Days of Slop—if I build it, you get credited."
-  image={{ path: "/og/pitch.jpg?v=1", alt: `Pitch a business idea for ${SITE.name}.` }}
+  description="Have a business I should try for 100 Days of Slop? Send it. If I build it, you get the credit."
+  image={{ path: "/og/pitch.jpg?v=2", alt: `Pitch a business for ${SITE.name}.` }}
   jsonLd={jsonLd}
 >
   <article class="wrap pt-8 md:pt-14">
     <div class="mx-auto flex max-w-[760px] flex-col gap-9">
       <div>
-        <p class="label text-muted">100 projects is a lot of ideas</p>
-        <h1 class="display mt-2 text-[36px] md:text-[56px]">Pitch me a <span class="mark px-2 pb-1">future day.</span></h1>
-        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Got an annoying problem you wish someone would fix, a weird product dare, or a side business you’ve always wondered if anyone would actually pay for? Send it over.</p>
-        <p class="mt-3 text-[17px] leading-[1.55] text-muted md:text-[18px]">If I build your idea, I’ll credit your name or handle (and link to you if you want) right on that day’s page and in the video—even if it makes $0.</p>
+        <p class="label text-muted">I need 100 of these</p>
+        <h1 class="display mt-2 text-[36px] md:text-[56px]">Pitch me a <span class="mark px-2 pb-1">business.</span></h1>
+        <p class="mt-5 text-[18px] leading-[1.55] md:text-[20px]">Got something you think could make a buck? Send it over. Weird is fine.</p>
+        <p class="mt-3 text-[17px] leading-[1.55] text-muted md:text-[18px]">If I build it, I’ll credit you on that day’s page.</p>
       </div>
 
       <section class="grid gap-4 md:grid-cols-2" aria-labelledby="how-to-pitch">
         <h2 id="how-to-pitch" class="sr-only">Ways to send an idea</h2>
         <div class="receipt flex flex-col justify-between gap-4 p-6">
           <div>
-            <p class="font-mono text-[13px] text-muted">Public · best for upvotes</p>
-            <h3 class="mt-1.5 text-[22px] font-extrabold tracking-[-0.025em]">Drop it on Reddit</h3>
-            <p class="mt-2 text-[16px] leading-[1.5] text-muted">Post in r/100daysofslop so other people can riff on it or vote it up. I read every post there.</p>
+            <h3 class="text-[22px] font-extrabold tracking-[-0.025em]">Tag me on X</h3>
+            <p class="mt-2 text-[16px] leading-[1.5] text-muted">One sentence is plenty.</p>
           </div>
-          <p><a href={reddit} rel="noopener" class="btn w-full" data-umami-event="pitch" data-umami-event-via="reddit">Post in r/100daysofslop<Icon name="arrow-up-right" size={18} /></a></p>
+          <p><a href={xIntent} rel="noopener" class="btn w-full" data-umami-event="pitch" data-umami-event-via="x">Post to {SITE.xHandle}<Icon name="arrow-up-right" size={18} /></a></p>
         </div>
 
         <div class="receipt flex flex-col justify-between gap-4 p-6">
           <div>
-            <p class="font-mono text-[13px] text-muted">Public · fastest</p>
-            <h3 class="mt-1.5 text-[22px] font-extrabold tracking-[-0.025em]">Tag me on X</h3>
-            <p class="mt-2 text-[16px] leading-[1.5] text-muted">One sentence is plenty. Tell me the idea and what you bet happens if I ship it.</p>
+            <h3 class="text-[22px] font-extrabold tracking-[-0.025em]">Post it on Reddit</h3>
+            <p class="mt-2 text-[16px] leading-[1.5] text-muted">r/100daysofslop is new and quiet, so I’ll see it.</p>
           </div>
-          <p><a href={xIntent} rel="noopener" class="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-[6px] border-[1.5px] border-ink bg-card px-5 text-[16px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white" data-umami-event="pitch" data-umami-event-via="x">Post to {SITE.xHandle}<Icon name="arrow-up-right" size={18} /></a></p>
+          <p><a href={reddit} rel="noopener" class="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-[6px] border-[1.5px] border-ink bg-card px-5 text-[16px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white" data-umami-event="pitch" data-umami-event-via="reddit">Post in r/100daysofslop<Icon name="arrow-up-right" size={18} /></a></p>
         </div>
       </section>
 
       <section class="rounded-[6px] border border-rule bg-surface p-6" aria-labelledby="direct-email">
-        <h2 id="direct-email" class="text-[20px] font-extrabold tracking-[-0.02em]">Prefer email? (Or reaching out about a project / press)</h2>
-        <p class="mt-1.5 mb-4 text-[16px] leading-[1.5] text-muted">Send your pitch straight to my inbox. Tell me what it is, who would use it, and what handle you want credited.</p>
+        <h2 id="direct-email" class="text-[20px] font-extrabold tracking-[-0.02em]">Or email me</h2>
+        <p class="mt-1.5 mb-4 text-[16px] leading-[1.5] text-muted">Email me your ideas, thoughts, or nonsense. All is good!</p>
         <div class="flex flex-wrap items-center gap-3">
           <div class="min-w-[260px] flex-1">
             <Share url={SITE.email} text="" box plainCopy />
@@ -74,14 +72,6 @@ const jsonLd = [
         </div>
       </section>
 
-      <section class="border-t border-rule pt-7" aria-labelledby="good-pitch">
-        <h2 id="good-pitch" class="display text-[24px] md:text-[30px]">What makes a good day</h2>
-        <ul class="mt-4 grid gap-3 text-[17px] leading-[1.55] md:grid-cols-3 md:gap-6">
-          <li><strong class="block text-ink">Concrete stranger</strong><span class="text-muted">It’s obvious who might try it, buy it, or hire me—even if it’s a tiny niche.</span></li>
-          <li><strong class="block text-ink">Startable in a day</strong><span class="text-muted">Web app, tool, physical print, service, or listing I can get moving fast.</span></li>
-          <li><strong class="block text-ink">Real outcome</strong><span class="text-muted">Something we can actually test in public and see whether it works or bombs.</span></li>
-        </ul>
-      </section>
     </div>
   </article>
 </Base>

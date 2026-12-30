@@ -2,9 +2,9 @@
 export const SITE = {
   name: "100 Days of Slop",
   url: "https://100daysofslop.com",
-  tagline: "A new business idea every day for 100 days.",
+  tagline: "A new business every day for 100 days.",
   description:
-    "I’m Sean, a software engineer in Austin. I’m starting one business project a day for 100 days—posting my guess, the hours, the real costs, and what happens.",
+    "I’m Sean, a software engineer in Austin. I’m starting a new business every day for 100 days and posting my guess, the hours, what it cost and what it made.",
   totalDays: 100,
   author: "Sean Flanagan",
   email: "sean@defaultyes.com",
@@ -42,20 +42,20 @@ export const SITE = {
 // The homepage and the about page make the same promise.
 export const projectRules = [
   {
-    name: "One main project started each day.",
-    text: "Shipped or genuinely in motion—a live site, a print running, or an app submitted for review. Some builds take more than a day, and that’s fine.",
+    name: "Something new every day.",
+    text: "It has to be live by the time I post it.",
   },
   {
-    name: "Guess before anyone sees it.",
-    text: "I write down what I think will happen up front, so you can watch me be wrong.",
+    name: "It has to try to make money.",
+    text: "Sales, ads, subscriptions, whatever fits.",
   },
   {
-    name: "Real money, real hours.",
-    text: "Every dollar in and out goes on the page, alongside my unpaid time.",
+    name: "I guess first.",
+    text: "So you can watch me be wrong.",
   },
   {
-    name: "The flops stay up.",
-    text: "Nothing gets quietly deleted. When something changes later, it gets a dated update.",
+    name: "Everything stays up.",
+    text: "The money, my hours and the flops.",
   },
 ];
 

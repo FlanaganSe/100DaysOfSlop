@@ -403,7 +403,7 @@ async function browserTests() {
           const day = data.projects.find((p: { day: number }) => p.day === 1);
           if (!page.includes(`rel="canonical" href="${data.url.replace(/\/$/, "")}${first}"`) || !feed.includes(first) || !sitemap.includes(first) ||
               page.includes('data-umami-event="product"') !== linked || feed.includes(product) !== linked ||
-              (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("Still in progress — link coming soon.")))
+              (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("Still in progress. Link coming soon.")))
             bad(`${state}: a day can have a public story before its product, at the same address after release`, first);
           else ok(`${state}: correct product link, hours, feed and canonical story address`);
         }
