@@ -19,7 +19,9 @@ console.log(`Title for the page and the video
 ${title}
 
 Links
-${["youtube", "shorts", "x", "threads", "reddit", "instagram", "tiktok", "linkedin", "pinterest", "newsletter"].map((s) => `${s.padEnd(11)} ${link(s)}`).join("\n")}
+${["youtube", "x", "threads", "reddit", "instagram", "tiktok", "linkedin", "pinterest", "newsletter"].map((s) => `${s.padEnd(11)} ${link(s)}`).join("\n")}
+
+Shorts can't carry a clickable link. Say the thing's name out loud and set the long video as the related video.
 
 YouTube description
 ${day.field("summary") ?? "TODO"}
