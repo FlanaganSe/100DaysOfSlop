@@ -1,7 +1,7 @@
 ---
 // What I expected, written before the day went out, beside what has happened since.
 import { short, stamp } from "../lib/data";
-interface Props { guess: { text: string; at: Date }; outcome?: { text: string; at: Date }; ai?: { by: string; chance: number; text: string }; /** For a narrow column: one under the other, smaller. */ small?: boolean }
+interface Props { guess: { text: string; chance?: number; at: Date }; outcome?: { text: string; at: Date }; ai?: { by: string; chance: number; text: string }; /** For a narrow column: one under the other, smaller. */ small?: boolean }
 const { guess, outcome, ai, small = false } = Astro.props;
 const size = small ? "text-[17px]" : "text-[18px] md:text-[22px]";
 ---
@@ -9,6 +9,7 @@ const size = small ? "text-[17px]" : "text-[18px] md:text-[22px]";
   <div>
     <dt class="text-[14px] text-muted">What I guessed, <time datetime={guess.at.toISOString()}>{stamp(guess.at)}</time></dt>
     <dd class={`mt-1 leading-[1.25] text-muted ${size}`}>{guess.text}</dd>
+    {!small && guess.chance !== undefined && <dd class="mt-1 text-[16px] leading-[1.4] text-muted md:text-[17px]" data-my-chance>{guess.chance}% chance it makes any money in 30 days.</dd>}
   </div>
   <div>
     <dt class="text-[14px] text-muted">What happened{outcome && <>, as of <time datetime={outcome.at.toISOString()}>{short(outcome.at)}</time></>}</dt>

@@ -11,7 +11,7 @@ cover:
   src: ./cover.jpg
   alt: "A sample picture standing in for Invoice Nag"
   caption: "Day 15 is as rude as it gets. I tested it on myself."
-guess: { text: "Nobody pays for this. People will think it’s funny and leave.", at: 2026-12-12T14:16:00.000Z }
+guess: { text: "Nobody pays for this. People will think it’s funny and leave.", chance: 15, at: 2026-12-12T14:16:00.000Z }
 aiGuess: { by: "Astra", chance: 22, text: "People will share it for the joke and not pay.", at: 2026-12-12T15:00:00.000Z }
 outcome: { text: "Three people paid. One has already used it.", at: 2026-12-13T15:02:00.000Z }
 shareLine: "He built an app that nags your clients until they pay. Three people bought it."

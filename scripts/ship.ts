@@ -22,5 +22,7 @@ if (!/^hours:/m.test(front) || /^hours:\s*0\s*$/m.test(front)) die(`${project}: 
 if (!/^url:/m.test(front)) die(`${project}: set "url" to a product link, or null if there is none yet`);
 front = front.replace(/^draft:.*\n?/m, "").replace(/^publishedAt:.*\n?/m, "").trimEnd() + `\npublishedAt: ${new Date().toISOString()}`;
 writeFileSync(file, `---\n${front}\n---\n` + text.slice(m[0].length));
+// Not a reason to stop, but it can't be added honestly once the day is out.
+if (!/^aiGuess:/m.test(front) || !/^guess:.*\bchance:/m.test(front)) console.warn(`ship: ${project} has no ${/^aiGuess:/m.test(front) ? "chance in my guess" : "AI guess"}. Add it before you push, or this day can't count in who guesses better.`);
 if (!IS_SAMPLE) execFileSync("node", ["scripts/readme.ts"], { stdio: "inherit" });
 console.log(`ship: ${project} is published as of now. Run pnpm build, look at the page, then push.`);

@@ -28,7 +28,9 @@ where: "TODO"
 # Uncomment these fields. Set url to a real product link, or null if there isn't one yet.
 # url: null
 # hours: 0
-# guess: { text: "TODO what I think will happen", at: "TODO actual time I wrote this guess, with timezone" }
+# chance is out of 100: how likely it is to earn anything in 30 days. Mine comes first, then the AI's (tools/ai-guess.sh in the notes repo).
+# guess: { text: "TODO what I think will happen", chance: TODO, at: "TODO actual time I wrote this guess, with timezone" }
+# aiGuess: paste the line tools/ai-guess.sh prints
 # Optional: YouTube episode link or ID, and credit if a reader pitched the idea.
 # video: "https://www.youtube.com/watch?v=..."
 # pitchedBy: { name: "u/handle", url: "https://..." }

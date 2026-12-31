@@ -119,6 +119,8 @@ function contentTests() {
     const shipped = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     const after = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
     const at = Date.parse(/publishedAt: (\S+)/.exec(after)?.[1] ?? "");
+    if (!/no AI guess/.test(shipped.out)) bad("ship says when the AI's guess is missing", shipped.out);
+    else ok("ship says when the AI's guess is missing");
     const kit = run("node", ["scripts/kit.ts", "013-cli-test"], env);
     if (kit.code || !kit.out.includes("/projects/013-cli-test/?utm_source=youtube&utm_campaign=day-013") || !kit.out.includes("Can a free map earn enough from ads?")) bad("kit prints the title and tagged links", kit.out);
     else ok("kit prints the title and tagged links");
