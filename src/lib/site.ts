@@ -18,6 +18,8 @@ export const SITE = {
     url: "https://defaultyes.com/",
   },
   timeZone: "America/Chicago",
+  /** Proves to Bing Webmaster Tools that this site is Sean's. It is public by design. Removing it unverifies the site. */
+  bingVerify: "79EF8D7FA6F26F98C6B59847A6C7231C",
   repo: "https://github.com/FlanaganSe/100DaysOfSlop",
   // The address the email sign-up form posts to (the EmailOctopus form address; see DEPLOY.md).
   // Leave empty and there is no form, only the follow links.
