@@ -19,6 +19,8 @@
     "ship": "node scripts/ship.ts",
     "metric": "node scripts/metric.ts",
     "due": "node scripts/due.ts",
+    "kit": "node scripts/kit.ts",
+    "readme": "node scripts/readme.ts",
     "indexnow": "node scripts/indexnow.ts"
   },
   "dependencies": {

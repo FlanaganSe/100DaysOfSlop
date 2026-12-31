@@ -1,7 +1,7 @@
 ---
 import { getImage, Picture } from "astro:assets";
 import sean from "../../assets/sean.jpg";
-import { render } from "astro:content";
+import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Follow from "../../components/Follow.astro";
 import Guess from "../../components/Guess.astro";
@@ -9,15 +9,17 @@ import Icon from "../../components/Icon.astro";
 import Ledger from "../../components/Ledger.astro";
 import Share from "../../components/Share.astro";
 import YouTubeFacade from "../../components/YouTubeFacade.astro";
-import { day, hrs, loadProjects, mdPath, net, path, plainExcerpt, result, short, slug, tint, tone, updatePath, usd, youtubeId } from "../../lib/data";
+import { day, hrs, loadProjects, mdPath, net, path, placePath, places, plainExcerpt, result, short, slug, tint, tone, updatePath, usd, youtubeId } from "../../lib/data";
 import { entityIds, personEntity, SITE } from "../../lib/site";
 
 export async function getStaticPaths() {
   const projects = await loadProjects();
-  return projects.map((p, i) => ({ params: { id: p.id }, props: { p, newer: projects[i - 1], older: projects[i + 1] } }));
+  return projects.map((p, i) => ({ params: { id: p.id }, props: { p, newer: projects[i - 1], older: projects[i + 1], place: places(projects).find((x) => x.days.includes(p)) } }));
 }
-const { p, newer, older } = Astro.props;
+const { p, newer, older, place } = Astro.props;
 const { Content } = await render(p);
+const transcript = await getEntry("transcripts", p.id);
+const Transcript = transcript && (await render(transcript)).Content;
 const url = new URL(path(p), Astro.site).href;
 // The short address is the one to say out loud or paste: 100daysofslop.com/12.
 const shortUrl = new URL(`/${p.day}`, Astro.site).href;
@@ -126,6 +128,17 @@ if (videoId) {
           {videoId && <YouTubeFacade id={videoId} day={p.day} title={heading} cover={p.data.cover!.src} alt={p.data.cover!.alt} />}
           {!p.data.headline && <p class="text-[18px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>}
           <div class="prose"><Content /></div>
+
+          {Transcript && (
+            <details class="border-y border-rule py-4">
+              <summary class="cursor-pointer text-[17px] font-bold hover:text-blue">Read what I said in the video</summary>
+              <div class="prose mt-4"><Transcript /></div>
+            </details>
+          )}
+
+          {place && (
+            <p><a href={placePath(place.where)} class="link">All {place.days.length} things I tried selling through {place.where}<Icon name="arrow-right" size={15} /></a></p>
+          )}
 
           {p.data.links && (
             <p class="flex flex-wrap items-center gap-x-5 gap-y-2"><span class="label-sm text-muted">Elsewhere</span>{p.data.links.map((l) => <a href={l.url} rel="noopener" class="link" data-umami-event="elsewhere">{l.label}<Icon name="arrow-up-right" size={14} /></a>)}</p>

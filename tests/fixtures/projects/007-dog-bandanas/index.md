@@ -2,6 +2,7 @@
 title: "Dog Bandanas"
 summary: "Bandanas that say what the dog is thinking, printed when someone orders one. Four designs at $18 each."
 type: "Print on demand"
+where: "Etsy"
 publishedAt: 2026-12-07T20:10:00.000Z
 url: https://example.com/dog-bandanas
 action: "See the shop"

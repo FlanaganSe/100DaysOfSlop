@@ -21,6 +21,7 @@ A project folder holds:
 | `ledger.json` | Optional. Every dollar in and out. Totals everywhere are added up from this file; never type a total by hand. |
 | `cover.jpg` | Required to publish: a real photo or screenshot at least 1200px wide (`.png` and `.webp` work too). Reference it in `index.md` as `cover: { src: ./cover.jpg, alt: "..." }`. |
 | `metrics.json` | Optional. Dated readings of anything that is not money (installs, views, units sold). Add with `pnpm metric`. The page shows the latest value per label. |
+| `transcript.md` | Optional. The video's corrected transcript, no front matter. Shown folded under the write-up. |
 | `updates/YYYY-MM-DD-short-name.md` | Optional later news, one small file each, with `at` and `headline` in the front matter. Add news here; do not rewrite an old write-up. Each one also gets its own page and share image at `/projects/<folder>/<file-name>/`. |
 
 Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
@@ -40,7 +41,7 @@ When there is a link, replace null with it and add a dated update to the same pr
 
 ## Page wording and extra fields
 
-Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name, in words a person would search. Keep the day number out of video titles, or put it last. Optional frontmatter fields: `video` (YouTube episode link or ID, rendered as a click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built).
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. The headline is a question, the same one the video asks. **Read [`docs/writing.md`](docs/writing.md) before writing a page, a title or a post.** Optional frontmatter fields: `where` (where buyers were meant to find it, in the same words each time; three days with the same one get a page at `/through/<where>/`), `video` (YouTube episode link or ID, rendered as a click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built).
 
 Number the project by the day’s main start, not when it goes on sale. A running print or an app in review counts.
 `publishedAt` dates the write-up. Don’t backdate it or promise an exact time for the next one.
@@ -107,6 +108,8 @@ The site is written by one person, in the first person, plainly.
 | `pnpm preview` | Serves `dist/` at http://localhost:8787 the way Cloudflare does. |
 | `pnpm test` | Everything: broken content must fail the build, then the real site, a one-day site and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
 | `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image, and that the newest published day in this checkout is the one that is live. |
+| `pnpm kit <folder>` | Prints the title, a tagged link for each place and a YouTube description for one day. |
+| `pnpm readme` | Rewrites the list of days in `README.md`. `pnpm ship` runs it. |
 | `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
@@ -122,7 +125,7 @@ The site is written by one person, in the first person, plainly.
 | `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`, `due.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`, `due.ts`, `kit.ts`, `readme.ts`. Plain TypeScript run by Node. |
 | `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
 | `.github/workflows/test.yml` | Runs `pnpm test` when templates, styles, scripts or samples change. It does not block a deploy. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
@@ -151,6 +154,8 @@ The site is written by one person, in the first person, plainly.
 
 Dated and not shown on the site. Recheck before relying on them.
 
+- [`docs/writing.md`](docs/writing.md): how to write a day, its title and its posts.
+- [`docs/seo.md`](docs/seo.md): everything we do to be found, daily, weekly and once, with a log.
 - [`docs/measurement.md`](docs/measurement.md): Search Console, Cloudflare and Umami, and what each number means.
 - [`docs/directory-listings.md`](docs/directory-listings.md): where the show is submitted and which directories were skipped.
 - [`docs/decisions.md`](docs/decisions.md): one dated line per decision, with Sean's reason.

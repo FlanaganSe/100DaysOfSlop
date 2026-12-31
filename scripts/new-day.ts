@@ -20,9 +20,11 @@ writeFileSync(
   `${dir}/index.md`,
   `---
 title: ${JSON.stringify(title)}
-headline: "TODO I tried [doing what] [where], in words people search"
+headline: "TODO Will anyone buy [this]? A question, in searchable words"
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
+# Where buyers will find it. Reuse the exact words from earlier days: Etsy, cold calls, the Chrome Web Store.
+where: "TODO"
 # Uncomment these fields. Set url to a real product link, or null if there isn't one yet.
 # url: null
 # hours: 0
@@ -33,7 +35,8 @@ type: "TODO"
 draft: true
 ---
 
-<!-- Open with the thing that actually happened: the print started, the app went into review, someone tried it.
+<!-- Read docs/writing.md first.
+     Open with the thing that actually happened: the print started, the app went into review, someone tried it.
      Who is it for? What do you think they’ll do? If you know why it worked or flopped, show the evidence.
      If you don’t know yet, say what you’re waiting to find out. Add a dated update when you know more.
      Use a real cover, not a mockup of the result. Where the product has a listing, link it back to this day. -->

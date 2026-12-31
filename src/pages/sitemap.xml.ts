@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { loadOverhead, loadProjects, MIN_UPDATE_INDEX_WORDS, path, updatePath, words } from "../lib/data";
+import { latestChange, loadOverhead, loadProjects, MIN_UPDATE_INDEX_WORDS, path, placePath, places, updatePath, words } from "../lib/data";
 
 // Written by hand so <lastmod> is the date a page's content really changed (a new ledger entry,
 // outcome, setup cost, or update), which is the only kind Google uses.
@@ -15,6 +15,7 @@ export async function GET({ site }: APIContext) {
     url("/about/", overhead.asOf),
     url("/pitch/"),
     ...projects.map((p) => url(path(p), p.modifiedAt)),
+    ...places(projects).map((x) => url(placePath(x.where), latestChange(x.days))),
     ...(allNews.length ? [url("/updates/", allNews.reduce((d, n) => (n.u.data.at > d ? n.u.data.at : d), new Date(0)))] : []),
     ...indexableNews.map(({ p, u }) => url(updatePath(p, u), u.data.at)),
   ];

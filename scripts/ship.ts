@@ -3,7 +3,8 @@
 // Then `pnpm build` and push. Stamping here, not when the folder is created, keeps the date honest
 // when a draft is started the night before.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { CONTENT_DIR } from "../src/lib/site.ts";
+import { execFileSync } from "node:child_process";
+import { CONTENT_DIR, IS_SAMPLE } from "../src/lib/site.ts";
 
 const [project] = process.argv.slice(2);
 const die = (msg: string): never => {
@@ -21,4 +22,5 @@ if (!/^hours:/m.test(front) || /^hours:\s*0\s*$/m.test(front)) die(`${project}: 
 if (!/^url:/m.test(front)) die(`${project}: set "url" to a product link, or null if there is none yet`);
 front = front.replace(/^draft:.*\n?/m, "").replace(/^publishedAt:.*\n?/m, "").trimEnd() + `\npublishedAt: ${new Date().toISOString()}`;
 writeFileSync(file, `---\n${front}\n---\n` + text.slice(m[0].length));
+if (!IS_SAMPLE) execFileSync("node", ["scripts/readme.ts"], { stdio: "inherit" });
 console.log(`ship: ${project} is published as of now. Run pnpm build, look at the page, then push.`);

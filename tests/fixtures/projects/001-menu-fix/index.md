@@ -2,6 +2,7 @@
 title: "Menu Fix"
 summary: "The taqueria near me has great food and a menu nobody can read. I rewrote it and offered it to them for $40."
 type: "Service"
+where: "cold calls"
 publishedAt: 2026-12-01T20:10:00.000Z
 url: https://example.com/menu-fix
 action: "See the menu"

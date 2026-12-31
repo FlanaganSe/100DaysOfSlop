@@ -108,7 +108,7 @@ function contentTests() {
     else ok("ship refuses a draft with TODOs");
     const filled = draft.replace(/^headline:.*$/m, 'headline: "Can a free map earn enough from ads?"')
       .replace(/^summary:.*$/m, 'summary: "A free map of local sales. I want to see whether ads can cover the hosting."')
-      .replace('type: "TODO"', "type: Test").replace(/^# url:.*$/m, "url: null")
+      .replace('type: "TODO"', "type: Test").replace('where: "TODO"', "where: Etsy").replace(/^# url:.*$/m, "url: null")
       .replace(/^# guess:.*$/m, 'guess: { text: "Ten visitors.", at: "2026-01-01T14:00:00Z" }');
     writeFileSync(join(dir, "013-cli-test/index.md"), filled);
     const noHours = run("node", ["scripts/ship.ts", "013-cli-test"], env);
@@ -119,6 +119,15 @@ function contentTests() {
     const shipped = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     const after = readFileSync(join(dir, "013-cli-test/index.md"), "utf8");
     const at = Date.parse(/publishedAt: (\S+)/.exec(after)?.[1] ?? "");
+    const kit = run("node", ["scripts/kit.ts", "013-cli-test"], env);
+    if (kit.code || !kit.out.includes("/projects/013-cli-test/?utm_source=youtube&utm_campaign=day-013") || !kit.out.includes("Can a free map earn enough from ads?")) bad("kit prints the title and tagged links", kit.out);
+    else ok("kit prints the title and tagged links");
+    const readme = join(root, "cli", "README.md");
+    writeFileSync(readme, "Top\n<!-- days:start -->\nold\n<!-- days:end -->\nBottom\n");
+    run("node", ["scripts/readme.ts"], { ...env, README_FILE: readme });
+    const listed = readFileSync(readme, "utf8");
+    if (!/^Top\n/.test(listed) || !/Bottom\n$/.test(listed) || /\nold\n/.test(listed) || (listed.match(/^- Day /gm) ?? []).length !== 13) bad("readme lists every published day and keeps the rest", listed);
+    else ok("readme lists every published day and keeps the rest");
     if (shipped.code || /draft/.test(after) || !(at >= before - 1000 && at <= Date.now())) bad("ship stamps the date at publish time", shipped.out + after);
     else ok("ship stamps the date at publish time");
     const again = run("node", ["scripts/ship.ts", "013-cli-test"], env);
@@ -406,6 +415,12 @@ async function browserTests() {
               (linked ? day?.productUrl !== product : day?.productUrl !== null || day?.hours !== 26 || !page.includes("Still in progress. Link coming soon.")))
             bad(`${state}: a day can have a public story before its product, at the same address after release`, first);
           else ok(`${state}: correct product link, hours, feed and canonical story address`);
+        }
+        if (state === "sample") {
+          const [hub, inHub, outside] = await Promise.all(["/through/etsy/", "/projects/011-bagel-vase/", "/projects/012-invoice-nag/"].map(async (path) => (await fetch(BASE + path)).text()));
+          if (!hub.includes("What 3 things made selling through Etsy") || !inHub.includes('href="/through/etsy/"') || outside.includes("/through/") || !inHub.includes("Read what I said in the video") || outside.includes("Read what I said in the video"))
+            bad("three days in one place get a shared page, and a transcript shows only where there is one", "/through/etsy/");
+          else ok("three days in one place get a shared page, and a transcript shows only where there is one");
         }
         await audit(browser, state, [...paths]);
         if (state === "sample") await behave(browser);

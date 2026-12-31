@@ -2,6 +2,7 @@
 title: "Leftover Labels"
 summary: "Printable fridge labels with a guilt date, the day you have to admit you are not going to eat it. $4 for the sheet."
 type: "Printable PDF"
+where: "Etsy"
 publishedAt: 2026-12-05T20:10:00.000Z
 url: https://example.com/leftover-labels
 action: "Buy the PDF"

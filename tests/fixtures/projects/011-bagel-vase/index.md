@@ -2,6 +2,7 @@
 title: "The Bagel Vase"
 summary: "A vase shaped like a bagel, on Etsy for $24. I made six and listed them, and I still own five."
 type: "Physical thing"
+where: "Etsy"
 publishedAt: 2026-12-11T20:10:00.000Z
 url: https://example.com/bagel-vase
 action: "See it on Etsy"

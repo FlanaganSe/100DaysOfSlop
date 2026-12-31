@@ -19,6 +19,9 @@ const projects = defineCollection({
       summary: z.string().min(50).max(170),
       // What kind of business: "3D printing", "eBay resale", "Browser extension".
       type: z.string().min(2).max(24),
+      // Where buyers were meant to find it: "Etsy", "cold calls", "the Chrome Web Store". Reuse the same words each time:
+      // three days with the same `where` get a page of their own at /through/<where>/.
+      where: z.string().min(2).max(24).optional(),
       // Set by `pnpm ship` when the day goes live. A draft has none.
       publishedAt: z.coerce.date().optional(),
       status: z.enum(["running", "ended"]).default("running"),
@@ -82,4 +85,10 @@ const metrics = defineCollection({
   }),
 });
 
-export const collections = { projects, ledgers, updates, metrics };
+// What was said in the day's video, corrected by hand or by an agent. Shown folded under the write-up.
+const transcripts = defineCollection({
+  loader: glob({ pattern: "*/transcript.md", base, generateId: folder }),
+  schema: z.strictObject({}),
+});
+
+export const collections = { projects, ledgers, updates, metrics, transcripts };

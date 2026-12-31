@@ -156,6 +156,23 @@ export function totals(projects: Project[], overhead?: Money) {
 }
 
 /** "012-bagel-vase/2026-12-13-fifth-sale" -> "2026-12-13-fifth-sale" */
+/** Days that share a `where`, newest first, once there are enough to compare: "Etsy" -> /through/etsy/ */
+export const MIN_PLACE_DAYS = 3;
+export const placeSlug = (where: string) => where.toLowerCase().replace(/^the /, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const placePath = (where: string) => `/through/${placeSlug(where)}/`;
+export function places(projects: Project[]) {
+  const by = new Map<string, { where: string; days: Project[] }>();
+  for (const p of projects) {
+    if (!p.data.where) continue;
+    const key = placeSlug(p.data.where);
+    const place = by.get(key) ?? { where: p.data.where, days: [] };
+    place.days.push(p);
+    by.set(key, place);
+  }
+  return [...by.values()].filter((x) => x.days.length >= MIN_PLACE_DAYS);
+}
+export const latestChange = (days: Project[]) => days.reduce((d, p) => (p.modifiedAt > d ? p.modifiedAt : d), new Date(0));
+
 export const slug = (u: { id: string }) => u.id.split("/")[1]!;
 export const updatePath = (p: { id: string }, u: { id: string }) => `/projects/${p.id}/${slug(u)}/`;
 export const pad = (day: number) => String(day).padStart(3, "0");
