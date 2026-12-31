@@ -20,7 +20,7 @@ writeFileSync(
   `${dir}/index.md`,
   `---
 title: ${JSON.stringify(title)}
-headline: "TODO I tried [doing what] [where], in the words someone would search, 20 to 64 characters"
+headline: "TODO I tried [doing what] [where], in words people search"
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
 # Uncomment these fields. Set url to a real product link, or null if there isn't one yet.
