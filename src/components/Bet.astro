@@ -3,19 +3,19 @@
 // The site has no server, so a tap is counted by Umami as "bet" with the day and the pick. Copy the totals in with
 //   pnpm metric <folder> "Bet yes" 19    and    pnpm metric <folder> "Bet no" 41
 // and the page shows them. Buttons stay hidden without JavaScript, once it has earned something, and after 30 days.
-import { betCloses, bets, short, type Project } from "../lib/data";
+import { betCloses, betOpen, bets, earnedInTime, short, type Project } from "../lib/data";
 interface Props { p: Project }
 const { p } = Astro.props;
 const closes = betCloses(p);
-const earnedInTime = p.money.entries.some((e) => e.kind === "earned" && e.at <= closes);
+const won = earnedInTime(p);
 const { yes, no } = bets(p);
 const total = yes + no;
-const shut = Date.now() >= +closes || earnedInTime;
+const shut = !betOpen(p);
 const b = "h-11 flex-1 rounded-[6px] border border-ink/25 bg-card px-4 text-[16px] font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-white";
 ---
 {shut ? total >= 10 && (
   <p class="text-[16px] leading-[1.45] md:text-[17px]" data-bet-result>
-    Did it make any money in its first 30 days? <strong>{earnedInTime ? "Yes." : "No."}</strong> {earnedInTime ? no : yes} of {total} readers got it wrong.
+    Did it make any money in its first 30 days? <strong>{won ? "Yes." : "No."}</strong> {won ? no : yes} of {total} readers got it wrong.
   </p>
 ) : (
   <div hidden data-bet={p.id} data-day={p.day} data-closes={closes.toISOString()} class="rounded-[4px] border border-rule bg-surface p-4">

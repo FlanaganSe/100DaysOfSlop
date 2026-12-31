@@ -65,6 +65,13 @@ const iconFor = (name: string) => (name === "YouTube" ? "video" : name === "Redd
         ok = false;
       }
       said.textContent = ok ? "You’re on the list. The first email comes Sunday." : "That didn’t go through. Check the address and try again.";
+      if (ok && location.pathname !== "/pitch/") {
+        const pitch = document.createElement("a");
+        pitch.href = "/pitch/";
+        pitch.className = "underline underline-offset-4";
+        pitch.textContent = "Got an idea I should try?";
+        said.append(" ", pitch);
+      }
       said.hidden = false;
       form.hidden = ok;
       button.disabled = false;

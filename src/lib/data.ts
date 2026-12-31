@@ -174,6 +174,9 @@ export function places(projects: Project[]) {
 /** Readers bet on whether a day makes any money in its first 30 days. */
 export const BET_DAYS = 30;
 export const betCloses = (p: Project) => new Date(+p.data.publishedAt + BET_DAYS * 86_400_000);
+/** Money that arrived inside the 30 days, which settles the bet early. */
+export const earnedInTime = (p: Project) => p.money.entries.some((e) => e.kind === "earned" && e.at <= betCloses(p));
+export const betOpen = (p: Project) => Date.now() < +betCloses(p) && !earnedInTime(p);
 const BET_LABELS = ["Bet yes", "Bet no"];
 export const bets = (p: Project) => {
   const at = (label: string) => p.counts.find((c) => c.label === label)?.value ?? 0;
