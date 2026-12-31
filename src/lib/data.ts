@@ -171,6 +171,17 @@ export function places(projects: Project[]) {
   }
   return [...by.values()].filter((x) => x.days.length >= MIN_PLACE_DAYS);
 }
+/** Every place tried, however few times, for the results table. Days with no `where` are left out. Best after costs first. */
+export function bySpot(projects: Project[]) {
+  const by = new Map<string, Project[]>();
+  for (const p of projects) if (p.data.where) by.set(placeSlug(p.data.where), [...(by.get(placeSlug(p.data.where)) ?? []), p]);
+  return [...by.values()]
+    .map((days) => {
+      const where = days[0]!.data.where!;
+      return { where, label: where[0]!.toUpperCase() + where.slice(1), days, page: days.length >= MIN_PLACE_DAYS, paid: days.filter((p) => p.money.earned > 0).length, net: totals(days).net };
+    })
+    .sort((a, b) => b.net - a.net);
+}
 export const latestChange = (days: Project[]) => days.reduce((d, p) => (p.modifiedAt > d ? p.modifiedAt : d), new Date(0));
 
 export const slug = (u: { id: string }) => u.id.split("/")[1]!;

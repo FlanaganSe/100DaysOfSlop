@@ -1,27 +1,85 @@
 ---
+// The table of every day, added up. It is the page meant to be found by people who have never heard of the series,
+// so the question in the title is one they type (docs/seo.md, "Searches to win") and the answer comes first.
 import Base from "../../layouts/Base.astro";
 import DayList from "../../components/DayList.astro";
 import SortToggle from "../../components/SortToggle.astro";
-import { hrs, loadOverhead, loadProjects, net, totals, usd } from "../../lib/data";
+import { bySpot, day, hrs, latestChange, loadOverhead, loadProjects, net, placePath, tone, totals, usd } from "../../lib/data";
 import { SITE } from "../../lib/site";
 const projects = await loadProjects();
 const overhead = await loadOverhead();
 const sum = totals(projects, overhead);
 const n = projects.length;
+const done = n >= SITE.totalDays;
+const paid = projects.filter((p) => p.money.earned > 0).length;
+const ahead = projects.filter((p) => p.money.net > 0).length;
+const spots = bySpot(projects);
+const asOf = n ? new Date(Math.max(+latestChange(projects), +(overhead.asOf ?? 0))) : undefined;
+const title = `Which side hustles actually make money? I${done ? " tried" : "’m trying"} ${SITE.totalDays}`;
+const soFar = n === 1
+  ? `One so far, and it ${paid ? "has brought in money" : "hasn’t brought in any money yet"}.`
+  : `${n}${done ? "" : " so far"}. ${paid === 0 ? "None have brought in any money" : `${paid} brought in money`}, and ${ahead === 0 ? "none" : ahead} ${ahead === 1 ? "is" : "are"} ahead after costs.`;
+const h2 = "display text-[26px] md:text-[32px]";
+const text = "mt-3 text-[17px] leading-[1.6] md:text-[18px]";
+const a = "font-semibold text-blue underline-offset-4 hover:underline";
 ---
 <Base
-  title={n === 1 ? `The first day and what it made | ${SITE.name}` : n ? `All ${n} days and what each one made | ${SITE.name}` : `All days | ${SITE.name}`}
-  description={n ? `The first ${n} of my ${SITE.totalDays} projects, with my guesses, results, hours and costs. The total so far is ${net(sum.net)} after costs.` : "The list of days opens with day 1. Nothing is out yet."}
+  title={title}
+  description={n ? `I start a new business every day and post what each one cost and made. ${soFar} Every sale, cost and hour is in the table.` : "The list of days opens with day 1. Nothing is out yet."}
   noindex={n === 0}
 >
   <div class="wrap pt-8 md:pt-14">
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-md:border-b max-md:border-rule max-md:pb-3">
-      <div>
-        <h1 class="display text-[36px] md:text-[56px]">Every day so far</h1>
-        {n > 0 && <p class="mt-1.5 text-[15px] text-muted">{n} of {SITE.totalDays} started: {usd(sum.earned)} made, {usd(sum.spent)} spent, and {hrs(sum.hours)} unpaid.</p>}
-      </div>
-      {n > 2 && <SortToggle />}
-    </div>
-    {n ? <div class="md:mt-8"><DayList projects={projects} overhead={overhead} total={sum} /></div> : <p class="mt-5 text-[18px]">Nothing yet. The list opens with day 1. <a href="/" class="font-semibold text-blue underline-offset-4 hover:underline">Back to the front page</a></p>}
+    <h1 class="display max-w-[900px] text-[36px] md:text-[56px]">Which side hustles actually make money?</h1>
+    {n ? (
+      <>
+        <p class="mt-4 max-w-[760px] text-[18px] leading-[1.45] md:text-[20px]" data-answer>
+          I’m {done ? "done starting" : "starting"} {SITE.totalDays} small businesses, one a day, and writing down what each one makes. <strong>{soFar}</strong>
+        </p>
+        <p class="mt-3 max-w-[760px] text-[17px] leading-[1.5] text-muted md:text-[18px]">
+          All together: {usd(sum.earned)} made, {usd(sum.spent)} spent, and {hrs(sum.hours)} unpaid.{asOf && <> Last changed <time datetime={asOf.toISOString()}>{day(asOf)}</time>.</>}
+        </p>
+        {n > 2 && <div class="mt-6"><SortToggle /></div>}
+        <div class="mt-4 max-md:border-t max-md:border-rule md:mt-6"><DayList projects={projects} overhead={overhead} total={sum} split /></div>
+
+        {spots.length > 1 && n >= 5 && (
+          <section class="mt-12 max-w-[760px] md:mt-16" aria-labelledby="where">
+            <h2 id="where" class={h2}>Where I tried to sell them</h2>
+            <table class="mt-4 w-full border-collapse text-left text-[16px] md:text-[17px]">
+              <thead class="bg-surface text-[14px] text-muted">
+                <tr>
+                  <th scope="col" class="py-2.5 pl-3 font-medium">Place</th>
+                  <th scope="col" class="py-2.5 text-right font-medium">Tried</th>
+                  <th scope="col" class="py-2.5 text-right font-medium">Got paid</th>
+                  <th scope="col" class="py-2.5 pr-3 text-right font-medium">After costs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {spots.map((s) => (
+                  <tr class="border-b border-rule">
+                    <th scope="row" class="py-3 pl-3 font-semibold">{s.page ? <a href={placePath(s.where)} class={a}>{s.label}</a> : s.label}</th>
+                    <td class="py-3 text-right font-mono text-[15px]">{s.days.length}</td>
+                    <td class="py-3 text-right font-mono text-[15px]">{s.paid}</td>
+                    <td class={`num py-3 pr-3 text-right ${tone(s.net)}`}>{net(s.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
+        <div class="mt-12 grid max-w-[1100px] gap-x-16 gap-y-10 md:mt-16 md:grid-cols-2">
+          <section aria-labelledby="count">
+            <h2 id="count" class={h2}>How I count the money</h2>
+            <p class={text}>A sale goes in at full price. Fees, materials, postage and refunds come out as costs. My hours are listed but I don’t charge for them, so “after costs” looks better than it would if I paid myself.</p>
+            <p class={text}>I write down a guess before each one goes out, and it stays on the page. The flops stay too. You can <a href="/data.json" class={a}>download all the numbers</a> or read <a href="/about/" class={a}>the rules</a>.</p>
+          </section>
+          <section aria-labelledby="limits">
+            <h2 id="limits" class={h2}>What a zero means here</h2>
+            <p class={text}>It can just mean hardly anyone saw it. I’m one person giving each of these about a day, so a zero doesn’t prove the idea is bad. When I know how many people looked, it’s on that day’s page.</p>
+            <p class={text}>Later sales get added, so the table keeps changing. Think I’m missing one? <a href="/pitch/" class={a}>Pitch it</a> and I might try it.</p>
+          </section>
+        </div>
+      </>
+    ) : <p class="mt-5 text-[18px]">I’m starting {SITE.totalDays} small businesses to find out, one a day. The list opens with day 1. <a href="/" class={a}>Back to the front page</a></p>}
   </div>
 </Base>

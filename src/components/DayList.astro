@@ -2,15 +2,18 @@
 // Every day as a table: what it was, the guess beside what happened, the hours and what was left after costs.
 // On a phone each row folds to the name, the guess and the money.
 import Icon from "./Icon.astro";
-import { fill, net, pad, path, result, said, tone, type Money, type Project } from "../lib/data";
+import { fill, net, pad, path, result, said, tone, usd, type Money, type Project } from "../lib/data";
 interface Props {
   projects: Project[];
   limit?: number;
   /** The running costs and the grand total, as the last two rows. */
   overhead?: Money;
-  total?: { net: number; hours: number };
+  total?: { net: number; hours: number; earned: number; spent: number };
+  /** Adds what came in and what went out as their own columns on wide screens. */
+  split?: boolean;
 }
-const { projects, limit, overhead, total } = Astro.props;
+const { projects, limit, overhead, total, split = false } = Astro.props;
+const cash = "text-right font-mono text-[14px] whitespace-nowrap text-muted max-xl:hidden";
 const th = "py-2.5 text-left font-medium";
 ---
 <table class="w-full table-fixed border-collapse text-left" data-index data-limit={limit}>
@@ -21,6 +24,7 @@ const th = "py-2.5 text-left font-medium";
       <th scope="col" class={`${th} w-[166px] max-lg:hidden`}>Kind</th>
       <th scope="col" class={`${th} w-[286px] max-lg:hidden`}>Guess, then what happened</th>
       <th scope="col" class={`${th} w-[66px] text-right`}>Hours</th>
+      {split && <><th scope="col" class={`${th} w-[84px] text-right max-xl:hidden`}>Made</th><th scope="col" class={`${th} w-[84px] text-right max-xl:hidden`}>Cost</th></>}
       <th scope="col" class={`${th} w-[118px] pr-3 text-right`}>After costs</th>
     </tr>
   </thead>
@@ -39,6 +43,7 @@ const th = "py-2.5 text-left font-medium";
             <span class="flex items-center gap-1.5"><span class="min-w-[25%] truncate">{p.data.guess!.text}</span><Icon name="arrow-right" size={12} class="shrink-0" /><span class="sr-only">then</span><span class={`max-w-[70%] shrink-0 truncate ${p.data.outcome ? "md:font-semibold md:text-ink" : ""}`}>{p.data.outcome?.text ?? "No result yet."}</span></span>
           </td>
           <td class="text-right font-mono text-[14px] whitespace-nowrap text-muted max-md:hidden">{p.data.hours} h<span class="sr-only">ours</span></td>
+          {split && <><td class={cash}>{usd(p.money.earned)}</td><td class={cash}>{usd(p.money.spent)}</td></>}
           <td class={`num text-right text-[15px] max-md:col-start-3 max-md:row-span-2 max-md:row-start-1 md:pr-3 md:text-[16px] ${tone(p.money.net)}`}>{net(p.money.net)}</td>
         </tr>
       );
@@ -54,6 +59,7 @@ const th = "py-2.5 text-left font-medium";
             <span class="ml-2 text-[15px] text-muted max-md:hidden">Setup costs</span>
           </th>
           <td class="max-lg:hidden"></td><td class="max-lg:hidden"></td><td class="max-md:hidden"></td>
+          {split && <><td class={cash}>{usd(overhead.earned)}</td><td class={cash}>{usd(overhead.spent)}</td></>}
           <td class={`num text-right text-[15px] md:pr-3 md:text-[16px] ${tone(overhead.net)}`}>{net(overhead.net)}</td>
         </tr>
       )}
@@ -61,6 +67,7 @@ const th = "py-2.5 text-left font-medium";
         <th scope="row" colspan="2" class="py-4 pl-3 text-[16px] font-semibold max-md:py-0 max-md:pl-0 md:text-[17px]">All of it, so far</th>
         <td class="max-lg:hidden"></td><td class="max-lg:hidden"></td>
         <td class="text-right font-mono text-[14px] whitespace-nowrap text-muted max-md:hidden">{total.hours} h<span class="sr-only">ours</span></td>
+        {split && <><td class={cash}>{usd(total.earned)}</td><td class={cash}>{usd(total.spent)}</td></>}
         <td class={`num text-right text-[15px] md:pr-3 md:text-[16px] ${tone(total.net)}`}>{net(total.net)}</td>
       </tr>
     </tfoot>
