@@ -103,10 +103,15 @@ function contentTests() {
     else ok("new day is an undated draft");
     if (!/^headline:/m.test(draft) || !/at: "TODO/.test(draft)) bad("starter prompts for a headline and the real prediction time", draft);
     else ok("starter prompts for a headline and the real prediction time");
+    const noCover = run("node", ["scripts/ship.ts", "013-cli-test"], env);
+    if (noCover.code === 0 || !/no cover photo/.test(noCover.out)) bad("ship says how to add the cover photo", noCover.out);
+    else ok("ship says how to add the cover photo");
+    const withCover = draft.replace(/^# cover:.*$/m, 'cover: { src: ./cover.jpg, alt: "A phone showing the map" }');
+    writeFileSync(join(dir, "013-cli-test/index.md"), withCover);
     const early = run("node", ["scripts/ship.ts", "013-cli-test"], env);
     if (early.code === 0 || !/TODO/.test(early.out)) bad("ship refuses a draft with TODOs", early.out);
     else ok("ship refuses a draft with TODOs");
-    const filled = draft.replace(/^headline:.*$/m, 'headline: "Can a free map earn enough from ads?"')
+    const filled = withCover.replace(/^headline:.*$/m, 'headline: "Can a free map earn enough from ads?"')
       .replace(/^summary:.*$/m, 'summary: "A free map of local sales. I want to see whether ads can cover the hosting."')
       .replace('type: "TODO"', "type: Test").replace('where: "TODO"', "where: Etsy").replace(/^# url:.*$/m, "url: null")
       .replace(/^# guess:.*$/m, 'guess: { text: "Ten visitors.", at: "2026-01-01T14:00:00Z" }');

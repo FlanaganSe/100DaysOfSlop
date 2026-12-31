@@ -17,6 +17,7 @@ const text = readFileSync(file, "utf8");
 const m = /^---\n([\s\S]*?)\n---\n/.exec(text) ?? die(`${file} has no front matter`);
 let front = m[1] as string;
 if (!/^draft:\s*true\s*$/m.test(front)) die(`${project} is not a draft; it is already published`);
+if (!/^cover:/m.test(front)) die(`${project}: no cover photo. Save cover.jpg beside index.md and add the line  cover: { src: ./cover.jpg, alt: "what it shows" }`);
 if (/\bTODO\b/.test(front)) die(`${project} still has a TODO in its front matter`);
 if (!/^hours:/m.test(front) || /^hours:\s*0\s*$/m.test(front)) die(`${project}: set "hours" to the time spent so far`);
 if (!/^url:/m.test(front)) die(`${project}: set "url" to a product link, or null if there is none yet`);

@@ -84,7 +84,7 @@ async function load(): Promise<Project[]> {
       const day = Number(p.id.slice(0, 3));
       // A published day documents real work. The write-up can be public before the product is.
       const publishedAt = p.data.publishedAt ?? fail(`${p.id}: no publishedAt. Publish with "pnpm ship ${p.id}", which sets it`);
-      if (!p.data.cover) fail(`${p.id}: a published day needs a cover photo or screenshot (cover.jpg beside index.md)`);
+      if (!p.data.cover) fail(`${p.id}: a published day needs a cover photo or screenshot: save cover.jpg beside index.md and add the line  cover: { src: ./cover.jpg, alt: "what it shows" }`);
       else if (p.data.cover.src.width < 1200) fail(`${p.id}: the cover is ${p.data.cover.src.width}px wide; it needs at least 1200 so link previews and Google can show it large`);
       if (p.data.url === undefined) fail(`${p.id}: a published day needs "url": a real product link, or null if there is none yet`);
       if (p.data.action && !p.data.url) fail(`${p.id}: "action" needs a product link; remove the button label until there is one`);

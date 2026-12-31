@@ -31,6 +31,8 @@ where: "TODO"
 # chance is out of 100: how likely it is to earn anything in 30 days. Mine comes first, then the AI's (tools/ai-guess.sh in the notes repo).
 # guess: { text: "TODO what I think will happen", chance: TODO, at: "TODO actual time I wrote this guess, with timezone" }
 # aiGuess: paste the line tools/ai-guess.sh prints
+# A real photo or screenshot, at least 1200px wide, saved beside this file. A day can't publish without one.
+# cover: { src: ./cover.jpg, alt: "TODO what the photo shows" }
 # Optional: YouTube episode link or ID, and credit if a reader pitched the idea.
 # video: "https://www.youtube.com/watch?v=..."
 # pitchedBy: { name: "u/handle", url: "https://..." }
