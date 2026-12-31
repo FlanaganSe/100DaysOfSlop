@@ -33,7 +33,7 @@ const a = "font-semibold text-blue underline-offset-4 hover:underline";
     {n ? (
       <>
         <p class="mt-4 max-w-[760px] text-[18px] leading-[1.45] md:text-[20px]" data-answer>
-          I’m {done ? "done starting" : "starting"} {SITE.totalDays} small businesses, one a day, and writing down what each one makes. <strong>{soFar}</strong>
+          A side hustle is just a small business. {done ? `I started ${SITE.totalDays} of them, one a day, and wrote down what each one made.` : `I’m starting ${SITE.totalDays} of them, one a day, and writing down what each one makes.`} <strong>{soFar}</strong>
         </p>
         <p class="mt-3 max-w-[760px] text-[17px] leading-[1.5] text-muted md:text-[18px]">
           All together: {usd(sum.earned)} made, {usd(sum.spent)} spent, and {hrs(sum.hours)} unpaid.{asOf && <> Last changed <time datetime={asOf.toISOString()}>{day(asOf)}</time>.</>}
