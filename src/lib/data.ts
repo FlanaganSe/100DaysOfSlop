@@ -180,6 +180,9 @@ export const tint: Record<Result, string> = { waiting: "bg-surface", profit: "bg
 export const sign: Record<Result, string> = { waiting: "?", profit: "+", loss: "\u2212", even: "0" };
 export const said: Record<Result, string> = { waiting: "waiting on numbers", profit: "made money", loss: "lost money", even: "broke even" };
 
+/** Everything starts as slop. It stops being slop when a stranger pays, on any day. */
+export const sold = (p: Project) => p.money.earned > 0;
+
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", { timeZone: SITE.timeZone, ...o });
 /** "Dec 12, 2026" */
 export const day = (d: Date) => fmt(d, { month: "short", day: "numeric", year: "numeric" });

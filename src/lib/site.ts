@@ -2,7 +2,7 @@
 export const SITE = {
   name: "100 Days of Slop",
   url: "https://100daysofslop.com",
-  tagline: "A new business every day for 100 days.",
+  tagline: "100 businesses in 100 days.",
   description:
     "I’m Sean, a software engineer in Austin. I’m starting a new business every day for 100 days and posting my guess, the hours, what it cost and what it made.",
   totalDays: 100,

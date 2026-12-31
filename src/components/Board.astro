@@ -5,7 +5,7 @@
 // The dashed "Up next" square invites readers to pitch an idea for a future day.
 import { Picture } from "astro:assets";
 import Icon from "./Icon.astro";
-import { loadOverhead, loadProjects, net, pad, path, result, said, sign, tint, tone } from "../lib/data";
+import { loadOverhead, loadProjects, net, pad, path, result, said, sign, sold, tint, tone } from "../lib/data";
 import { SITE } from "../lib/site";
 
 const projects = await loadProjects();
@@ -51,7 +51,7 @@ const empty = `${cell} flex border border-rule bg-card/60 px-3 font-mono text-[1
                   <Picture src={p.data.cover!.src} alt={p.data.cover!.alt} formats={["avif", "webp"]} widths={[140, 280]} sizes="124px" loading="lazy" class="h-[58px] w-full shrink-0 border-b border-ink/10 object-cover object-top" />
                   <span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-1.5 pb-2">
                     <span>
-                      <span class="flex items-center justify-between text-[13px]"><span class="font-mono text-muted"><span class="sr-only">Day </span>{pad(d)}</span>{d === latest ? <span class="font-semibold">latest</span> : res === "waiting" && <span class="text-muted">waiting</span>}</span>
+                      <span class="flex items-center justify-between text-[13px]"><span class="font-mono text-muted"><span class="sr-only">Day </span>{pad(d)}</span>{sold(p) ? <span class="rounded-[3px] bg-profit px-1.5 font-bold text-white">Sold</span> : <span class="font-bold text-blue">Slop</span>}</span>
                       <span class="mt-0.5 line-clamp-2 text-[15px] leading-[1.2] font-semibold">{p.data.title}</span>
                     </span>
                     <span class={`num text-[15px] ${money}`}>{net(p.money.net)}<span class="sr-only">, {said[res]}</span></span>
