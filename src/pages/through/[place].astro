@@ -3,7 +3,6 @@
 import Base from "../../layouts/Base.astro";
 import DayList from "../../components/DayList.astro";
 import { hrs, loadProjects, net, places, placeSlug, totals, usd } from "../../lib/data";
-import { SITE } from "../../lib/site";
 export async function getStaticPaths() {
   return places(await loadProjects()).map((place) => ({ params: { place: placeSlug(place.where) }, props: { place } }));
 }
@@ -11,12 +10,13 @@ const { where, days } = Astro.props.place;
 const n = days.length;
 const sum = totals(days);
 const paid = days.filter((p) => p.money.earned > 0).length;
-const heading = `What ${n} things made selling through ${where}`;
+// The question people type, then what is different here. "on Etsy", but "with cold calls".
+const heading = `Can you make money ${/calls|emails|letters|mail|ads|visits/i.test(where) ? "with" : "on"} ${where}?`;
 ---
-<Base title={`${heading} | ${SITE.name}`} description={`I tried selling ${n} different things through ${where}. ${paid} of them made a sale. Together they made ${usd(sum.earned)}, cost ${usd(sum.spent)} and took ${hrs(sum.hours)}.`}>
+<Base title={`${heading} What my ${n} tries made`} description={`I tried selling ${n} different things through ${where}. ${paid} of them made a sale. Together they made ${usd(sum.earned)}, cost ${usd(sum.spent)} and took ${hrs(sum.hours)}.`}>
   <div class="wrap pt-8 md:pt-14">
     <h1 class="display text-[36px] md:text-[56px]">{heading}</h1>
-    <p class="mt-4 max-w-[700px] text-[18px] leading-[1.45] md:text-[20px]">{paid} of {n} made a sale. Together they made {usd(sum.earned)}, cost {usd(sum.spent)} and took {hrs(sum.hours)} I wasn’t paid for. That’s {net(sum.net)} after costs.</p>
+    <p class="mt-4 max-w-[700px] text-[18px] leading-[1.45] md:text-[20px]">I tried {n} things and {paid === 0 ? "none" : paid} of them made a sale. Together they made {usd(sum.earned)}, cost {usd(sum.spent)} and took {hrs(sum.hours)} I wasn’t paid for. That’s {net(sum.net)} after costs.</p>
     <div class="mt-6 md:mt-8"><DayList projects={days} /></div>
     <p class="mt-6"><a href="/projects/" class="link">Every day so far</a></p>
   </div>

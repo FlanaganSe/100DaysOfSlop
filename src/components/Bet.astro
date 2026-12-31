@@ -1,0 +1,56 @@
+---
+// Readers bet for or against a day: will it make any money in its first 30 days? Free, nothing to win.
+// The site has no server, so a tap is counted by Umami as "bet" with the day and the pick. Copy the totals in with
+//   pnpm metric <folder> "Bet yes" 19    and    pnpm metric <folder> "Bet no" 41
+// and the page shows them. Buttons stay hidden without JavaScript, once it has earned something, and after 30 days.
+import { betCloses, bets, short, type Project } from "../lib/data";
+interface Props { p: Project }
+const { p } = Astro.props;
+const closes = betCloses(p);
+const earnedInTime = p.money.entries.some((e) => e.kind === "earned" && e.at <= closes);
+const { yes, no } = bets(p);
+const total = yes + no;
+const shut = Date.now() >= +closes || earnedInTime;
+const b = "h-11 flex-1 rounded-[6px] border border-ink/25 bg-card px-4 text-[16px] font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-white";
+---
+{shut ? total >= 10 && (
+  <p class="text-[16px] leading-[1.45] md:text-[17px]" data-bet-result>
+    Did it make any money in its first 30 days? <strong>{earnedInTime ? "Yes." : "No."}</strong> {earnedInTime ? no : yes} of {total} readers got it wrong.
+  </p>
+) : (
+  <div hidden data-bet={p.id} data-day={p.day} data-closes={closes.toISOString()} class="rounded-[4px] border border-rule bg-surface p-4">
+    <p class="text-[17px] font-bold" id="bet">Will this make any money by {short(closes)}?</p>
+    {total >= 10 && <p class="mt-1 text-[15px] text-muted">{no} of {total} readers say no.</p>}
+    <div class="mt-3 flex gap-2" role="group" aria-labelledby="bet">
+      <button type="button" class={b} data-pick="yes">Yes</button>
+      <button type="button" class={b} data-pick="no">No</button>
+    </div>
+    <p hidden role="status" class="mt-1 text-[16px] leading-[1.45]"><span data-said></span> The answer goes in the Sunday email after {short(closes)}. <a href="#follow" class="font-semibold text-blue underline-offset-4 hover:underline">Get the email</a></p>
+  </div>
+)}
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-bet]")) {
+    if (Date.now() >= Date.parse(box.dataset.closes!)) continue;
+    const key = `bet:${box.dataset.bet}`;
+    const group = box.querySelector<HTMLElement>("[role=group]")!;
+    const done = box.querySelector<HTMLElement>("[role=status]")!;
+    const show = (pick: string) => {
+      done.querySelector("[data-said]")!.textContent = `You said ${pick}.`;
+      group.hidden = true;
+      group.style.display = "none";
+      done.hidden = false;
+    };
+    let before: string | null = null;
+    try { before = localStorage.getItem(key); } catch { /* private mode: they can bet again */ }
+    if (before === "yes" || before === "no") show(before);
+    for (const button of group.querySelectorAll<HTMLButtonElement>("button")) {
+      button.addEventListener("click", () => {
+        const pick = button.dataset.pick!;
+        (window as unknown as { umami?: { track: (name: string, data: object) => void } }).umami?.track("bet", { day: Number(box.dataset.day), pick });
+        try { localStorage.setItem(key, pick); } catch { /* as above */ }
+        show(pick);
+      });
+    }
+    box.hidden = false;
+  }
+</script>

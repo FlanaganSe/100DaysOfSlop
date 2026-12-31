@@ -382,7 +382,7 @@ function dayOne() {
   for (const f of ["000-day-zero", "001-menu-fix"]) cpSync(join(FIXTURES, f), join(dir, f), { recursive: true });
   rmSync(join(dir, "001-menu-fix/updates"), { recursive: true });
   const file = join(dir, "001-menu-fix/index.md");
-  writeFileSync(file, readFileSync(file, "utf8").replace(/^outcome:.*\n/m, "").replace(/^url:.*$/m, "url: null").replace(/^action:.*\n/m, "").replace(/^hours:.*$/m, "hours: 26"));
+  writeFileSync(file, readFileSync(file, "utf8").replace(/^outcome:.*\n/m, "").replace(/^url:.*$/m, "url: null").replace(/^action:.*\n/m, "").replace(/^hours:.*$/m, "hours: 26").replace(/^publishedAt:.*$/m, `publishedAt: ${new Date(Date.now() - 86_400_000).toISOString()}`));
   return `./${dir}`;
 }
 
@@ -418,9 +418,20 @@ async function browserTests() {
         }
         if (state === "sample") {
           const [hub, inHub, outside] = await Promise.all(["/through/etsy/", "/projects/011-bagel-vase/", "/projects/012-invoice-nag/"].map(async (path) => (await fetch(BASE + path)).text()));
-          if (!hub.includes("What 3 things made selling through Etsy") || !inHub.includes('href="/through/etsy/"') || outside.includes("/through/") || !inHub.includes("Read what I said in the video") || outside.includes("Read what I said in the video"))
+          if (!hub.includes("Can you make money on Etsy?") || !inHub.includes('href="/through/etsy/"') || outside.includes("/through/") || !inHub.includes("Read what I said in the video") || outside.includes("Read what I said in the video"))
             bad("three days in one place get a shared page, and a transcript shows only where there is one", "/through/etsy/");
           else ok("three days in one place get a shared page, and a transcript shows only where there is one");
+        }
+        if (state === "day-one") {
+          const page = await (await browser.newContext()).newPage();
+          await page.goto(BASE + "/projects/001-menu-fix/");
+          await page.click('[data-bet] button[data-pick="no"]');
+          const said = await page.locator("[data-bet]").innerText();
+          await page.reload();
+          const kept = await page.locator("[data-bet]").innerText();
+          if (!said.includes("You said no.") || !kept.includes("You said no.") || await page.locator("[data-bet] button").first().isVisible()) bad("a reader can bet once on a new day, and the page remembers it", `${said} | ${kept}`);
+          else ok("a reader can bet once on a new day, and the page remembers it");
+          await page.close();
         }
         await audit(browser, state, [...paths]);
         if (state === "sample") await behave(browser);

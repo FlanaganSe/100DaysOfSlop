@@ -111,7 +111,7 @@ The site is written by one person, in the first person, plainly.
 | `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image, and that the newest published day in this checkout is the one that is live. |
 | `pnpm kit <folder>` | Prints the title, a tagged link for each place and a YouTube description for one day. |
 | `pnpm readme` | Rewrites the list of days in `README.md`. `pnpm ship` runs it. |
-| `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
+| `pnpm due` | Lists the days whose day 7 or day 30 count is missing, and the bets that need a verdict. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
 ## Where things are
@@ -157,6 +157,7 @@ Dated and not shown on the site. Recheck before relying on them.
 
 - [`docs/writing.md`](docs/writing.md): how to write a day, its title and its posts.
 - [`docs/seo.md`](docs/seo.md): everything we do to be found, daily, weekly and once, with a log.
+- [`docs/bets.md`](docs/bets.md): how agents choose small bets, with the list in `docs/bets.csv`.
 - [`docs/measurement.md`](docs/measurement.md): Search Console, Cloudflare and Umami, and what each number means.
 - [`docs/directory-listings.md`](docs/directory-listings.md): where the show is submitted and which directories were skipped.
 - [`docs/decisions.md`](docs/decisions.md): one dated line per decision, with Sean's reason.

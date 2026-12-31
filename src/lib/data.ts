@@ -171,6 +171,17 @@ export function places(projects: Project[]) {
   }
   return [...by.values()].filter((x) => x.days.length >= MIN_PLACE_DAYS);
 }
+/** Readers bet on whether a day makes any money in its first 30 days. */
+export const BET_DAYS = 30;
+export const betCloses = (p: Project) => new Date(+p.data.publishedAt + BET_DAYS * 86_400_000);
+const BET_LABELS = ["Bet yes", "Bet no"];
+export const bets = (p: Project) => {
+  const at = (label: string) => p.counts.find((c) => c.label === label)?.value ?? 0;
+  return { yes: at("Bet yes"), no: at("Bet no") };
+};
+/** What people did with the product. The bets are shown on their own. */
+export const productCounts = (p: Project) => p.counts.filter((c) => !BET_LABELS.includes(c.label));
+
 /** Every place tried, however few times, for the results table. Days with no `where` are left out. Best after costs first. */
 export function bySpot(projects: Project[]) {
   const by = new Map<string, Project[]>();

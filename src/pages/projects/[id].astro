@@ -3,13 +3,14 @@ import { getImage, Picture } from "astro:assets";
 import sean from "../../assets/sean.jpg";
 import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Bet from "../../components/Bet.astro";
 import Follow from "../../components/Follow.astro";
 import Guess from "../../components/Guess.astro";
 import Icon from "../../components/Icon.astro";
 import Ledger from "../../components/Ledger.astro";
 import Share from "../../components/Share.astro";
 import YouTubeFacade from "../../components/YouTubeFacade.astro";
-import { day, hrs, loadProjects, mdPath, net, path, placePath, places, plainExcerpt, result, short, slug, tint, tone, updatePath, usd, youtubeId } from "../../lib/data";
+import { day, hrs, loadProjects, mdPath, net, path, placePath, places, plainExcerpt, productCounts, result, short, slug, tint, tone, updatePath, usd, youtubeId } from "../../lib/data";
 import { entityIds, personEntity, SITE } from "../../lib/site";
 
 export async function getStaticPaths() {
@@ -101,9 +102,10 @@ if (videoId) {
           {p.data.headline && <p class="mt-4 text-[17px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>}
         </div>
         <Guess guess={p.data.guess!} outcome={p.data.outcome} />
+        <Bet p={p} />
         <dl class="flex flex-wrap items-end gap-x-5 gap-y-4">
           <div class="flex flex-col-reverse max-md:w-full"><dt class="mt-1 text-[14px] text-muted">{p.money.entries.length ? "after costs" : "so far"}</dt><dd><a href="#money" class={`num text-[42px] leading-none md:text-[46px] ${tone(p.money.net)}`}>{net(p.money.net)}</a></dd></div>
-          {p.counts.slice(0, 3).map((c) => <div class="flex flex-col-reverse"><dt class="mt-1 text-[14px] text-muted">{c.label}</dt><dd class="font-mono text-[22px] leading-none" title={`Counted ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
+          {productCounts(p).slice(0, 3).map((c) => <div class="flex flex-col-reverse"><dt class="mt-1 text-[14px] text-muted">{c.label}</dt><dd class="font-mono text-[22px] leading-none" title={`Counted ${day(c.at)}`}>{c.value.toLocaleString("en-US")}</dd></div>)}
           <div class="flex flex-col-reverse"><dt class="mt-1 text-[14px] text-muted">{p.data.hours === 1 ? "hour" : "hours"}, unpaid</dt><dd class="font-mono text-[22px] leading-none">{p.data.hours}</dd></div>
         </dl>
         <p class="flex flex-wrap items-center gap-x-6 gap-y-3.5">
