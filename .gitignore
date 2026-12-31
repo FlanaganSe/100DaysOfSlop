@@ -5,3 +5,6 @@ dist
 .DS_Store
 /shots
 /.test-tmp
+
+# Real people and unsent messages. This repo is public, so this folder stays on this Mac.
+customers/
