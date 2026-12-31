@@ -3,7 +3,7 @@ import "../styles/global.css";
 import { Font } from "astro:assets";
 import Follow from "../components/Follow.astro";
 import Wordmark from "../components/Wordmark.astro";
-import { loadProjects } from "../lib/data";
+import { loadOverhead, loadProjects, result, totals } from "../lib/data";
 import { IS_SAMPLE, SITE } from "../lib/site";
 interface Props {
   title: string;
@@ -22,8 +22,10 @@ const alt = image?.alt ?? `${SITE.name}. ${SITE.tagline}`;
 const projects = await loadProjects();
 const latestDay = projects[0]?.day ?? 0;
 const left = SITE.totalDays - projects.length;
-// Link previews are cached by address, so the site card's address changes with the day count.
-const img = new URL(image?.path ?? `/og/home.jpg?v=${latestDay}`, Astro.site);
+const homeSum = totals(projects, await loadOverhead());
+const homeVersion = [latestDay, homeSum.earned, homeSum.spent, ...["profit", "loss", "even"].map((r) => projects.filter((p) => result(p) === r).length)].join("-");
+// Link previews are cached by address, so the site card's address changes with what the card shows.
+const img = new URL(image?.path ?? `/og/home.jpg?v=${homeVersion}`, Astro.site);
 const nav = "text-[15px] font-medium hover:text-blue md:text-[16px]";
 const foot = "hover:text-ink hover:underline underline-offset-4";
 ---

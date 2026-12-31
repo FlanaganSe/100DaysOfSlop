@@ -19,7 +19,7 @@ const iconFor = (name: string) => (name === "YouTube" ? "video" : name === "Redd
 ---
 <div class="flex flex-col gap-3">
   {SITE.newsletter && (
-    <form action={SITE.newsletter} method="post" hidden data-subscribe class="flex h-14 items-center rounded-[4px] border border-ink bg-white pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue" data-umami-event="subscribe">
+    <form action={SITE.newsletter} method="post" hidden data-subscribe class="flex h-14 items-center rounded-[4px] border border-ink bg-white pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue">
       <label class="sr-only" for={inputId}>Email address</label>
       <input id={inputId} name="field_0" type="email" required autocomplete="email" placeholder="you@example.com" class="h-full min-w-0 flex-1 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted" />
       {/* EmailOctopus drops a sign-up that fills this in. People never see it; form-filling bots do. */}
@@ -64,6 +64,8 @@ const iconFor = (name: string) => (name === "YouTube" ? "video" : name === "Redd
       } catch {
         ok = false;
       }
+      // Counted only once the address is on the list. An event on the form itself would count a click in the box.
+      if (ok) (window as unknown as { umami?: { track: (name: string, data: object) => void } }).umami?.track("subscribe", { page: location.pathname });
       said.textContent = ok ? "You’re on the list. The first email comes Sunday." : "That didn’t go through. Check the address and try again.";
       if (ok && location.pathname !== "/pitch/") {
         const pitch = document.createElement("a");

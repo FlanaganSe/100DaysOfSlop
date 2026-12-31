@@ -41,7 +41,10 @@ const projects = defineCollection({
       // Where people talked about it or where the code is: the Reddit thread, the video, the repo.
       links: z.array(z.strictObject({ label: z.string().min(2).max(28), url: z.url() })).max(4).optional(),
       // What I expected, written before it went out, and when I wrote it. Stays on the page for good.
-      guess: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),
+      // `chance` is how likely, out of 100, that it earns anything in its first 30 days. It lets the guesses be scored at the end.
+      guess: z.strictObject({ text: z.string().min(4).max(90), chance: z.number().int().min(0).max(100).optional(), at: z.coerce.date() }).optional(),
+      // What one AI expected, asked the same way each day and before launch. `by` is the model's name.
+      aiGuess: z.strictObject({ by: z.string().min(2).max(24), chance: z.number().int().min(0).max(100), text: z.string().min(4).max(110), at: z.coerce.date() }).optional(),
       // What actually happened, in the same plain terms as the guess. Leave it out until there is a result: the day shows as
       // "no result yet". Rewrite it as things change; `at` is when it was last true.
       outcome: z.strictObject({ text: z.string().min(4).max(90), at: z.coerce.date() }).optional(),

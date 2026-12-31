@@ -91,6 +91,7 @@ async function load(): Promise<Project[]> {
       if (!p.data.hours) fail(`${p.id}: a published day needs "hours", the time I have spent so far`);
       if (!p.data.guess) fail(`${p.id}: a published day needs "guess", what I expected before it went out`);
       else if (p.data.guess.at > publishedAt) fail(`${p.id}: the guess is dated after the day was published; a guess has to come first`);
+      if (p.data.aiGuess && p.data.aiGuess.at > publishedAt) fail(`${p.id}: the AI guess is dated after the day was published; a guess has to come first`);
       if (p.data.video && !youtubeId(p.data.video)) fail(`${p.id}: "video" must be a YouTube link or 11-character video ID`);
       const n = words(p.body ?? "");
       if (n < MIN_WORDS) fail(`${p.id}: the write-up is ${n} words; a published day needs at least ${MIN_WORDS}`);

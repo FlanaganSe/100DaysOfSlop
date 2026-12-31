@@ -39,7 +39,7 @@ const [img16x9, img4x3, img1x1] = await Promise.all([
 ]);
 const coverUrls = [img16x9, img4x3, img1x1].map((im) => new URL(im.src, Astro.site).href);
 const ogImage = `/og/${p.id}.jpg?v=${p.version}`;
-const shareText = p.data.shareLine ?? `Day ${p.day} of ${SITE.name}: ${heading}${p.money.entries.length ? ` (${net(p.money.net)} after costs)` : ""}`;
+const shareText = p.data.shareLine ?? `${heading}${p.money.entries.length ? ` ${net(p.money.net)} after costs so far.` : ""} Day ${p.day} of ${SITE.name}.`;
 
 const jsonLd: object[] = [
   {
@@ -103,7 +103,7 @@ if (videoId) {
           <h1 class="display text-[36px] md:text-[56px]">{heading}</h1>
           {p.data.headline && <p class="mt-4 text-[17px] leading-[1.45] md:text-[20px]">{p.data.summary}</p>}
         </div>
-        <Guess guess={p.data.guess!} outcome={p.data.outcome} />
+        <Guess guess={p.data.guess!} outcome={p.data.outcome} ai={p.data.aiGuess} />
         <Bet p={p} />
         <dl class="flex flex-wrap items-end gap-x-5 gap-y-4">
           <div class="flex flex-col-reverse max-md:w-full"><dt class="mt-1 text-[14px] text-muted">{p.money.entries.length ? "after costs" : "so far"}</dt><dd><a href="#money" class={`num text-[42px] leading-none md:text-[46px] ${tone(p.money.net)}`}>{net(p.money.net)}</a></dd></div>

@@ -86,12 +86,12 @@ const empty = `${cell} flex border border-rule bg-card/60 px-3 font-mono text-[1
     })}
   </ol>
 
-  <div class="grid grid-cols-10 gap-x-1 gap-y-[3px] xl:hidden" role="img" aria-label={n ? `${n} of ${SITE.totalDays} projects started: ${tally}.` : `The ${SITE.totalDays} days. Day 1 is next.`}>
+  <div class="grid grid-cols-10 gap-x-1 gap-y-[3px] xl:hidden" data-board-small role="group" aria-label={n ? `${n} of ${SITE.totalDays} projects started: ${tally}.` : `The ${SITE.totalDays} days. Day 1 is next.`}>
     {rows.flat().map((d) => {
       const p = byDay.get(d);
-      if (!p) return <span class={`grid h-[30px] place-items-center rounded-[3px] font-mono text-[12px] ${d === next ? "border-[1.5px] border-dashed border-ink bg-mark/40 font-medium" : "border border-rule bg-card/70 text-muted"}`}>{d}</span>;
+      if (!p) return <span aria-hidden="true" class={`grid h-[30px] place-items-center rounded-[3px] font-mono text-[12px] ${d === next ? "border-[1.5px] border-dashed border-ink bg-mark/40 font-medium" : "border border-rule bg-card/70 text-muted"}`}>{d}</span>;
       const res = result(p);
-      return <span class={`flex h-[30px] items-center justify-center rounded-[3px] font-mono text-[17px] font-medium ${tint[res]} ${res === "waiting" ? "text-ink" : tone(p.money.net)} ${d === latest ? "border-2 border-ink" : ""}`}>{sign[res]}</span>;
+      return <a href={path(p)} aria-label={`Day ${d}: ${p.data.title}, ${said[res]}`} class={`flex h-[30px] items-center justify-center rounded-[3px] font-mono text-[17px] font-medium ${tint[res]} ${res === "waiting" ? "text-ink" : tone(p.money.net)} ${d === latest ? "border-2 border-ink" : ""}`}>{sign[res]}</a>;
     })}
   </div>
 

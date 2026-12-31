@@ -222,7 +222,7 @@ async function audit(browser: Browser, state: string, paths: string[]) {
         const board = page.locator("[data-board]");
         if (await page.locator("main > section:has(h1) + [data-board]").count() !== 1)
           problems.push("the calendar is not directly after the intro");
-        const cells = board.locator(size === "desktop" ? "ol ol > li" : '[role="img"] > span');
+        const cells = board.locator(size === "desktop" ? "ol ol > li" : '[data-board-small] > *');
         const grid = await cells.evaluateAll((els) => {
           const rects = els.map((e) => e.getBoundingClientRect());
           return rects.length === 100 && rects.every((r) => r.width >= 24 && r.height >= 24) &&

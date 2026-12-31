@@ -1,8 +1,8 @@
 ---
 // What I expected, written before the day went out, beside what has happened since.
 import { short, stamp } from "../lib/data";
-interface Props { guess: { text: string; at: Date }; outcome?: { text: string; at: Date }; /** For a narrow column: one under the other, smaller. */ small?: boolean }
-const { guess, outcome, small = false } = Astro.props;
+interface Props { guess: { text: string; at: Date }; outcome?: { text: string; at: Date }; ai?: { by: string; chance: number; text: string }; /** For a narrow column: one under the other, smaller. */ small?: boolean }
+const { guess, outcome, ai, small = false } = Astro.props;
 const size = small ? "text-[17px]" : "text-[18px] md:text-[22px]";
 ---
 <dl class={`grid gap-x-6 gap-y-3.5 border-y-[1.5px] border-ink py-4 md:gap-x-8 ${small ? "" : "grid-cols-2 md:py-5"}`}>
@@ -14,4 +14,10 @@ const size = small ? "text-[17px]" : "text-[18px] md:text-[22px]";
     <dt class="text-[14px] text-muted">What happened{outcome && <>, as of <time datetime={outcome.at.toISOString()}>{short(outcome.at)}</time></>}</dt>
     <dd class={`mt-1 leading-[1.25] ${size} ${outcome ? "font-bold" : "text-muted"}`}>{outcome ? outcome.text : "No result yet."}</dd>
   </div>
+  {ai && (
+    <div class="col-span-full" data-ai-guess>
+      <dt class="text-[14px] text-muted">What {ai.by}, an AI, guessed</dt>
+      <dd class="mt-1 text-[16px] leading-[1.4] text-muted md:text-[17px]">{ai.chance}% chance it makes any money in 30 days. {ai.text}</dd>
+    </div>
+  )}
 </dl>
