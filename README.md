@@ -26,5 +26,4 @@ A static [Astro](https://astro.build) build served from Cloudflare. Each busines
     pnpm test           # the full run, in Chrome
 
 How to publish a day, record money, and where everything lives: [AGENTS.md](AGENTS.md).
-How to write one up: [docs/writing.md](docs/writing.md). How people are meant to find it: [docs/seo.md](docs/seo.md).
 Pushing to `main` deploys: [DEPLOY.md](DEPLOY.md).

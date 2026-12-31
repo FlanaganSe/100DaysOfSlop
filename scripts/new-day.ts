@@ -35,8 +35,7 @@ where: "TODO"
 draft: true
 ---
 
-<!-- Read docs/writing.md first.
-     Open with the thing that actually happened: the print started, the app went into review, someone tried it.
+<!-- Open with the thing that actually happened: the print started, the app went into review, someone tried it.
      Who is it for? What do you think they’ll do? If you know why it worked or flopped, show the evidence.
      If you don’t know yet, say what you’re waiting to find out. Add a dated update when you know more.
      Use a real cover, not a mockup of the result. Where the product has a listing, link it back to this day. -->
