@@ -30,13 +30,17 @@ Set `url: null` if there isn’t a public product link. Show the concrete step y
 When there is a link, replace null with it and add a dated update to the same project. Only set `action` with a link.
 `hours` is the cumulative unpaid time on the project, not a one-day limit.
 
-Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name. Optional frontmatter fields: `video` (YouTube episode link or ID, rendered as a zero-bloat click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built).
+## Where a day's business lives
 
-## Hosting & SEO strategy across 100 projects
+- Start where buyers already are, such as a marketplace listing.
+- If it needs a page, use a folder here (`src/pages/tools/<slug>.astro`). Use a subdomain if it has logins, payments or other people's content.
+- Buy a domain once a stranger has paid, then redirect the old address to it.
+- A weak page is weak on any domain, so don't use a separate one to hide it. Google also warns against spreading mass-made pages over many sites.
+- Link back from the product with a small "Day N of 100 Days of Slop" to its page here. Brand name only, and `rel="nofollow"` if it's in a footer on every page.
 
-- **Free, zero-login interactive utilities** (calculators, formatters, generators) can live directly on root subpaths (`src/pages/tools/<slug>.astro` → `100daysofslop.com/tools/<slug>/`) so organic backlinks compound `100daysofslop.com` directly and bypass AI Overviews' zero-click drop.
-- **Thin throwaway experiments or separate commercial brands** go on separate domains so thin shells never drag down `100daysofslop.com`'s site-wide quality. Put a visible branded attribution badge ("Day N of 100 Days of Slop") linking to `https://100daysofslop.com/projects/NNN-slug/` (branded anchor only—never commercial keywords; use `rel="nofollow"` if sitewide footer, or a normal follow link on the project's homepage/about page).
-- **Skip `dayN.100daysofslop.com` subdomains for SEO:** they split link equity without isolating site-wide quality risk.
+## Page wording and extra fields
+
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. Give the page a headline someone can understand without knowing the product’s name, in words a person would search. Keep the day number out of video titles, or put it last. Optional frontmatter fields: `video` (YouTube episode link or ID, rendered as a click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built).
 
 Number the project by the day’s main start, not when it goes on sale. A running print or an app in review counts.
 `publishedAt` dates the write-up. Don’t backdate it or promise an exact time for the next one.
@@ -103,6 +107,7 @@ The site is written by one person, in the first person, plainly.
 | `pnpm preview` | Serves `dist/` at http://localhost:8787 the way Cloudflare does. |
 | `pnpm test` | Everything: broken content must fail the build, then the real site, a one-day site and the sample site are opened on a phone and a desktop in Chrome. Run after any change to layout, components or scripts. Screenshots land in `shots/`; look at them. |
 | `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image, and that the newest published day in this checkout is the one that is live. |
+| `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
 ## Where things are
@@ -117,7 +122,7 @@ The site is written by one person, in the first person, plainly.
 | `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`, `due.ts`. Plain TypeScript run by Node. |
 | `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
 | `.github/workflows/test.yml` | Runs `pnpm test` when templates, styles, scripts or samples change. It does not block a deploy. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
@@ -137,7 +142,7 @@ The site is written by one person, in the first person, plainly.
 - Dates in content files are ISO with an offset or `Z`. Pages show US Central time.
 - TypeScript stays on 5.9: `astro check` does not support 7 yet.
 - The email form appears when `newsletter` in `src/lib/site.ts` is set to the EmailOctopus form address (see `DEPLOY.md`).
-  Until then there is no form: the button reads "Follow" and the dark block at the foot of every page shows the three accounts and RSS.
+  Until then there is no form: the button reads "Follow" and the dark block at the foot of every page shows the accounts and RSS.
 - Small print is sentence case. No small capital-letter labels anywhere.
 - A cover is cropped to a 124 x 58 tile on the board, from the top. Pick one that still reads at that size.
 - "After costs" is the only name for money in minus money out. Do not add a second label for the same number.
@@ -148,5 +153,5 @@ Dated and not shown on the site. Recheck before relying on them.
 
 - [`docs/measurement.md`](docs/measurement.md): Search Console, Cloudflare and Umami, and what each number means.
 - [`docs/directory-listings.md`](docs/directory-listings.md): where the show is submitted and which directories were skipped.
-- `docs/decisions.md`: one dated line per decision, with Sean's reason. Create it with the first one.
+- [`docs/decisions.md`](docs/decisions.md): one dated line per decision, with Sean's reason.
 - Research and project ideas from before launch are in `~/knowledge` (`qmd search '100 days of slop' -c knowledge`).

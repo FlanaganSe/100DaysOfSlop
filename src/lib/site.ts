@@ -25,6 +25,7 @@ export const SITE = {
   // Where the daily posts go. Empty ones are left out everywhere.
   accounts: [
     { name: "X", url: "https://x.com/flanagse" },
+    { name: "Threads", url: "https://www.threads.com/@100daysofslop" },
     { name: "YouTube", url: "https://www.youtube.com/channel/UC495ke3kYAtCGEYaE9SgtBQ" },
     { name: "Reddit", url: "https://www.reddit.com/r/100daysofslop/" },
   ],
@@ -43,7 +44,7 @@ export const SITE = {
 export const projectRules = [
   {
     name: "Something new every day.",
-    text: "It has to be live by the time I post it.",
+    text: "Live, waiting on app review or still on the printer. It all counts.",
   },
   {
     name: "It has to try to make money.",
