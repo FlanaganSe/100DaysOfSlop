@@ -16,6 +16,7 @@
     "new": "node scripts/new-day.ts",
     "ledger": "node scripts/ledger.ts",
     "check:live": "node scripts/check-live.ts",
+    "look": "node scripts/look.ts",
     "ship": "node scripts/ship.ts",
     "metric": "node scripts/metric.ts",
     "due": "node scripts/due.ts",

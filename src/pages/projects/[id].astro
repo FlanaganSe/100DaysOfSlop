@@ -25,6 +25,8 @@ const url = new URL(path(p), Astro.site).href;
 // The short address is the one to say out loud or paste: 100daysofslop.com/12.
 const shortUrl = new URL(`/${p.day}`, Astro.site).href;
 const heading = p.data.headline ?? p.data.title;
+// The site name goes after the question only when both fit in the 60 or so characters a search result shows.
+const pageTitle = (question: string) => (question.length + SITE.name.length + 3 <= 60 ? `${question} | ${SITE.name}` : question);
 const ids = entityIds(Astro.site);
 const videoId = youtubeId(p.data.video);
 
@@ -81,7 +83,7 @@ if (videoId) {
 }
 ---
 <Base
-  title={p.data.headline ? `${p.data.headline} | ${SITE.name}` : `${p.data.title}: day ${p.day} of ${SITE.totalDays} | ${SITE.name}`}
+  title={p.data.headline ? pageTitle(p.data.headline) : `${p.data.title}: day ${p.day} of ${SITE.totalDays} | ${SITE.name}`}
   description={p.data.summary}
   type="article"
   publishedAt={p.data.publishedAt}
@@ -111,7 +113,7 @@ if (videoId) {
         <p class="flex flex-wrap items-center gap-x-6 gap-y-3.5">
           {p.data.url ? (
             <a href={p.data.url} rel="noopener" class="btn max-md:w-full" data-umami-event="product" data-umami-event-day={p.day}>{p.data.action ?? "Visit the project"}<Icon name="arrow-up-right" size={18} /></a>
-          ) : <span class="text-[15px] text-muted">{p.data.status === "ended" ? "No live link." : "Still in progress. Link coming soon."}</span>}
+          ) : <span class="text-[15px] text-muted">{p.data.status === "ended" ? "No live link." : "Nothing to link to yet."}</span>}
           <Share url={shortUrl} text={shareText} label={`Share day ${p.day}`} />
         </p>
       </div>

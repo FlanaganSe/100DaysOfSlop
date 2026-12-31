@@ -24,6 +24,7 @@ A project folder holds:
 | `transcript.md` | Optional. The video's corrected transcript, no front matter. Shown folded under the write-up. |
 | `updates/YYYY-MM-DD-short-name.md` | Optional later news, one small file each, with `at` and `headline` in the front matter. Add news here; do not rewrite an old write-up. Each one also gets its own page and share image at `/projects/<folder>/<file-name>/`. |
 
+Run `pnpm look NNN-sticker-club` to see the draft as it will look, with every publishing check, without publishing it.
 Then run `pnpm ship NNN-sticker-club` (it removes the draft flag and stamps `publishedAt` with the
 time it really goes live), run `pnpm build`, and push to `main`. The build refuses a published day
 with no cover, no `url` field, no positive `hours`, no `guess` dated before publishing, or a write-up under 80 words.
@@ -116,6 +117,7 @@ The site is written by one person, in the first person, plainly.
 | `pnpm check:live` | Checks the deployed site: domain, redirects, headers, sitemap pages, share image, and that the newest published day in this checkout is the one that is live. |
 | `pnpm kit <folder>` | Prints the title, a tagged link for each place and a YouTube description for one day. |
 | `pnpm readme` | Rewrites the list of days in `README.md`. `pnpm ship` runs it. |
+| `pnpm look <folder>` | Pictures of a draft day on a phone and a desktop, and its share image, in `shots/`. Runs every publishing check in a temporary copy. |
 | `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
@@ -131,7 +133,7 @@ The site is written by one person, in the first person, plainly.
 | `src/pages/` | One file per page type: home, day, update, list of days, list of updates, the rules (`about.astro`), 404, feed, sitemap, data, share images. |
 | `src/components/` | Pieces shared between pages. |
 | `src/lib/og.ts` | The share images (the picture a link shows in a chat or feed). |
-| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`, `due.ts`, `kit.ts`, `readme.ts`. Plain TypeScript run by Node. |
+| `scripts/` | `check-dist.ts`, `check-live.ts`, `indexnow.ts`, `test.ts`, `new-day.ts`, `ship.ts`, `ledger.ts`, `metric.ts`, `look.ts`, `due.ts`, `kit.ts`, `readme.ts`. Plain TypeScript run by Node. |
 | `.github/workflows/deploy.yml` | Builds, checks and deploys every push to `main`. |
 | `.github/workflows/test.yml` | Runs `pnpm test` when templates, styles, scripts or samples change. It does not block a deploy. |
 | `tests/fixtures/projects/` | Made-up projects used only by `pnpm dev:sample` and `pnpm test`. |
