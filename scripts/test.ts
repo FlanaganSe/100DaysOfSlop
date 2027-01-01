@@ -170,8 +170,8 @@ function contentTests() {
     if (promoted.code || !/preStagedDays: 3/.test(promotedMd) || !/"category":\s*"ads"/.test(promotedLedger)) bad("promote: imports staged ledger and computes preStagedDays", promoted.out + promotedMd);
     else ok("promote: imports staged ledger and computes preStagedDays");
     const port = run("node", ["scripts/portfolio.ts"], env);
-    if (port.code || !/\$30K Pot remaining/.test(port.out) || !/WIP lanes:/.test(port.out)) bad("portfolio: prints pot, tiers and WIP lanes", port.out);
-    else ok("portfolio: prints pot, tiers and WIP lanes");
+    if (port.code || !/Spent: \$/.test(port.out) || !/WIP lanes:/.test(port.out)) bad("portfolio: prints totals, tiers and WIP lanes", port.out);
+    else ok("portfolio: prints totals, tiers and WIP lanes");
   }
   {
     // A dated outcome is news in its own right. Real entries can balance; an empty ledger cannot.

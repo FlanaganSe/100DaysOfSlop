@@ -119,7 +119,7 @@ The site is written by one person, in the first person, plainly.
 | `pnpm readme` | Rewrites the list of days in `README.md`. `pnpm ship` runs it. |
 | `pnpm look <folder>` | Pictures of a draft day on a phone and a desktop, and its share image, in `shots/`. Runs every publishing check in a temporary copy. |
 | `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
-| `pnpm portfolio` | Venture studio exception brief: $30K pot remaining, spend by category, tiers, WIP lanes, ad circuit breakers, and overdue checks. |
+| `pnpm portfolio` | What needs attention across every business: spend by category, tiers, WIP lanes, ad circuit breakers, and overdue checks. |
 | `pnpm promote <staged-dir> ["Title"]` | Promotes a privately pre-staged business folder into the next numbered day with its historical ledger preserved. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 

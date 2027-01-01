@@ -1,13 +1,12 @@
-// Prints the Venture Studio portfolio exception brief directly from live project ledgers and metrics.
+// Prints what needs attention across every business, from the live ledgers and metrics.
 //   pnpm portfolio
-// Tracks pot remaining against the $30,000 ceiling, spend by category, graduation tiers, WIP lane caps,
+// Shows spend by category, graduation tiers, WIP lane caps,
 // ad circuit-breaker warnings (>$100 ad spend with $0 earned), and overdue day 7/14/30 checks.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENT_DIR, SITE } from "../src/lib/site.ts";
 import { readDays } from "./front.ts";
 
-const POT_CEILING_CENTS = 3_000_000; // $30,000
 const AD_BREAKER_CENTS = 10_000; // $100 ad spend with $0 revenue triggers review
 const DAY_MS = 86_400_000;
 
@@ -81,10 +80,8 @@ for (const d of allDays) {
 if (activeLanes.improvement > 3) alerts.push(`[WIP CAP] Improvement lane has ${activeLanes.improvement} active (cap 3 — displace one)`);
 if (activeLanes.breakout > 2) alerts.push(`[WIP CAP] Breakout lane has ${activeLanes.breakout} active (cap 2)`);
 
-const remaining = POT_CEILING_CENTS - totalSpent;
-console.log(`100 Days of Slop — Venture Studio Portfolio Brief`);
+console.log(`100 Days of Slop: what needs attention`);
 console.log(`Days shipped: ${allDays.length}/${SITE.totalDays} | Earned: ${usd(totalEarned)} | Spent: ${usd(totalSpent)} | Net: ${usd(totalEarned - totalSpent)} | MRR: ${usd(totalMrr)}`);
-console.log(`$30K Pot remaining (gross spend basis): ${usd(remaining)} of ${usd(POT_CEILING_CENTS)}`);
 console.log(`Tiers: ${Object.entries(tiers).map(([k, v]) => `${k}=${v}`).join("  ")}`);
 console.log(`WIP lanes: launch-window(<=7d)=${activeLanes.launchWindow}/7  improvement=${activeLanes.improvement}/3  breakout=${activeLanes.breakout}/2`);
 if (Object.keys(byCat).length) {
