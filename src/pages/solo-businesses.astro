@@ -1,0 +1,177 @@
+---
+// What US businesses with no employees take in, by kind: an eight-round guessing game, then the whole table.
+// Data: src/data/solo-businesses.json, rebuilt by scripts/solo-businesses.ts. Without JavaScript the table still works.
+import Base from "../layouts/Base.astro";
+import Follow from "../components/Follow.astro";
+import data from "../data/solo-businesses.json";
+import { entityIds, SITE } from "../lib/site";
+const SOURCE = "https://www.census.gov/data/datasets/2024/econ/nonemployer-statistics/2024-ns.html";
+const PAIRS = [["445132", "81231"], ["23822", "54151"], ["56171", "54192"], ["516", "48411"], ["45931", "513"], ["81291", "45912"], ["81131", "45951"], ["71151", "56173"]];
+const kind = (code: string) => {
+  const k = data.kinds.find((x) => x.code === code);
+  if (!k) throw new Error(`No solo business kind ${code}`);
+  return k;
+};
+const rounds = PAIRS.map((p) => p.map(kind));
+const num = (n: number) => n.toLocaleString("en-US");
+const pct = (n: number) => `${n.toFixed(1)}%`;
+const url = new URL("/solo-businesses/", Astro.site).href;
+const title = "How much do one-person businesses make? 223 kinds";
+const description = `${pct(data.all.over100k)} of US businesses with no employees took in $100,000 or more in 2024, before costs. Guess which kinds do best, then look yours up.`;
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", url, name: title, description, isPartOf: { "@id": entityIds(Astro.site).website }, isBasedOn: SOURCE }];
+---
+<Base title={`${title} | ${SITE.name}`} description={description} image={{ path: "/og/solo-businesses.jpg", alt: "Vending machines or laundromats? Guess which takes in more." }} jsonLd={jsonLd}>
+  <div class="wrap pt-8 md:pt-14">
+    <div class="mx-auto max-w-[760px]" data-page data-url={url}>
+      <h1 class="display text-[36px] leading-[1.05] md:text-[56px]">How much do one-person businesses <span class="mark px-2 pb-1">make?</span></h1>
+      <p class="mt-4 text-[18px] leading-[1.45] md:text-[20px]">In 2024, {pct(data.all.over100k)} of US businesses with no employees took in $100,000 or more. {pct(data.all.under10k)} took in under $10,000. That’s sales, before costs.</p>
+
+      <section hidden class="mt-8" data-game aria-labelledby="game">
+        <h2 id="game" class="text-[22px] leading-[1.25] font-bold md:text-[26px]">Which is more likely to take in $100,000 a year?</h2>
+        {rounds.map((pair, i) => (
+          <div hidden={i > 0} data-round class="mt-4">
+            <p class="label text-muted" tabindex="-1" data-label>Round {i + 1} of {rounds.length}</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              {pair.map((k) => (
+                <button type="button" data-pick={k.over100k === Math.max(...pair.map((x) => x.over100k)) ? "yes" : "no"} class="flex min-h-24 w-full flex-col items-start justify-center rounded-[6px] border-[1.5px] border-ink/25 bg-card p-4 text-left transition-colors enabled:hover:border-ink aria-pressed:border-ink">
+                  <span data-name class="text-[19px] leading-[1.3] font-bold">{k.name}</span>
+                  <span hidden data-answer class="mt-2 font-mono text-[15px]">{pct(k.over100k)} did · {num(k.n)} businesses</span>
+                </button>
+              ))}
+            </div>
+            <p hidden role="status" data-said class="mt-4 text-[18px] font-semibold"></p>
+            <button type="button" hidden data-next class="btn mt-3">{i + 1 < rounds.length ? "Next" : "See my score"}</button>
+          </div>
+        ))}
+        <div hidden data-end class="mt-4">
+          <p class="display text-[32px] md:text-[44px]" tabindex="-1" data-score></p>
+          <p class="mt-2 text-[18px] leading-[1.45]">A coin flip gets you four.</p>
+          <div hidden data-missed class="mt-4 text-[17px] leading-[1.45]"><p class="font-semibold">You missed</p><ul class="mt-1 list-disc space-y-1 pl-5"></ul></div>
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3"><button type="button" class="btn" data-again>Play eight more</button><button type="button" class="link min-h-11" data-send>Send it to a friend</button></div>
+        </div>
+      </section>
+
+      <section class="mt-12" aria-labelledby="follow">
+        <h2 id="follow" class="text-[22px] leading-[1.25] font-bold">I’m about to start 100 of these.</h2>
+        <p class="mt-2 mb-4 text-[17px] leading-[1.45]">I’m Sean. In college I made over $300,000 from a laptop review site, mostly by accident. Now I’m starting a new business every day for 100 days and posting what each one makes. <a href="/" class="link">See the 100 days</a></p>
+        <Follow showSocial={false} idPrefix="solo" />
+      </section>
+
+      <section class="mt-12" aria-labelledby="table">
+        <h2 id="table" class="display text-[28px] md:text-[36px]">Look one up</h2>
+        <p class="mt-2 text-[17px] leading-[1.45]">All {data.kinds.length} kinds with at least 5,000 businesses, most likely to reach $100,000 first.</p>
+        <label hidden data-find class="mt-4 block"><span class="label">Find a kind of business</span>
+          <input type="search" autocomplete="off" placeholder="photographers" class="mt-1 h-12 w-full rounded-[4px] border border-ink bg-white px-3 text-[17px]" /></label>
+        <p hidden role="status" data-none class="mt-3 text-[16px]">Nothing by that name. Try a broader word, like “retail” or “repair”. Online shops are counted by what they sell, so try “jewelry” or “clothing”.</p>
+        <table class="mt-4 w-full text-left text-[15px] leading-[1.35]">
+          <thead><tr class="border-b-2 border-ink align-bottom">
+            <th scope="col" class="py-2 pr-3">Kind</th><th scope="col" class="py-2 pr-3 text-right">Took in $100,000+</th><th scope="col" class="py-2 pr-3 text-right">Under $10,000</th><th scope="col" class="hidden py-2 pr-3 text-right sm:table-cell">Average sales</th><th scope="col" class="hidden py-2 text-right sm:table-cell">Businesses</th>
+          </tr></thead>
+          <tbody>
+            {data.kinds.map((k) => (
+              <tr class="border-b border-rule" data-row data-also={"also" in k ? k.also : undefined} data-play={k.game ? k.over100k : undefined} data-n={k.game ? num(k.n) : undefined}>
+                <th scope="row" class="py-2 pr-3 font-medium">{k.name}</th><td class="py-2 pr-3 text-right font-mono">{pct(k.over100k)}</td><td class="py-2 pr-3 text-right font-mono">{pct(k.under10k)}</td><td class="hidden py-2 pr-3 text-right font-mono sm:table-cell">${num(k.average)}</td><td class="hidden py-2 text-right font-mono sm:table-cell">{num(k.n)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="mt-10 text-[16px] leading-[1.5]" aria-labelledby="catch">
+        <h2 id="catch" class="text-[20px] font-bold">What these numbers leave out</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li>Costs. A laundromat can take in more than a programmer and keep less.</li>
+          <li>Time. Full-time businesses and weekend ones are counted together.</li>
+          <li>Most businesses under $1,000 in sales, and big ones the Census Bureau assumes have staff.</li>
+          <li>Some have partners, so “one-person” is close but not exact. The rule is no paid employees.</li>
+        </ul>
+        <p class="mt-4">From the Census Bureau’s <a href={SOURCE} rel="noopener" class="link">2024 Nonemployer Statistics</a>, which come from tax records. {num(data.all.n)} businesses in all. I shortened some of the names. <a href={`${SITE.repo}/blob/main/src/data/solo-businesses.json`} rel="noopener" class="link">Get the data</a></p>
+      </section>
+    </div>
+  </div>
+</Base>
+<script>
+  const page = document.querySelector<HTMLElement>("[data-page]")!;
+  const $ = <T extends HTMLElement>(s: string, el: ParentNode = page) => el.querySelector<T>(s)!;
+  const track = (name: string, data: object) => (window as unknown as { umami?: { track: (n: string, d: object) => void } }).umami?.track(name, data);
+  const rounds = [...page.querySelectorAll<HTMLElement>("[data-round]")];
+  let right = 0;
+  let missed: string[] = [];
+  const rows = [...page.querySelectorAll<HTMLElement>("[data-row]")];
+  const nameOf = (r: HTMLElement) => r.querySelector("th")!.textContent!;
+  $("[data-game]").hidden = false;
+  rounds.forEach((round, i) => {
+    const picks = [...round.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+    const said = $("[data-said]", round), next = $<HTMLButtonElement>("[data-next]", round);
+    picks.forEach((p) => p.addEventListener("click", () => {
+      const ok = p.dataset.pick === "yes";
+      if (ok) right++;
+      else { const best = picks.find((x) => x.dataset.pick === "yes")!; missed.push(`${$("[data-name]", best).textContent} over ${$("[data-name]", p).textContent}`); }
+      p.setAttribute("aria-pressed", "true");
+      picks.forEach((x) => { x.disabled = true; $("[data-answer]", x).hidden = false; });
+      said.textContent = ok ? "Yep." : "Nope, the other one.";
+      said.hidden = next.hidden = false;
+      if (i === 0) track("solo-start", {});
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest" });
+    }));
+    next.addEventListener("click", () => {
+      round.hidden = true;
+      const after = rounds[i + 1];
+      if (after) { after.hidden = false; $("[data-label]", after).focus({ preventScroll: true }); return; }
+      $("[data-end]").hidden = false;
+      $("[data-score]").textContent = `You got ${right} of ${rounds.length}.`;
+      $("[data-missed]").hidden = !missed.length;
+      $("[data-missed] ul").replaceChildren(...missed.map((m) => Object.assign(document.createElement("li"), { textContent: m })));
+      $("[data-score]").focus({ preventScroll: true });
+      track("solo-done", { right });
+    });
+  });
+  // Eight new pairs from the plainly named kinds, never repeating one in a game, and never too close to call.
+  $("[data-again]").addEventListener("click", () => {
+    const pool = rows.filter((r) => r.dataset.play).sort(() => Math.random() - 0.5);
+    for (const round of rounds) {
+      const a = pool.shift()!;
+      const at = pool.findIndex((b) => Math.abs(Number(b.dataset.play) - Number(a.dataset.play)) >= 3);
+      const pair = [a, pool.splice(Math.max(at, 0), 1)[0]!];
+      const top = Math.max(...pair.map((r) => Number(r.dataset.play)));
+      round.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b, j) => {
+        const r = pair[j]!;
+        b.dataset.pick = Number(r.dataset.play) === top ? "yes" : "no";
+        b.disabled = false;
+        b.removeAttribute("aria-pressed");
+        $("[data-name]", b).textContent = nameOf(r);
+        $("[data-answer]", b).textContent = `${Number(r.dataset.play).toFixed(1)}% did · ${r.dataset.n} businesses`;
+        $("[data-answer]", b).hidden = true;
+      });
+      $("[data-said]", round).hidden = $("[data-next]", round).hidden = true;
+    }
+    right = 0;
+    missed = [];
+    send.textContent = "Send it to a friend";
+    $("[data-end]").hidden = true;
+    rounds[0]!.hidden = false;
+    $("[data-label]", rounds[0]!).focus({ preventScroll: true });
+    track("solo-again", {});
+  });
+  const send = $<HTMLButtonElement>("[data-send]");
+  send.addEventListener("click", async () => {
+    const text = `I got ${right} of ${rounds.length}. Which one-person businesses take in the most?`;
+    track("solo-share", { right });
+    try {
+      if (navigator.share) return await navigator.share({ url: page.dataset.url!, text });
+      await navigator.clipboard.writeText(`${text} ${page.dataset.url}`);
+      send.textContent = "Copied";
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") send.textContent = page.dataset.url!.replace("https://", "");
+    }
+  });
+  const find = $("[data-find]");
+  find.hidden = false;
+  $<HTMLInputElement>("input", find).addEventListener("input", (e) => {
+    const words = (e.target as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.replace(/(?<=..)s$/, ""));
+    let shown = 0;
+    for (const r of rows) { const name = `${nameOf(r)} ${r.dataset.also ?? ""}`.toLowerCase(); r.hidden = !words.every((w) => name.includes(w)); if (!r.hidden) shown++; }
+    $("[data-none]").hidden = shown > 0;
+  });
+</script>

@@ -33,6 +33,7 @@ export async function GET({ site }: APIContext) {
     `- [Home](${abs("/")})`,
     `- [About & Rules](${abs("/about/")})`,
     `- [Pitch an Idea](${abs("/pitch/")})`,
+    `- [What One-Person Businesses Make](${abs("/solo-businesses/")}): US sales before costs for 223 kinds of business with no employees, 2024 Census Bureau data.`,
     `- [All Days](${abs("/projects/")})`,
     `- [Open Data (JSON)](${abs("/data.json")}): Every project, ledger entry, category spend, tier, metric reading, and update in whole US cents.`,
     `- [Full-Text RSS Feed](${abs("/rss.xml")})`,

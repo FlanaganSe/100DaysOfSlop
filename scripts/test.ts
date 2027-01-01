@@ -393,6 +393,8 @@ async function behave(browser: Browser) {
     await page.goto(BASE + DAY);
     check("no JavaScript: share is a normal link", /^https:\/\/x\.com\/intent\/post\?/.test((await page.getAttribute("a[data-share]", "href")) ?? ""), "bad href");
     check("no JavaScript: the address is shown and the Copy button is not", !(await page.isVisible("button[data-copy]")) && (await page.textContent("[data-share-address]")) === "100daysofslop.com/12", "copy button visible or address missing");
+    await page.goto(BASE + "/solo-businesses/");
+    check("no JavaScript: the solo business table shows and the game doesn't", (await page.$$eval("[data-row]", (a) => a.length)) > 200 && !(await page.isVisible("[data-game]")) && !(await page.isVisible("[data-find]")), "table missing or game visible");
     await page.goto(BASE + "/projects/");
     const links = await page.$$eval('[data-index] a[href^="/projects/"]', (a) => a.length);
     check("no JavaScript: /projects/ lists every day", links === 12, `${links} links`);
@@ -415,7 +417,7 @@ async function browserTests() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const [state, env, paths] of [
-      ["real", {}, ["/", "/about/", "/pitch/", "/nope/"]],
+      ["real", {}, ["/", "/about/", "/pitch/", "/solo-businesses/", "/nope/"]],
       ["day-one", { CONTENT_DIR: dayOne(), ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/001-menu-fix/"]],
       ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-invoice-nag/", "/projects/011-bagel-vase/", "/projects/010-portwho/", "/projects/009-yard-sale-map/", "/projects/008-tape-deck/", "/projects/012-invoice-nag/2026-12-13-follow-up/", "/updates/", "/about/", "/pitch/"]],
     ] as const) {

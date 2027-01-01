@@ -85,6 +85,7 @@ Record the new total each time you look; never edit an old reading.
 - `/19` (301 permanent) and `/today` (302, `Cache-Control: no-store`) redirect to the day's page (written to `dist/_redirects` at build time).
 - `/pitch/` invites readers to pitch future days via Reddit, X, or email.
 - `/data.json`, `/llms.txt`, and `/projects/<folder>.md` expose machine-readable data and Markdown twins for scripts and coding agents (all carry `X-Robots-Tag: noindex`). Bookkeeping refs are left out. `daysStarted` counts published project write-ups; `daysShipped` is the legacy name for that same count. `updatedAt` is the latest recorded activity, or null if there is none.
+- `/solo-businesses/` is a guessing game and table of what US businesses with no employees take in. New Census data comes out each year: rebuild `src/data/solo-businesses.json` with `scripts/solo-businesses.ts`.
 - `/updates/` lists every update, newest first.
 - The feed carries the newest 30 items in full; it is what the email service sends.
 

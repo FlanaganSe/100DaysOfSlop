@@ -1,0 +1,2070 @@
+{
+ "year": 2024,
+ "all": {
+  "n": 31985874,
+  "under10k": 37.3,
+  "over100k": 13.3,
+  "average": 58194
+ },
+ "kinds": [
+  {
+   "code": "4571",
+   "name": "Gasoline Stations",
+   "game": false,
+   "n": 7520,
+   "under10k": 21.8,
+   "over100k": 44.5,
+   "average": 380036
+  },
+  {
+   "code": "23721",
+   "name": "Land Subdivision",
+   "game": false,
+   "n": 8139,
+   "under10k": 20.9,
+   "over100k": 44.3,
+   "average": 273854
+  },
+  {
+   "code": "5311",
+   "name": "Lessors of Real Estate",
+   "also": "landlord rental property airbnb",
+   "game": false,
+   "n": 1380438,
+   "under10k": 7.8,
+   "over100k": 42.3,
+   "average": 153609
+  },
+  {
+   "code": "81231",
+   "name": "Coin-operated laundromats",
+   "also": "laundry",
+   "game": true,
+   "n": 9224,
+   "under10k": 10.3,
+   "over100k": 38.6,
+   "average": 107873
+  },
+  {
+   "code": "48412",
+   "name": "Long-distance trucking",
+   "also": "trucker truck driver",
+   "game": true,
+   "n": 549344,
+   "under10k": 10.5,
+   "over100k": 38.2,
+   "average": 121707
+  },
+  {
+   "code": "4238",
+   "name": "Machinery, Equipment, and Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 19804,
+   "under10k": 21.9,
+   "over100k": 36.5,
+   "average": 174234
+  },
+  {
+   "code": "4244",
+   "name": "Grocery and Related Product Merchant Wholesalers",
+   "game": false,
+   "n": 30559,
+   "under10k": 22.9,
+   "over100k": 36.1,
+   "average": 194609
+  },
+  {
+   "code": "44532",
+   "name": "Beer, Wine, and Liquor Retailers",
+   "game": false,
+   "n": 12202,
+   "under10k": 32.3,
+   "over100k": 34.3,
+   "average": 191275
+  },
+  {
+   "code": "52315",
+   "name": "Investment Banking and Securities Intermediation",
+   "game": false,
+   "n": 10723,
+   "under10k": 27.1,
+   "over100k": 33.9,
+   "average": 253633
+  },
+  {
+   "code": "5324",
+   "name": "Commercial and Industrial Machinery and Equipment Rental and Leasing",
+   "game": false,
+   "n": 37305,
+   "under10k": 20.2,
+   "over100k": 33.4,
+   "average": 151077
+  },
+  {
+   "code": "4236",
+   "name": "Household Appliances and Electrical and Electronic Goods Merchant Wholesalers",
+   "game": false,
+   "n": 10042,
+   "under10k": 23.9,
+   "over100k": 33.4,
+   "average": 188605
+  },
+  {
+   "code": "48411",
+   "name": "Local trucking",
+   "also": "trucker truck driver",
+   "game": true,
+   "n": 281288,
+   "under10k": 17.7,
+   "over100k": 32,
+   "average": 106106
+  },
+  {
+   "code": "4231",
+   "name": "Motor Vehicle and Motor Vehicle Parts and Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 17786,
+   "under10k": 22.9,
+   "over100k": 31.9,
+   "average": 173653
+  },
+  {
+   "code": "21311",
+   "name": "Support Activities for Mining",
+   "game": false,
+   "n": 16989,
+   "under10k": 24.5,
+   "over100k": 31.6,
+   "average": 119979
+  },
+  {
+   "code": "4234",
+   "name": "Professional and Commercial Equipment and Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 12393,
+   "under10k": 22.4,
+   "over100k": 31.6,
+   "average": 132565
+  },
+  {
+   "code": "4233",
+   "name": "Lumber and Other Construction Materials Merchant Wholesalers",
+   "game": false,
+   "n": 9229,
+   "under10k": 24,
+   "over100k": 30.6,
+   "average": 165898
+  },
+  {
+   "code": "4248",
+   "name": "Beer, Wine, and Distilled Alcoholic Beverage Merchant Wholesalers",
+   "game": false,
+   "n": 7372,
+   "under10k": 29.2,
+   "over100k": 29,
+   "average": 129369
+  },
+  {
+   "code": "5239",
+   "name": "Other Financial Investment Activities",
+   "game": false,
+   "n": 332745,
+   "under10k": 30.1,
+   "over100k": 28.5,
+   "average": 146455
+  },
+  {
+   "code": "44414",
+   "name": "Hardware Retailers",
+   "game": false,
+   "n": 5510,
+   "under10k": 32.5,
+   "over100k": 27.4,
+   "average": 148555
+  },
+  {
+   "code": "44418",
+   "name": "Other Building Material Dealers",
+   "game": false,
+   "n": 17592,
+   "under10k": 30.1,
+   "over100k": 27.1,
+   "average": 158056
+  },
+  {
+   "code": "4232",
+   "name": "Furniture and Home Furnishing Merchant Wholesalers",
+   "game": false,
+   "n": 12435,
+   "under10k": 27,
+   "over100k": 26.7,
+   "average": 110721
+  },
+  {
+   "code": "23799",
+   "name": "Other Heavy and Civil Engineering Construction",
+   "game": false,
+   "n": 14852,
+   "under10k": 27,
+   "over100k": 26.5,
+   "average": 99054
+  },
+  {
+   "code": "53139",
+   "name": "Other Activities Related to Real Estate",
+   "game": false,
+   "n": 615920,
+   "under10k": 21.2,
+   "over100k": 26.4,
+   "average": 100840
+  },
+  {
+   "code": "621111",
+   "name": "Offices of Physicians (except Mental Health Specialists)",
+   "game": false,
+   "n": 190427,
+   "under10k": 27.4,
+   "over100k": 26.4,
+   "average": 100311
+  },
+  {
+   "code": "7132",
+   "name": "Gambling Industries",
+   "game": false,
+   "n": 18298,
+   "under10k": 33.9,
+   "over100k": 25.9,
+   "average": 184041
+  },
+  {
+   "code": "621112",
+   "name": "Offices of Physicians, Mental Health Specialists",
+   "game": false,
+   "n": 55560,
+   "under10k": 20.6,
+   "over100k": 25.5,
+   "average": 84389
+  },
+  {
+   "code": "5411",
+   "name": "Lawyers and legal services",
+   "game": true,
+   "n": 275815,
+   "under10k": 27.4,
+   "over100k": 24.6,
+   "average": 88270
+  },
+  {
+   "code": "5222",
+   "name": "Nondepository Credit Intermediation",
+   "game": false,
+   "n": 25872,
+   "under10k": 29.2,
+   "over100k": 24.3,
+   "average": 112167
+  },
+  {
+   "code": "52321",
+   "name": "Securities and Commodity Exchanges",
+   "game": false,
+   "n": 7758,
+   "under10k": 37,
+   "over100k": 24.2,
+   "average": 307791
+  },
+  {
+   "code": "62132",
+   "name": "Offices of Optometrists",
+   "game": false,
+   "n": 10346,
+   "under10k": 26.1,
+   "over100k": 24,
+   "average": 78805
+  },
+  {
+   "code": "81131",
+   "name": "Machinery repair (not cars or electronics)",
+   "game": true,
+   "n": 37462,
+   "under10k": 26.2,
+   "over100k": 23.9,
+   "average": 85942
+  },
+  {
+   "code": "44112",
+   "name": "Used car dealers",
+   "game": true,
+   "n": 126322,
+   "under10k": 34.5,
+   "over100k": 23.8,
+   "average": 167819
+  },
+  {
+   "code": "42399",
+   "name": "Other Miscellaneous Durable Goods Merchant Wholesalers",
+   "game": false,
+   "n": 77386,
+   "under10k": 33.6,
+   "over100k": 23.6,
+   "average": 126335
+  },
+  {
+   "code": "42499",
+   "name": "Other Miscellaneous Nondurable Goods Merchant Wholesalers",
+   "game": false,
+   "n": 50992,
+   "under10k": 35.7,
+   "over100k": 23.5,
+   "average": 129602
+  },
+  {
+   "code": "4245",
+   "name": "Farm Product Raw Material Merchant Wholesalers",
+   "game": false,
+   "n": 6481,
+   "under10k": 35.1,
+   "over100k": 23.4,
+   "average": 166476
+  },
+  {
+   "code": "42394",
+   "name": "Jewelry, Watch, Precious Stone, and Precious Metal Merchant Wholesalers",
+   "game": false,
+   "n": 25337,
+   "under10k": 33.4,
+   "over100k": 23.3,
+   "average": 152169
+  },
+  {
+   "code": "23822",
+   "name": "Plumbers, heating and AC",
+   "also": "plumber hvac",
+   "game": true,
+   "n": 189085,
+   "under10k": 28.9,
+   "over100k": 22.9,
+   "average": 78607
+  },
+  {
+   "code": "4842",
+   "name": "Specialized Freight Trucking",
+   "also": "moving company movers",
+   "game": false,
+   "n": 70299,
+   "under10k": 27.7,
+   "over100k": 22.9,
+   "average": 75347
+  },
+  {
+   "code": "21112",
+   "name": "Crude Petroleum Extraction",
+   "game": false,
+   "n": 34848,
+   "under10k": 36.2,
+   "over100k": 22.8,
+   "average": 89769
+  },
+  {
+   "code": "33911",
+   "name": "Medical Equipment and Supplies Manufacturing",
+   "game": false,
+   "n": 8862,
+   "under10k": 28.5,
+   "over100k": 22.8,
+   "average": 93649
+  },
+  {
+   "code": "23829",
+   "name": "Other Building Equipment Contractors",
+   "game": false,
+   "n": 24724,
+   "under10k": 28.9,
+   "over100k": 22.6,
+   "average": 83379
+  },
+  {
+   "code": "312",
+   "name": "Beverage and Tobacco Product Manufacturing",
+   "game": false,
+   "n": 6636,
+   "under10k": 27.8,
+   "over100k": 22.5,
+   "average": 81741
+  },
+  {
+   "code": "113",
+   "name": "Forestry and Logging",
+   "game": false,
+   "n": 39707,
+   "under10k": 26,
+   "over100k": 22.3,
+   "average": 81037
+  },
+  {
+   "code": "42393",
+   "name": "Recyclable Material Merchant Wholesalers",
+   "game": false,
+   "n": 8216,
+   "under10k": 28,
+   "over100k": 22.2,
+   "average": 128016
+  },
+  {
+   "code": "2362",
+   "name": "Nonresidential Building Construction",
+   "game": false,
+   "n": 115827,
+   "under10k": 25.7,
+   "over100k": 22.1,
+   "average": 143295
+  },
+  {
+   "code": "62131",
+   "name": "Offices of Chiropractors",
+   "game": false,
+   "n": 25668,
+   "under10k": 20.3,
+   "over100k": 22,
+   "average": 73884
+  },
+  {
+   "code": "42512",
+   "name": "Wholesale Trade Agents and Brokers",
+   "game": false,
+   "n": 73454,
+   "under10k": 32.9,
+   "over100k": 21.8,
+   "average": 133170
+  },
+  {
+   "code": "441222",
+   "name": "Boat Dealers",
+   "game": false,
+   "n": 5326,
+   "under10k": 32.9,
+   "over100k": 21.8,
+   "average": 125431
+  },
+  {
+   "code": "62121",
+   "name": "Offices of Dentists",
+   "game": false,
+   "n": 57079,
+   "under10k": 36,
+   "over100k": 21.6,
+   "average": 89713
+  },
+  {
+   "code": "541211",
+   "name": "Accountants (CPAs)",
+   "game": true,
+   "n": 34009,
+   "under10k": 26.4,
+   "over100k": 21.6,
+   "average": 75431
+  },
+  {
+   "code": "45911",
+   "name": "Sporting Goods Retailers",
+   "game": false,
+   "n": 25513,
+   "under10k": 35.1,
+   "over100k": 21.5,
+   "average": 99015
+  },
+  {
+   "code": "562",
+   "name": "Waste Management and Remediation Services",
+   "also": "junk removal trash septic",
+   "game": false,
+   "n": 28508,
+   "under10k": 29.5,
+   "over100k": 21.4,
+   "average": 91948
+  },
+  {
+   "code": "42391",
+   "name": "Sporting and Recreational Goods and Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 16419,
+   "under10k": 35.3,
+   "over100k": 21.4,
+   "average": 86098
+  },
+  {
+   "code": "2381",
+   "name": "Foundation, Structure, and Building Exterior Contractors",
+   "also": "roofing roofer mason concrete framing",
+   "game": false,
+   "n": 317990,
+   "under10k": 26,
+   "over100k": 21.2,
+   "average": 86635
+  },
+  {
+   "code": "81112",
+   "name": "Automotive Body, Paint, Interior, and Glass Repair",
+   "also": "body shop car repair",
+   "game": false,
+   "n": 70918,
+   "under10k": 23.1,
+   "over100k": 21.2,
+   "average": 77729
+  },
+  {
+   "code": "483",
+   "name": "Water Transportation",
+   "game": false,
+   "n": 9665,
+   "under10k": 29.5,
+   "over100k": 21.2,
+   "average": 89183
+  },
+  {
+   "code": "23731",
+   "name": "Highway, Street, and Bridge Construction",
+   "game": false,
+   "n": 6706,
+   "under10k": 33.6,
+   "over100k": 21,
+   "average": 81307
+  },
+  {
+   "code": "333",
+   "name": "Machinery Manufacturing",
+   "game": false,
+   "n": 17043,
+   "under10k": 32.4,
+   "over100k": 20.7,
+   "average": 75580
+  },
+  {
+   "code": "54131",
+   "name": "Architectural Services",
+   "game": false,
+   "n": 45694,
+   "under10k": 27.1,
+   "over100k": 20.6,
+   "average": 76285
+  },
+  {
+   "code": "2371",
+   "name": "Utility System Construction",
+   "game": false,
+   "n": 12851,
+   "under10k": 28.3,
+   "over100k": 20.5,
+   "average": 90561
+  },
+  {
+   "code": "2361",
+   "name": "Residential Building Construction",
+   "also": "handyman home builder remodeler house contractor",
+   "game": false,
+   "n": 897780,
+   "under10k": 24.6,
+   "over100k": 20.4,
+   "average": 102395
+  },
+  {
+   "code": "4413",
+   "name": "Automotive Parts, Accessories, and Tire Retailers",
+   "game": false,
+   "n": 62982,
+   "under10k": 35,
+   "over100k": 20.4,
+   "average": 98333
+  },
+  {
+   "code": "336",
+   "name": "Transportation Equipment Manufacturing",
+   "game": false,
+   "n": 16820,
+   "under10k": 29,
+   "over100k": 20.2,
+   "average": 71176
+  },
+  {
+   "code": "72121",
+   "name": "RV (Recreational Vehicle) Parks and Recreational Camps",
+   "game": false,
+   "n": 9655,
+   "under10k": 34.3,
+   "over100k": 20.2,
+   "average": 68263
+  },
+  {
+   "code": "332",
+   "name": "Fabricated Metal Product Manufacturing",
+   "game": false,
+   "n": 42702,
+   "under10k": 30.3,
+   "over100k": 20.1,
+   "average": 71753
+  },
+  {
+   "code": "54133",
+   "name": "Engineering Services",
+   "game": false,
+   "n": 89254,
+   "under10k": 30.7,
+   "over100k": 20,
+   "average": 72894
+  },
+  {
+   "code": "53231",
+   "name": "General Rental Centers",
+   "game": false,
+   "n": 12144,
+   "under10k": 27.2,
+   "over100k": 20,
+   "average": 80393
+  },
+  {
+   "code": "441227",
+   "name": "Motorcycle, ATV, and All Other Motor Vehicle Dealers",
+   "game": false,
+   "n": 9103,
+   "under10k": 36.5,
+   "over100k": 20,
+   "average": 121945
+  },
+  {
+   "code": "2389",
+   "name": "Other Specialty Trade Contractors",
+   "game": false,
+   "n": 605015,
+   "under10k": 29.7,
+   "over100k": 19.9,
+   "average": 73824
+  },
+  {
+   "code": "53131",
+   "name": "Property managers",
+   "game": true,
+   "n": 283031,
+   "under10k": 23.6,
+   "over100k": 19.9,
+   "average": 75308
+  },
+  {
+   "code": "44121",
+   "name": "Recreational Vehicle Dealers",
+   "game": false,
+   "n": 5682,
+   "under10k": 39.4,
+   "over100k": 19.4,
+   "average": 125535
+  },
+  {
+   "code": "335",
+   "name": "Electrical Equipment, Appliance, and Component Manufacturing",
+   "game": false,
+   "n": 7242,
+   "under10k": 30.7,
+   "over100k": 19.3,
+   "average": 77876
+  },
+  {
+   "code": "52421",
+   "name": "Insurance agents and brokers",
+   "game": true,
+   "n": 314503,
+   "under10k": 34.6,
+   "over100k": 19.1,
+   "average": 74072
+  },
+  {
+   "code": "481",
+   "name": "Air Transportation",
+   "game": false,
+   "n": 29083,
+   "under10k": 32.3,
+   "over100k": 18.9,
+   "average": 94567
+  },
+  {
+   "code": "221",
+   "name": "Utilities",
+   "game": false,
+   "n": 19685,
+   "under10k": 34,
+   "over100k": 18.9,
+   "average": 94868
+  },
+  {
+   "code": "53132",
+   "name": "Offices of Real Estate Appraisers",
+   "game": false,
+   "n": 27517,
+   "under10k": 17.7,
+   "over100k": 18.8,
+   "average": 62990
+  },
+  {
+   "code": "53121",
+   "name": "Real estate agents and brokers",
+   "game": true,
+   "n": 819954,
+   "under10k": 23.2,
+   "over100k": 18.4,
+   "average": 67020
+  },
+  {
+   "code": "44921",
+   "name": "Electronics and Appliance Retailers",
+   "game": false,
+   "n": 34009,
+   "under10k": 36.6,
+   "over100k": 18.4,
+   "average": 106846
+  },
+  {
+   "code": "5223",
+   "name": "Activities Related to Credit Intermediation",
+   "game": false,
+   "n": 23490,
+   "under10k": 29.4,
+   "over100k": 18.3,
+   "average": 80572
+  },
+  {
+   "code": "44911",
+   "name": "Furniture Retailers",
+   "game": false,
+   "n": 16346,
+   "under10k": 37.5,
+   "over100k": 18.2,
+   "average": 90783
+  },
+  {
+   "code": "722513",
+   "name": "Limited-Service Restaurants",
+   "also": "fast food restaurant takeout",
+   "game": false,
+   "n": 59535,
+   "under10k": 39.3,
+   "over100k": 17.9,
+   "average": 59252
+  },
+  {
+   "code": "2383",
+   "name": "Building Finishing Contractors",
+   "also": "painter painting flooring tile drywall carpenter",
+   "game": false,
+   "n": 678091,
+   "under10k": 24.5,
+   "over100k": 17.4,
+   "average": 66826
+  },
+  {
+   "code": "334",
+   "name": "Computer and Electronic Product Manufacturing",
+   "game": false,
+   "n": 8335,
+   "under10k": 35.1,
+   "over100k": 17.4,
+   "average": 70360
+  },
+  {
+   "code": "722511",
+   "name": "Full-Service Restaurants",
+   "also": "restaurant",
+   "game": false,
+   "n": 69716,
+   "under10k": 35.6,
+   "over100k": 17.3,
+   "average": 61869
+  },
+  {
+   "code": "4243",
+   "name": "Apparel, Piece Goods, and Notions Merchant Wholesalers",
+   "game": false,
+   "n": 30430,
+   "under10k": 39.7,
+   "over100k": 17.3,
+   "average": 88345
+  },
+  {
+   "code": "11531",
+   "name": "Support Activities for Forestry",
+   "game": false,
+   "n": 12927,
+   "under10k": 32.2,
+   "over100k": 17.2,
+   "average": 60719
+  },
+  {
+   "code": "21113",
+   "name": "Natural Gas Extraction",
+   "game": false,
+   "n": 9228,
+   "under10k": 43.9,
+   "over100k": 17.1,
+   "average": 72539
+  },
+  {
+   "code": "42493",
+   "name": "Flower, Nursery Stock, and Florists' Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 10960,
+   "under10k": 37.2,
+   "over100k": 16.8,
+   "average": 74705
+  },
+  {
+   "code": "62133",
+   "name": "Offices of Mental Health Practitioners (except Physicians)",
+   "also": "therapist counselor",
+   "game": false,
+   "n": 249151,
+   "under10k": 23.7,
+   "over100k": 16.7,
+   "average": 56403
+  },
+  {
+   "code": "52429",
+   "name": "Other Insurance Related Activities",
+   "game": false,
+   "n": 112389,
+   "under10k": 35.6,
+   "over100k": 16.7,
+   "average": 64095
+  },
+  {
+   "code": "337",
+   "name": "Furniture and Related Product Manufacturing",
+   "game": false,
+   "n": 20465,
+   "under10k": 33.3,
+   "over100k": 16.7,
+   "average": 63311
+  },
+  {
+   "code": "6214",
+   "name": "Outpatient Care Centers",
+   "game": false,
+   "n": 19630,
+   "under10k": 31.9,
+   "over100k": 16.7,
+   "average": 79660
+  },
+  {
+   "code": "81232",
+   "name": "Drycleaning and Laundry Services (except Coin-Operated)",
+   "also": "laundry",
+   "game": false,
+   "n": 16138,
+   "under10k": 36.9,
+   "over100k": 16.5,
+   "average": 50497
+  },
+  {
+   "code": "81111",
+   "name": "Automotive Mechanical and Electrical Repair and Maintenance",
+   "also": "mechanic car repair",
+   "game": false,
+   "n": 225471,
+   "under10k": 31.3,
+   "over100k": 16.3,
+   "average": 60252
+  },
+  {
+   "code": "45611",
+   "name": "Pharmacies and Drug Retailers",
+   "game": false,
+   "n": 9970,
+   "under10k": 42.7,
+   "over100k": 16.3,
+   "average": 135854
+  },
+  {
+   "code": "54151",
+   "name": "Programmers and IT",
+   "also": "software developer web design app coder",
+   "game": true,
+   "n": 334886,
+   "under10k": 36,
+   "over100k": 16.2,
+   "average": 62902
+  },
+  {
+   "code": "54199",
+   "name": "All Other Professional, Scientific, and Technical Services",
+   "game": false,
+   "n": 853017,
+   "under10k": 35.1,
+   "over100k": 16.1,
+   "average": 71993
+  },
+  {
+   "code": "517",
+   "name": "Telecommunications",
+   "game": false,
+   "n": 28935,
+   "under10k": 32.1,
+   "over100k": 16.1,
+   "average": 63601
+  },
+  {
+   "code": "56171",
+   "name": "Pest control",
+   "game": true,
+   "n": 16996,
+   "under10k": 25.7,
+   "over100k": 16,
+   "average": 56469
+  },
+  {
+   "code": "488",
+   "name": "Support Activities for Transportation",
+   "also": "towing tow truck",
+   "game": false,
+   "n": 146252,
+   "under10k": 29.4,
+   "over100k": 15.9,
+   "average": 75522
+  },
+  {
+   "code": "11411",
+   "name": "Fishing",
+   "game": false,
+   "n": 55081,
+   "under10k": 32,
+   "over100k": 15.9,
+   "average": 63306
+  },
+  {
+   "code": "54194",
+   "name": "Vets",
+   "also": "veterinarian",
+   "game": true,
+   "n": 29808,
+   "under10k": 36.4,
+   "over100k": 15.9,
+   "average": 55616
+  },
+  {
+   "code": "81141",
+   "name": "Home and Garden Equipment and Appliance Repair and Maintenance",
+   "game": false,
+   "n": 33287,
+   "under10k": 28.6,
+   "over100k": 15.8,
+   "average": 57342
+  },
+  {
+   "code": "45941",
+   "name": "Office Supplies and Stationery Retailers",
+   "game": false,
+   "n": 5785,
+   "under10k": 42.8,
+   "over100k": 15.8,
+   "average": 86541
+  },
+  {
+   "code": "45991",
+   "name": "Pet and Pet Supplies Retailers",
+   "game": false,
+   "n": 10552,
+   "under10k": 38.5,
+   "over100k": 15.7,
+   "average": 76842
+  },
+  {
+   "code": "23821",
+   "name": "Electricians",
+   "game": true,
+   "n": 171644,
+   "under10k": 35.1,
+   "over100k": 15.6,
+   "average": 57171
+  },
+  {
+   "code": "81293",
+   "name": "Parking Lots and Garages",
+   "game": false,
+   "n": 5534,
+   "under10k": 40.6,
+   "over100k": 15.1,
+   "average": 72085
+  },
+  {
+   "code": "321",
+   "name": "Wood Product Manufacturing",
+   "game": false,
+   "n": 29163,
+   "under10k": 40.6,
+   "over100k": 14.9,
+   "average": 58615
+  },
+  {
+   "code": "62151",
+   "name": "Medical and Diagnostic Laboratories",
+   "game": false,
+   "n": 20576,
+   "under10k": 37.6,
+   "over100k": 14.9,
+   "average": 65117
+  },
+  {
+   "code": "81221",
+   "name": "Funeral Homes and Funeral Services",
+   "game": false,
+   "n": 12813,
+   "under10k": 48.9,
+   "over100k": 14.6,
+   "average": 65039
+  },
+  {
+   "code": "54137",
+   "name": "Surveying and Mapping (except Geophysical) Services",
+   "game": false,
+   "n": 9932,
+   "under10k": 35.8,
+   "over100k": 14.5,
+   "average": 52127
+  },
+  {
+   "code": "45821",
+   "name": "Shoe Retailers",
+   "game": false,
+   "n": 10410,
+   "under10k": 44.1,
+   "over100k": 14.4,
+   "average": 78699
+  },
+  {
+   "code": "72241",
+   "name": "Drinking Places (Alcoholic Beverages)",
+   "also": "bar pub nightclub",
+   "game": false,
+   "n": 30184,
+   "under10k": 46.6,
+   "over100k": 14.3,
+   "average": 54928
+  },
+  {
+   "code": "5416",
+   "name": "Management and technical consultants",
+   "game": true,
+   "n": 1187781,
+   "under10k": 37.7,
+   "over100k": 14.1,
+   "average": 60339
+  },
+  {
+   "code": "5418",
+   "name": "Advertising, Public Relations, and Related Services",
+   "also": "marketing agency",
+   "game": false,
+   "n": 221163,
+   "under10k": 38.2,
+   "over100k": 14.1,
+   "average": 62029
+  },
+  {
+   "code": "81149",
+   "name": "Other Personal and Household Goods Repair and Maintenance",
+   "game": false,
+   "n": 110808,
+   "under10k": 32.3,
+   "over100k": 13.8,
+   "average": 54192
+  },
+  {
+   "code": "81121",
+   "name": "Electronic and Precision Equipment Repair and Maintenance",
+   "game": false,
+   "n": 30024,
+   "under10k": 36.5,
+   "over100k": 13.4,
+   "average": 50915
+  },
+  {
+   "code": "3399",
+   "name": "Other Miscellaneous Manufacturing",
+   "also": "jewelry maker candles signs",
+   "game": false,
+   "n": 66278,
+   "under10k": 41.4,
+   "over100k": 13.3,
+   "average": 61362
+  },
+  {
+   "code": "44912",
+   "name": "Home Furnishings Retailers",
+   "game": false,
+   "n": 43515,
+   "under10k": 47.1,
+   "over100k": 13,
+   "average": 63802
+  },
+  {
+   "code": "722515",
+   "name": "Snack and Nonalcoholic Beverage Bars",
+   "also": "coffee shop cafe ice cream juice",
+   "game": false,
+   "n": 22060,
+   "under10k": 39.9,
+   "over100k": 12.9,
+   "average": 45553
+  },
+  {
+   "code": "44523",
+   "name": "Fruit and Vegetable Retailers",
+   "game": false,
+   "n": 13130,
+   "under10k": 42.2,
+   "over100k": 12.9,
+   "average": 52873
+  },
+  {
+   "code": "3231",
+   "name": "Printing and Related Support Activities",
+   "also": "screen printing t-shirt",
+   "game": false,
+   "n": 35735,
+   "under10k": 41.9,
+   "over100k": 12.8,
+   "average": 48051
+  },
+  {
+   "code": "45931",
+   "name": "Florists",
+   "game": true,
+   "n": 30873,
+   "under10k": 42.6,
+   "over100k": 12.8,
+   "average": 46192
+  },
+  {
+   "code": "42392",
+   "name": "Toy and Hobby Goods and Supplies Merchant Wholesalers",
+   "game": false,
+   "n": 15549,
+   "under10k": 41.3,
+   "over100k": 12.8,
+   "average": 58299
+  },
+  {
+   "code": "45999",
+   "name": "All Other Miscellaneous Retailers",
+   "game": false,
+   "n": 290763,
+   "under10k": 46.3,
+   "over100k": 12.7,
+   "average": 67047
+  },
+  {
+   "code": "54132",
+   "name": "Landscape Architectural Services",
+   "game": false,
+   "n": 42924,
+   "under10k": 37.2,
+   "over100k": 12.7,
+   "average": 49163
+  },
+  {
+   "code": "11521",
+   "name": "Support Activities for Animal Production",
+   "game": false,
+   "n": 63211,
+   "under10k": 36.9,
+   "over100k": 12.6,
+   "average": 53896
+  },
+  {
+   "code": "45831",
+   "name": "Jewelry Retailers",
+   "game": false,
+   "n": 57102,
+   "under10k": 45.6,
+   "over100k": 12.6,
+   "average": 63304
+  },
+  {
+   "code": "56149",
+   "name": "Other Business Support Services",
+   "game": false,
+   "n": 97439,
+   "under10k": 37.1,
+   "over100k": 12.5,
+   "average": 53989
+  },
+  {
+   "code": "71141",
+   "name": "Agents and Managers for Artists, Athletes, Entertainers, and Other Public Figures",
+   "game": false,
+   "n": 44634,
+   "under10k": 42.5,
+   "over100k": 12.5,
+   "average": 65507
+  },
+  {
+   "code": "54135",
+   "name": "Building Inspection Services",
+   "game": false,
+   "n": 24097,
+   "under10k": 33.3,
+   "over100k": 12.5,
+   "average": 46925
+  },
+  {
+   "code": "11511",
+   "name": "Support Activities for Crop Production",
+   "game": false,
+   "n": 67500,
+   "under10k": 42.7,
+   "over100k": 12.3,
+   "average": 52404
+  },
+  {
+   "code": "3119",
+   "name": "Other Food Manufacturing",
+   "game": false,
+   "n": 20109,
+   "under10k": 40.7,
+   "over100k": 12.3,
+   "average": 47933
+  },
+  {
+   "code": "45992",
+   "name": "Art Dealers",
+   "game": false,
+   "n": 19126,
+   "under10k": 48.3,
+   "over100k": 12,
+   "average": 66188
+  },
+  {
+   "code": "621399",
+   "name": "Offices of All Other Miscellaneous Health Practitioners",
+   "also": "massage therapist",
+   "game": false,
+   "n": 259850,
+   "under10k": 33.4,
+   "over100k": 11.9,
+   "average": 49616
+  },
+  {
+   "code": "52316",
+   "name": "Commodity Contracts Intermediation",
+   "game": false,
+   "n": 5092,
+   "under10k": 56,
+   "over100k": 11.9,
+   "average": 116079
+  },
+  {
+   "code": "3114",
+   "name": "Fruit and Vegetable Preserving and Specialty Food Manufacturing",
+   "game": false,
+   "n": 5091,
+   "under10k": 40.2,
+   "over100k": 11.9,
+   "average": 46191
+  },
+  {
+   "code": "81119",
+   "name": "Other Automotive Repair and Maintenance",
+   "also": "car wash detailing oil change",
+   "game": false,
+   "n": 105290,
+   "under10k": 39.2,
+   "over100k": 11.7,
+   "average": 48648
+  },
+  {
+   "code": "45912",
+   "name": "Hobby, toy and game sellers",
+   "game": true,
+   "n": 41335,
+   "under10k": 43.3,
+   "over100k": 11.7,
+   "average": 59617
+  },
+  {
+   "code": "7211",
+   "name": "Traveler Accommodation",
+   "also": "hotel motel bed and breakfast airbnb",
+   "game": false,
+   "n": 86202,
+   "under10k": 32.5,
+   "over100k": 11.6,
+   "average": 52905
+  },
+  {
+   "code": "7139",
+   "name": "Other Amusement and Recreation Industries",
+   "also": "gym golf bowling",
+   "game": false,
+   "n": 148543,
+   "under10k": 47.7,
+   "over100k": 11.5,
+   "average": 47763
+  },
+  {
+   "code": "11421",
+   "name": "Hunting and Trapping",
+   "game": false,
+   "n": 16999,
+   "under10k": 43.9,
+   "over100k": 11.5,
+   "average": 48103
+  },
+  {
+   "code": "487",
+   "name": "Scenic and Sightseeing Transportation",
+   "game": false,
+   "n": 8833,
+   "under10k": 37.7,
+   "over100k": 11.5,
+   "average": 55406
+  },
+  {
+   "code": "513",
+   "name": "Book, software and other publishers",
+   "also": "saas app software",
+   "game": true,
+   "n": 53900,
+   "under10k": 46.1,
+   "over100k": 11.2,
+   "average": 52523
+  },
+  {
+   "code": "5321",
+   "name": "Automotive Equipment Rental and Leasing",
+   "game": false,
+   "n": 46182,
+   "under10k": 41.4,
+   "over100k": 11.2,
+   "average": 50865
+  },
+  {
+   "code": "44529",
+   "name": "Other Specialty Food Retailers",
+   "game": false,
+   "n": 91605,
+   "under10k": 46.6,
+   "over100k": 11,
+   "average": 52152
+  },
+  {
+   "code": "45914",
+   "name": "Musical Instrument and Supplies Retailers",
+   "game": false,
+   "n": 11919,
+   "under10k": 42.7,
+   "over100k": 10.9,
+   "average": 48657
+  },
+  {
+   "code": "5414",
+   "name": "Graphic, interior and other designers",
+   "game": true,
+   "n": 284294,
+   "under10k": 42.6,
+   "over100k": 10.8,
+   "average": 46837
+  },
+  {
+   "code": "45921",
+   "name": "Book Retailers and News Dealers",
+   "game": false,
+   "n": 13150,
+   "under10k": 43.9,
+   "over100k": 10.8,
+   "average": 46956
+  },
+  {
+   "code": "5613",
+   "name": "Employment Services",
+   "game": false,
+   "n": 45406,
+   "under10k": 43,
+   "over100k": 10.7,
+   "average": 48410
+  },
+  {
+   "code": "532289",
+   "name": "All Other Consumer Goods Rental",
+   "game": false,
+   "n": 20624,
+   "under10k": 42.5,
+   "over100k": 10.7,
+   "average": 46314
+  },
+  {
+   "code": "5192",
+   "name": "Web Search Portals, Libraries, Archives, and Other Information Services",
+   "game": false,
+   "n": 49649,
+   "under10k": 47.8,
+   "over100k": 10.6,
+   "average": 49569
+  },
+  {
+   "code": "4442",
+   "name": "Lawn and Garden Equipment and Supplies Retailers",
+   "game": false,
+   "n": 24136,
+   "under10k": 49,
+   "over100k": 10.5,
+   "average": 57880
+  },
+  {
+   "code": "54138",
+   "name": "Testing Laboratories and Services",
+   "game": false,
+   "n": 6352,
+   "under10k": 48.3,
+   "over100k": 10.5,
+   "average": 42157
+  },
+  {
+   "code": "5221",
+   "name": "Depository Credit Intermediation",
+   "game": false,
+   "n": 5995,
+   "under10k": 40.4,
+   "over100k": 10.3,
+   "average": 48020
+  },
+  {
+   "code": "455",
+   "name": "General Merchandise Retailers",
+   "game": false,
+   "n": 208118,
+   "under10k": 46.6,
+   "over100k": 10.2,
+   "average": 52259
+  },
+  {
+   "code": "7113",
+   "name": "Promoters of Performing Arts, Sports, and Similar Events",
+   "game": false,
+   "n": 95009,
+   "under10k": 50.3,
+   "over100k": 10.2,
+   "average": 53067
+  },
+  {
+   "code": "81142",
+   "name": "Reupholstery and Furniture Repair",
+   "game": false,
+   "n": 16809,
+   "under10k": 32,
+   "over100k": 10.2,
+   "average": 42179
+  },
+  {
+   "code": "56179",
+   "name": "Other Services to Buildings and Dwellings",
+   "also": "pressure washing pool cleaning gutter",
+   "game": false,
+   "n": 146860,
+   "under10k": 37.9,
+   "over100k": 9.9,
+   "average": 41840
+  },
+  {
+   "code": "5121",
+   "name": "Motion Picture and Video Industries",
+   "also": "video editor film movie",
+   "game": false,
+   "n": 132060,
+   "under10k": 43.4,
+   "over100k": 9.9,
+   "average": 45318
+  },
+  {
+   "code": "54134",
+   "name": "Drafting Services",
+   "game": false,
+   "n": 18402,
+   "under10k": 36.4,
+   "over100k": 9.7,
+   "average": 40847
+  },
+  {
+   "code": "62134",
+   "name": "Offices of Physical, Occupational and Speech Therapists, and Audiologists",
+   "game": false,
+   "n": 116639,
+   "under10k": 30.7,
+   "over100k": 9.5,
+   "average": 44553
+  },
+  {
+   "code": "51821",
+   "name": "Computing Infrastructure Providers, Data Processing, Web Hosting, and Related Services",
+   "game": false,
+   "n": 65001,
+   "under10k": 46.8,
+   "over100k": 9.4,
+   "average": 43672
+  },
+  {
+   "code": "42492",
+   "name": "Book, Periodical, and Newspaper Merchant Wholesalers",
+   "game": false,
+   "n": 7586,
+   "under10k": 47.1,
+   "over100k": 9.4,
+   "average": 47136
+  },
+  {
+   "code": "54191",
+   "name": "Marketing Research and Public Opinion Polling",
+   "game": false,
+   "n": 42897,
+   "under10k": 47.7,
+   "over100k": 9.3,
+   "average": 43372
+  },
+  {
+   "code": "315",
+   "name": "Apparel Manufacturing",
+   "game": false,
+   "n": 27188,
+   "under10k": 47.3,
+   "over100k": 9.1,
+   "average": 38339
+  },
+  {
+   "code": "6219",
+   "name": "Other Ambulatory Health Care Services",
+   "game": false,
+   "n": 55968,
+   "under10k": 45.2,
+   "over100k": 9,
+   "average": 37053
+  },
+  {
+   "code": "56173",
+   "name": "Landscaping and lawn care",
+   "also": "landscaper lawn mowing",
+   "game": true,
+   "n": 537970,
+   "under10k": 40.6,
+   "over100k": 8.9,
+   "average": 37227
+  },
+  {
+   "code": "4931",
+   "name": "Warehousing and Storage",
+   "game": false,
+   "n": 30826,
+   "under10k": 40.6,
+   "over100k": 8.9,
+   "average": 45624
+  },
+  {
+   "code": "45811",
+   "name": "Clothing and Clothing Accessories Retailers",
+   "game": false,
+   "n": 250712,
+   "under10k": 48.7,
+   "over100k": 8.8,
+   "average": 42904
+  },
+  {
+   "code": "5417",
+   "name": "Scientific Research and Development Services",
+   "game": false,
+   "n": 59283,
+   "under10k": 54.2,
+   "over100k": 8.7,
+   "average": 37444
+  },
+  {
+   "code": "532284",
+   "name": "Recreational Goods Rental",
+   "game": false,
+   "n": 12770,
+   "under10k": 47,
+   "over100k": 8.5,
+   "average": 36605
+  },
+  {
+   "code": "5619",
+   "name": "Other Support Services",
+   "game": false,
+   "n": 142631,
+   "under10k": 47.8,
+   "over100k": 8.4,
+   "average": 38062
+  },
+  {
+   "code": "445132",
+   "name": "Vending machine operators",
+   "also": "vending machines",
+   "game": true,
+   "n": 24152,
+   "under10k": 49,
+   "over100k": 8.1,
+   "average": 33785
+  },
+  {
+   "code": "62431",
+   "name": "Vocational Rehabilitation Services",
+   "game": false,
+   "n": 12794,
+   "under10k": 36.1,
+   "over100k": 8.1,
+   "average": 38168
+  },
+  {
+   "code": "56143",
+   "name": "Business Service Centers",
+   "game": false,
+   "n": 19447,
+   "under10k": 42.9,
+   "over100k": 8,
+   "average": 35436
+  },
+  {
+   "code": "5615",
+   "name": "Travel Arrangement and Reservation Services",
+   "game": false,
+   "n": 107043,
+   "under10k": 53.8,
+   "over100k": 7.9,
+   "average": 39681
+  },
+  {
+   "code": "541213",
+   "name": "Tax preparers",
+   "game": true,
+   "n": 106403,
+   "under10k": 41.4,
+   "over100k": 7.9,
+   "average": 34333
+  },
+  {
+   "code": "516",
+   "name": "Broadcasters and online content providers",
+   "also": "youtube youtuber podcast",
+   "game": true,
+   "n": 51651,
+   "under10k": 53,
+   "over100k": 7.8,
+   "average": 37157
+  },
+  {
+   "code": "45619",
+   "name": "Other Health and Personal Care Retailers",
+   "game": false,
+   "n": 127157,
+   "under10k": 54.9,
+   "over100k": 7.7,
+   "average": 42688
+  },
+  {
+   "code": "56121",
+   "name": "Facilities Support Services",
+   "game": false,
+   "n": 33154,
+   "under10k": 41.5,
+   "over100k": 7.7,
+   "average": 37966
+  },
+  {
+   "code": "81292",
+   "name": "Photofinishing",
+   "game": false,
+   "n": 5365,
+   "under10k": 46.2,
+   "over100k": 7.7,
+   "average": 33242
+  },
+  {
+   "code": "623",
+   "name": "Nursing and Residential Care Facilities",
+   "game": false,
+   "n": 125121,
+   "under10k": 42.2,
+   "over100k": 7.6,
+   "average": 35173
+  },
+  {
+   "code": "722514",
+   "name": "Cafeterias, Grill Buffets, and Buffets",
+   "game": false,
+   "n": 15474,
+   "under10k": 45.7,
+   "over100k": 7.6,
+   "average": 31650
+  },
+  {
+   "code": "56174",
+   "name": "Carpet and Upholstery Cleaning Services",
+   "game": false,
+   "n": 36726,
+   "under10k": 39.5,
+   "over100k": 7.3,
+   "average": 32708
+  },
+  {
+   "code": "6241",
+   "name": "Individual and Family Services",
+   "game": false,
+   "n": 202887,
+   "under10k": 38.6,
+   "over100k": 7.2,
+   "average": 33395
+  },
+  {
+   "code": "81299",
+   "name": "All Other Personal Services",
+   "also": "wedding planner",
+   "game": false,
+   "n": 774283,
+   "under10k": 45.4,
+   "over100k": 7.1,
+   "average": 37118
+  },
+  {
+   "code": "48599",
+   "name": "Other Transit and Ground Passenger Transportation",
+   "game": false,
+   "n": 140480,
+   "under10k": 40,
+   "over100k": 6.8,
+   "average": 35835
+  },
+  {
+   "code": "48541",
+   "name": "School and Employee Bus Transportation",
+   "game": false,
+   "n": 9130,
+   "under10k": 38.6,
+   "over100k": 6.7,
+   "average": 33443
+  },
+  {
+   "code": "541219",
+   "name": "Other Accounting Services",
+   "also": "bookkeeper bookkeeping",
+   "game": false,
+   "n": 258557,
+   "under10k": 42.8,
+   "over100k": 6.5,
+   "average": 31326
+  },
+  {
+   "code": "5122",
+   "name": "Sound Recording Industries",
+   "game": false,
+   "n": 44240,
+   "under10k": 48.9,
+   "over100k": 6.5,
+   "average": 30737
+  },
+  {
+   "code": "81219",
+   "name": "Other Personal Care Services",
+   "also": "massage tattoo",
+   "game": false,
+   "n": 199632,
+   "under10k": 32.2,
+   "over100k": 6.4,
+   "average": 34963
+  },
+  {
+   "code": "54192",
+   "name": "Photographers",
+   "also": "wedding videographer headshots",
+   "game": true,
+   "n": 243502,
+   "under10k": 46.9,
+   "over100k": 6.3,
+   "average": 29379
+  },
+  {
+   "code": "7223",
+   "name": "Caterers and food trucks",
+   "game": true,
+   "n": 406608,
+   "under10k": 52.4,
+   "over100k": 6.2,
+   "average": 28514
+  },
+  {
+   "code": "4853",
+   "name": "Taxi, rideshare and limo drivers",
+   "also": "uber lyft",
+   "game": true,
+   "n": 1602297,
+   "under10k": 38.2,
+   "over100k": 6.1,
+   "average": 29924
+  },
+  {
+   "code": "45942",
+   "name": "Gift and souvenir shops",
+   "game": true,
+   "n": 131106,
+   "under10k": 55.7,
+   "over100k": 5.9,
+   "average": 30449
+  },
+  {
+   "code": "72131",
+   "name": "Rooming and Boarding Houses, Dormitories, and Workers' Camps",
+   "game": false,
+   "n": 22112,
+   "under10k": 38.8,
+   "over100k": 5.7,
+   "average": 30055
+  },
+  {
+   "code": "812113",
+   "name": "Nail Salons",
+   "also": "manicurist",
+   "game": false,
+   "n": 318382,
+   "under10k": 18.7,
+   "over100k": 5.6,
+   "average": 41294
+  },
+  {
+   "code": "3118",
+   "name": "Bakers",
+   "also": "bakery baking cakes",
+   "game": true,
+   "n": 37239,
+   "under10k": 51.9,
+   "over100k": 5.6,
+   "average": 27554
+  },
+  {
+   "code": "541214",
+   "name": "Payroll Services",
+   "game": false,
+   "n": 6143,
+   "under10k": 44.4,
+   "over100k": 5.6,
+   "average": 34698
+  },
+  {
+   "code": "45951",
+   "name": "Used-goods resellers",
+   "also": "thrift store vintage antiques reseller ebay",
+   "game": true,
+   "n": 172806,
+   "under10k": 48.1,
+   "over100k": 5.5,
+   "average": 31022
+  },
+  {
+   "code": "7111",
+   "name": "Performing Arts Companies",
+   "also": "band musician theater dance",
+   "game": false,
+   "n": 103239,
+   "under10k": 59.9,
+   "over100k": 5.4,
+   "average": 27245
+  },
+  {
+   "code": "71151",
+   "name": "Independent artists, writers and performers",
+   "also": "youtube writer author musician comedian actor",
+   "game": true,
+   "n": 1115783,
+   "under10k": 54.6,
+   "over100k": 5.1,
+   "average": 32015
+  },
+  {
+   "code": "812111",
+   "name": "Barbers",
+   "game": true,
+   "n": 154456,
+   "under10k": 25.4,
+   "over100k": 4.5,
+   "average": 32831
+  },
+  {
+   "code": "45612",
+   "name": "Cosmetics, Beauty Supplies, and Perfume Retailers",
+   "game": false,
+   "n": 151864,
+   "under10k": 59.9,
+   "over100k": 4.5,
+   "average": 27494
+  },
+  {
+   "code": "54193",
+   "name": "Translation and Interpretation Services",
+   "game": false,
+   "n": 56914,
+   "under10k": 44.2,
+   "over100k": 4.5,
+   "average": 28040
+  },
+  {
+   "code": "7121",
+   "name": "Museums, Historical Sites, and Similar Institutions",
+   "game": false,
+   "n": 6822,
+   "under10k": 58.2,
+   "over100k": 4.5,
+   "average": 24227
+  },
+  {
+   "code": "812112",
+   "name": "Beauty salons and stylists",
+   "also": "hair salon hairdresser hairstylist",
+   "game": true,
+   "n": 867242,
+   "under10k": 26,
+   "over100k": 4.4,
+   "average": 30832
+  },
+  {
+   "code": "45913",
+   "name": "Sewing, Needlework, and Piece Goods Retailers",
+   "game": false,
+   "n": 32980,
+   "under10k": 56.4,
+   "over100k": 4.4,
+   "average": 23600
+  },
+  {
+   "code": "71121",
+   "name": "Spectator Sports",
+   "game": false,
+   "n": 269053,
+   "under10k": 69,
+   "over100k": 4.2,
+   "average": 23697
+  },
+  {
+   "code": "81291",
+   "name": "Pet care, like dog walking and grooming",
+   "also": "dog walker pet sitter groomer boarding",
+   "game": true,
+   "n": 162773,
+   "under10k": 47.8,
+   "over100k": 4.2,
+   "average": 24658
+  },
+  {
+   "code": "5616",
+   "name": "Investigation and Security Services",
+   "also": "locksmith security guard",
+   "game": false,
+   "n": 166583,
+   "under10k": 51.8,
+   "over100k": 3.9,
+   "average": 23106
+  },
+  {
+   "code": "3256",
+   "name": "Soap, Cleaning Compound, and Toilet Preparation Manufacturing",
+   "also": "soap maker cosmetics",
+   "game": false,
+   "n": 10987,
+   "under10k": 45.1,
+   "over100k": 3.7,
+   "average": 22999
+  },
+  {
+   "code": "6242",
+   "name": "Community Food and Housing, and Emergency and Other Relief Services",
+   "game": false,
+   "n": 11151,
+   "under10k": 55.8,
+   "over100k": 3.5,
+   "average": 21941
+  },
+  {
+   "code": "62161",
+   "name": "Home Health Care Services",
+   "game": false,
+   "n": 441716,
+   "under10k": 41.9,
+   "over100k": 3.4,
+   "average": 24114
+  },
+  {
+   "code": "611",
+   "name": "Teaching, tutoring and training",
+   "also": "tutor teacher coach yoga",
+   "game": true,
+   "n": 924679,
+   "under10k": 63.1,
+   "over100k": 3.1,
+   "average": 18746
+  },
+  {
+   "code": "62441",
+   "name": "Child care",
+   "also": "daycare babysitter nanny",
+   "game": true,
+   "n": 537849,
+   "under10k": 40.2,
+   "over100k": 3.1,
+   "average": 21750
+  },
+  {
+   "code": "56111",
+   "name": "Office Administrative Services",
+   "game": false,
+   "n": 388296,
+   "under10k": 44.6,
+   "over100k": 2.9,
+   "average": 22456
+  },
+  {
+   "code": "56172",
+   "name": "House cleaning and janitors",
+   "also": "maid cleaner window cleaning",
+   "game": true,
+   "n": 1173265,
+   "under10k": 40.2,
+   "over100k": 2.7,
+   "average": 21483
+  },
+  {
+   "code": "56141",
+   "name": "Document Preparation Services",
+   "game": false,
+   "n": 98949,
+   "under10k": 49.2,
+   "over100k": 2.4,
+   "average": 19289
+  },
+  {
+   "code": "813",
+   "name": "Religious, Grantmaking, Civic, Professional, and Similar Organizations",
+   "game": false,
+   "n": 190004,
+   "under10k": 53.7,
+   "over100k": 2.3,
+   "average": 19607
+  },
+  {
+   "code": "56142",
+   "name": "Telephone Call Centers",
+   "game": false,
+   "n": 38204,
+   "under10k": 50.8,
+   "over100k": 2.1,
+   "average": 19049
+  },
+  {
+   "code": "492",
+   "name": "Couriers and delivery",
+   "also": "doordash food delivery courier",
+   "game": true,
+   "n": 1595662,
+   "under10k": 60,
+   "over100k": 1.2,
+   "average": 14873
+  }
+ ]
+}
