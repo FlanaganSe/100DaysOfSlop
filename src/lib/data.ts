@@ -156,19 +156,56 @@ export function totals(projects: Project[], overhead?: Money) {
   return { earned, spent, net: earned - spent, hours };
 }
 
+/** Every distinct acquisition channel recorded on a project (`where` plus optional `channels`). */
+export function allChannels(p: Project): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const ch of [p.data.where, ...(p.data.channels ?? [])]) {
+    if (!ch) continue;
+    const key = placeSlug(ch);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(ch);
+  }
+  return out;
+}
+
+/** Spend in whole US cents grouped by ledger category across all days and overhead. */
+export function spendByCategory(projects: Project[], overhead?: Money): Record<string, number> {
+  const out: Record<string, number> = {};
+  const entries = [...(overhead?.entries ?? []), ...projects.flatMap((p) => p.money.entries)];
+  for (const e of entries) {
+    if (e.kind !== "spent") continue;
+    const cat = e.category ?? "uncategorized";
+    out[cat] = (out[cat] ?? 0) + e.cents;
+  }
+  return out;
+}
+
+/** Count of published projects by portfolio graduation tier. */
+export function tierCounts(projects: Project[]): Record<string, number> {
+  const out: Record<string, number> = { shipped: 0, signal: 0, traction: 0, contender: 0, breakout: 0 };
+  for (const p of projects) {
+    const t = p.data.tier ?? "shipped";
+    out[t] = (out[t] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** "012-bagel-vase/2026-12-13-fifth-sale" -> "2026-12-13-fifth-sale" */
-/** Days that share a `where`, newest first, once there are enough to compare: "Etsy" -> /through/etsy/ */
+/** Days that share a channel (`where` or `channels`), newest first, once there are enough to compare: "Etsy" -> /through/etsy/ */
 export const MIN_PLACE_DAYS = 3;
 export const placeSlug = (where: string) => where.toLowerCase().replace(/^the /, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const placePath = (where: string) => `/through/${placeSlug(where)}/`;
 export function places(projects: Project[]) {
   const by = new Map<string, { where: string; days: Project[] }>();
   for (const p of projects) {
-    if (!p.data.where) continue;
-    const key = placeSlug(p.data.where);
-    const place = by.get(key) ?? { where: p.data.where, days: [] };
-    place.days.push(p);
-    by.set(key, place);
+    for (const ch of allChannels(p)) {
+      const key = placeSlug(ch);
+      const place = by.get(key) ?? { where: ch, days: [] };
+      place.days.push(p);
+      by.set(key, place);
+    }
   }
   return [...by.values()].filter((x) => x.days.length >= MIN_PLACE_DAYS);
 }
@@ -186,15 +223,26 @@ export const bets = (p: Project) => {
 /** What people did with the product. The bets are shown on their own. */
 export const productCounts = (p: Project) => p.counts.filter((c) => !BET_LABELS.includes(c.label));
 
-/** Every place tried, however few times, for the results table. Days with no `where` are left out. Best after costs first. */
+/** Every place tried, however few times, for the results table. Days with no channel are left out. Best after costs first. */
 export function bySpot(projects: Project[]) {
-  const by = new Map<string, Project[]>();
-  for (const p of projects) if (p.data.where) by.set(placeSlug(p.data.where), [...(by.get(placeSlug(p.data.where)) ?? []), p]);
+  const by = new Map<string, { where: string; days: Project[] }>();
+  for (const p of projects) {
+    for (const ch of allChannels(p)) {
+      const key = placeSlug(ch);
+      const cur = by.get(key) ?? { where: ch, days: [] };
+      cur.days.push(p);
+      by.set(key, cur);
+    }
+  }
   return [...by.values()]
-    .map((days) => {
-      const where = days[0]!.data.where!;
-      return { where, label: where[0]!.toUpperCase() + where.slice(1), days, page: days.length >= MIN_PLACE_DAYS, paid: days.filter((p) => p.money.earned > 0).length, net: totals(days).net };
-    })
+    .map(({ where, days }) => ({
+      where,
+      label: where[0]!.toUpperCase() + where.slice(1),
+      days,
+      page: days.length >= MIN_PLACE_DAYS,
+      paid: days.filter((p) => p.money.earned > 0).length,
+      net: totals(days).net,
+    }))
     .sort((a, b) => b.net - a.net);
 }
 export const latestChange = (days: Project[]) => days.reduce((d, p) => (p.modifiedAt > d ? p.modifiedAt : d), new Date(0));

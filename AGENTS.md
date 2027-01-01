@@ -47,7 +47,7 @@ This repo is public: it holds the site and what readers see. Plans, drafts and n
 
 ## Page wording and extra fields
 
-Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. The headline is a question, the same one the video asks. **Read `writing.md` and `voice.md` in the private notes before writing a page, a title or a post.** Optional frontmatter fields: `where` (where buyers were meant to find it, in the same words each time; three days with the same one get a page at `/through/<where>/`), `video` (YouTube episode link or ID, rendered as a click-to-play facade) and `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built), and `aiGuess` (`{ by, chance, text, at }`: what one AI expected, asked before launch). `guess` can also carry `chance`, out of 100, that it earns anything in 30 days, so the guesses can be scored at the end.
+Before launch, say who might pay and for what. A free app funded by ads qualifies; say if the ads are only planned. Link to the repo only if that’s how someone actually uses the product. Write the prediction and its actual timestamp together. The headline is a question, the same one the video asks. **Read `writing.md` and `voice.md` in the private notes before writing a page, a title or a post.** Optional frontmatter fields: `where` (primary channel buyers find it; three days sharing a channel get `/through/<channel>/`), `channels` (up to 6 additional channels for multi-channel launches), `tier` (`shipped`, `signal`, `traction`, `contender`, `breakout`), `mrrCents` (monthly recurring revenue in cents), `preStagedDays` (transparent count of days pre-staged before launch), `video` (YouTube episode link or ID, rendered as a click-to-play facade), `pitchedBy` (`{ name, url? }`, crediting a reader whose idea you built), and `aiGuess` (`{ by, chance, text, at }`: what one AI expected, asked before launch). `guess` can also carry `chance`, out of 100, that it earns anything in 30 days, so the guesses can be scored at the end.
 
 Number the project by the day’s main start, not when it goes on sale. A running print or an app in review counts.
 `publishedAt` dates the write-up. Don’t backdate it or promise an exact time for the next one.
@@ -63,7 +63,7 @@ of as a loss. Add it, with the time, when you know; keep later news dated. A usa
 
 ## Record money
 
-    pnpm ledger 019-sticker-club spent 11.50 "Stamps and stickers"
+    pnpm ledger 019-sticker-club spent 11.50 "Stamps and stickers" --category inventory
     pnpm ledger 019-sticker-club earned 7 "Two tips" --source manual --ref day19-tips-01
 
 `--ref` is a stable, non-sensitive bookkeeping label; with it the command is safe to run twice. The source repo is public: don’t enter customer details or private payment references. `--at <ISO date>` records a past entry.
@@ -119,6 +119,8 @@ The site is written by one person, in the first person, plainly.
 | `pnpm readme` | Rewrites the list of days in `README.md`. `pnpm ship` runs it. |
 | `pnpm look <folder>` | Pictures of a draft day on a phone and a desktop, and its share image, in `shots/`. Runs every publishing check in a temporary copy. |
 | `pnpm due` | Lists the days whose day 7 or day 30 count is missing. |
+| `pnpm portfolio` | Venture studio exception brief: $30K pot remaining, spend by category, tiers, WIP lanes, ad circuit breakers, and overdue checks. |
+| `pnpm promote <staged-dir> ["Title"]` | Promotes a privately pre-staged business folder into the next numbered day with its historical ledger preserved. |
 | `pnpm indexnow` | Tells Bing and the other IndexNow search engines which pages changed. The deploy runs it. |
 
 ## Where things are

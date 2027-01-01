@@ -6,7 +6,7 @@
 //      and the pages still work with JavaScript off.
 // Screenshots of every page land in shots/ for a human or an agent to look at.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright-core";
@@ -147,14 +147,31 @@ function contentTests() {
     const sale = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
     const repeat = led("earned", "24", "One vase on Etsy", "--source", "etsy", "--ref", "order-77");
     const fee = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77");
-    const fee2 = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77-fee");
+    const fee2 = led("spent", "2.10", "Etsy fee", "--source", "etsy", "--ref", "order-77-fee", "--category", "fees");
     if (sale.code || repeat.code || count() !== n + 2) bad("ledger: the same entry twice is added once", sale.out + repeat.out);
     else ok("ledger: the same entry twice is added once");
-    const over = run("node", ["scripts/ledger.ts", "000-day-zero", "spent", "9", "The email tool, first month"], env);
+    const over = run("node", ["scripts/ledger.ts", "000-day-zero", "spent", "9", "The email tool, first month", "--category", "infra"], env);
     if (over.code) bad("ledger: running costs go in the day-zero folder", over.out);
     else ok("ledger: running costs go in the day-zero folder");
     if (fee.code === 0 || !/already used by a different entry/.test(fee.out) || fee2.code) bad("ledger: a fee under its sale's ref is refused, not dropped", fee.out + fee2.out);
     else ok("ledger: a fee under its sale's ref is refused, not dropped");
+    const badCat = led("spent", "5", "Bad cat", "--category", "bogus");
+    if (badCat.code === 0 || !/--category must be one of/.test(badCat.out)) bad("ledger: rejects unknown category", badCat.out);
+    else ok("ledger: rejects unknown category");
+
+    // Promote a privately pre-staged folder with historical ledger entries, then run portfolio brief.
+    const staged = join(root, "cli", "staged-widget");
+    mkdirSync(staged, { recursive: true });
+    const threeDaysAgo = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    writeFileSync(join(staged, "ledger.json"), JSON.stringify({ entries: [{ at: threeDaysAgo, kind: "spent", cents: 15000, note: "Test search ads", source: "google-ads", category: "ads" }] }));
+    const promoted = run("node", ["scripts/promote.ts", staged, "Staged Widget"], env);
+    const promotedMd = existsSync(join(dir, "014-staged-widget/index.md")) ? readFileSync(join(dir, "014-staged-widget/index.md"), "utf8") : "";
+    const promotedLedger = existsSync(join(dir, "014-staged-widget/ledger.json")) ? readFileSync(join(dir, "014-staged-widget/ledger.json"), "utf8") : "";
+    if (promoted.code || !/preStagedDays: 3/.test(promotedMd) || !/"category":\s*"ads"/.test(promotedLedger)) bad("promote: imports staged ledger and computes preStagedDays", promoted.out + promotedMd);
+    else ok("promote: imports staged ledger and computes preStagedDays");
+    const port = run("node", ["scripts/portfolio.ts"], env);
+    if (port.code || !/\$30K Pot remaining/.test(port.out) || !/WIP lanes:/.test(port.out)) bad("portfolio: prints pot, tiers and WIP lanes", port.out);
+    else ok("portfolio: prints pot, tiers and WIP lanes");
   }
   {
     // A dated outcome is news in its own right. Real entries can balance; an empty ledger cannot.

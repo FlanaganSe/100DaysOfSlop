@@ -14,6 +14,8 @@
     "preview": "wrangler dev --port 8787",
     "test": "node scripts/test.ts",
     "new": "node scripts/new-day.ts",
+    "promote": "node scripts/promote.ts",
+    "portfolio": "node scripts/portfolio.ts",
     "ledger": "node scripts/ledger.ts",
     "check:live": "node scripts/check-live.ts",
     "look": "node scripts/look.ts",

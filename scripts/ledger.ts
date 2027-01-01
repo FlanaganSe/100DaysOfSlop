@@ -1,11 +1,12 @@
 // Adds one money entry to a project's ledger.json. Use this instead of editing the JSON by hand.
-//   pnpm ledger <project-folder> <earned|spent> <dollars> "<note>" [--source ebay] [--ref ORDER-123] [--at 2026-12-18T15:00:00-06:00]
+//   pnpm ledger <project-folder> <earned|spent> <dollars> "<note>" [--source ebay] [--category ads] [--ref ORDER-123] [--at 2026-12-18T15:00:00-06:00]
 // With --ref the command is safe to repeat: an entry with the same ref is skipped, not added twice.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import { CONTENT_DIR, SITE } from "../src/lib/site.ts";
 
-type Entry = { at: string; kind: string; cents: number; note: string; source: string; ref?: string };
+const CATEGORIES = new Set(["ads", "inventory", "compute", "infra", "production", "fees", "refund", "other"]);
+type Entry = { at: string; kind: string; cents: number; note: string; source: string; category?: string; ref?: string };
 
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -17,6 +18,7 @@ const die = (msg: string): never => {
   process.exit(1);
 };
 const source = flag("source") ?? "manual";
+const category = flag("category");
 const ref = flag("ref");
 const at = flag("at") ?? new Date().toISOString();
 const [project, kind, dollars = "", note] = args;
@@ -29,6 +31,7 @@ if (kind !== "earned" && kind !== "spent") die(`kind must be earned or spent, go
 if (!/^\d+(\.\d{1,2})?$/.test(dollars)) die(`amount must look like 24 or 24.50, got "${dollars}"`);
 if (!note) die("a note is required");
 if (!/^[a-z0-9-]+$/.test(source)) die(`--source must be lowercase letters, digits or dashes, got "${source}"`);
+if (category && !CATEGORIES.has(category)) die(`--category must be one of ${[...CATEGORIES].join(", ")}, got "${category}"`);
 if (Number.isNaN(Date.parse(at))) die(`--at is not a date: "${at}"`);
 const cents = Math.round(Number(dollars) * 100);
 if (cents <= 0) die("amount must be more than zero");
@@ -45,7 +48,15 @@ if (same) {
   }
   die(`--ref ${ref} is already used by a different entry (${same.kind} $${(same.cents / 100).toFixed(2)}, "${same.note}"). Give this one its own ref, e.g. ${ref}-fee`);
 }
-ledger.entries.push({ at: new Date(at).toISOString(), kind: kind as string, cents, note: note as string, source, ...(ref ? { ref } : {}) });
+ledger.entries.push({
+  at: new Date(at).toISOString(),
+  kind: kind as string,
+  cents,
+  note: note as string,
+  source,
+  ...(category ? { category } : {}),
+  ...(ref ? { ref } : {}),
+});
 ledger.entries.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 writeFileSync(file, JSON.stringify(ledger, null, 2) + "\n");
-console.log(`ledger: ${project} ${kind} $${(cents / 100).toFixed(2)} (${note})`);
+console.log(`ledger: ${project} ${kind} $${(cents / 100).toFixed(2)}${category ? ` [${category}]` : ""} (${note})`);

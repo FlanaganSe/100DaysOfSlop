@@ -19,9 +19,17 @@ const projects = defineCollection({
       summary: z.string().min(50).max(170),
       // What kind of business: "3D printing", "eBay resale", "Browser extension".
       type: z.string().min(2).max(24),
-      // Where buyers were meant to find it: "Etsy", "cold calls", "the Chrome Web Store". Reuse the same words each time:
-      // three days with the same `where` get a page of their own at /through/<where>/.
+      // Primary channel where buyers find it: "Etsy", "Google Ads", "the Chrome Web Store". Reuse the same words each time:
+      // three days with the same channel get a page of their own at /through/<channel>/.
       where: z.string().min(2).max(24).optional(),
+      // Additional acquisition channels for multi-channel launches (e.g. ["Google Ads", "YouTube", "Newsletter"]).
+      channels: z.array(z.string().min(2).max(24)).max(6).optional(),
+      // Graduation tier beyond "$1": shipped -> signal -> traction -> contender ($500+/mo) -> breakout ($2k+/mo).
+      tier: z.enum(["shipped", "signal", "traction", "contender", "breakout"]).optional(),
+      // Optional recurring monthly revenue in whole US cents for subscription/recurring businesses.
+      mrrCents: z.number().int().nonnegative().optional(),
+      // Transparent disclosure when research, domain registration or physical inventory started before the launch day.
+      preStagedDays: z.number().int().positive().optional(),
       // Set by `pnpm ship` when the day goes live. A draft has none.
       publishedAt: z.coerce.date().optional(),
       status: z.enum(["running", "ended"]).default("running"),
@@ -67,6 +75,8 @@ const ledgers = defineCollection({
         note: z.string().min(3).max(60),
         // Where the number came from: "manual", "stripe", "ebay", "etsy".
         source: z.string().regex(/^[a-z0-9-]+$/).default("manual"),
+        // Optional spend/revenue bucket for capital-allocation tracking.
+        category: z.enum(["ads", "inventory", "compute", "infra", "production", "fees", "refund", "other"]).optional(),
         // Payment or order id. Must be unique within a project.
         ref: z.string().optional(),
       }),

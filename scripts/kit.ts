@@ -19,9 +19,10 @@ console.log(`Title for the page and the video
 ${title}
 
 Links
-${["youtube", "x", "threads", "reddit", "instagram", "tiktok", "linkedin", "pinterest", "newsletter"].map((s) => `${s.padEnd(11)} ${link(s)}`).join("\n")}
+${["youtube", "youtube-live", "shorts", "x", "threads", "reddit", "instagram", "tiktok", "linkedin", "newsletter", "paid-search", "paid-social", "sponsor"].map((s) => `${s.padEnd(13)} ${link(s)}`).join("\n")}
 
-Shorts can't carry a clickable link. Say the thing's name out loud and set the long video as the related video.
+Shorts can't carry a clickable link. Say the thing's name out loud and set the flagship episode as the related video.
+Make viewers the jury, not the pitch: never beg viewers to buy on camera; leave the product link quietly below.
 
 YouTube description
 ${day.field("summary") ?? "TODO"}

@@ -23,8 +23,13 @@ title: ${JSON.stringify(title)}
 headline: "TODO Will anyone buy [this]? A question, in searchable words"
 summary: "TODO one or two plain sentences on what it is and what happened, 50 to 170 characters."
 type: "TODO"
-# Where buyers will find it. Reuse the exact words from earlier days: Etsy, cold calls, the Chrome Web Store.
+# Where buyers will find it. Reuse the exact words from earlier days: Etsy, Google Ads, the Chrome Web Store.
 where: "TODO"
+# Optional additional channels for multi-channel launches, portfolio tier, MRR (cents), and pre-staged days:
+# channels: ["Google Ads", "YouTube"]
+# tier: shipped
+# mrrCents: 0
+# preStagedDays: 1
 # Uncomment these fields. Set url to a real product link, or null if there isn't one yet.
 # url: null
 # hours: 0
