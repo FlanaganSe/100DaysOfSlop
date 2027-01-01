@@ -1,0 +1,847 @@
+{
+ "counted": "2027-01-01",
+ "odds": [
+  {
+   "first": "1 point",
+   "n": 218,
+   "again": 17,
+   "usual": 9.9
+  },
+  {
+   "first": "2 points",
+   "n": 177,
+   "again": 20,
+   "usual": 10.6
+  },
+  {
+   "first": "3 or 4",
+   "n": 169,
+   "again": 22,
+   "usual": 11.1
+  },
+  {
+   "first": "5 to 9",
+   "n": 79,
+   "again": 15,
+   "usual": 11.5
+  },
+  {
+   "first": "10 to 49",
+   "n": 37,
+   "again": 18,
+   "usual": 13.2
+  }
+ ],
+ "pairs": [
+  {
+   "title": "Global sailing navigation simulator using real weather/ocean data",
+   "tries": [
+    {
+     "id": 23661326,
+     "at": 1593260226,
+     "points": 131
+    },
+    {
+     "id": 40023336,
+     "at": 1713018181,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "title": "Podcast API",
+   "tries": [
+    {
+     "id": 25139833,
+     "at": 1605721699,
+     "points": 223
+    },
+    {
+     "id": 41543747,
+     "at": 1726354777,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "title": "Hackerdaily – What if HN updates only once a day?",
+   "tries": [
+    {
+     "id": 25568565,
+     "at": 1609238374,
+     "points": 90
+    },
+    {
+     "id": 40914119,
+     "at": 1720517723,
+     "points": 3
+    }
+   ]
+  },
+  {
+   "title": "YouTube Musical Spectrum – visualizer for YouTube with musical notes",
+   "tries": [
+    {
+     "id": 28135562,
+     "at": 1628634700,
+     "points": 72
+    },
+    {
+     "id": 37966608,
+     "at": 1697894464,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Escape Team",
+   "tries": [
+    {
+     "id": 29154825,
+     "at": 1636408869,
+     "points": 89
+    },
+    {
+     "id": 40747048,
+     "at": 1718954692,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Record Your Accomplishments",
+   "tries": [
+    {
+     "id": 29930342,
+     "at": 1642131553,
+     "points": 72
+    },
+    {
+     "id": 49149901,
+     "at": 1785717498,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Datagridxl2.js – fast Excel-like data table library",
+   "tries": [
+    {
+     "id": 30919257,
+     "at": 1649168193,
+     "points": 301
+    },
+    {
+     "id": 37836646,
+     "at": 1696967645,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "title": "Name That Nation",
+   "tries": [
+    {
+     "id": 33164561,
+     "at": 1665502283,
+     "points": 2
+    },
+    {
+     "id": 39268439,
+     "at": 1707174257,
+     "points": 201
+    }
+   ]
+  },
+  {
+   "title": "Covert – Rewrite of HashiCorp Vault Using Rust, SQLite and Litestream",
+   "tries": [
+    {
+     "id": 35019760,
+     "at": 1677924928,
+     "points": 2
+    },
+    {
+     "id": 37090024,
+     "at": 1691768799,
+     "points": 54
+    }
+   ]
+  },
+  {
+   "title": "Playground for OpenAI Function Calling",
+   "tries": [
+    {
+     "id": 36484142,
+     "at": 1687805693,
+     "points": 5
+    },
+    {
+     "id": 36504393,
+     "at": 1687946348,
+     "points": 51
+    }
+   ]
+  },
+  {
+   "title": "Blogs.hn – Tiny Blog Directory",
+   "tries": [
+    {
+     "id": 36613727,
+     "at": 1688638516,
+     "points": 224
+    },
+    {
+     "id": 44110951,
+     "at": 1748382735,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "A better way to read blogs",
+   "tries": [
+    {
+     "id": 37403534,
+     "at": 1693998760,
+     "points": 103
+    },
+    {
+     "id": 38760600,
+     "at": 1703489808,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Every Breath You Take – Heart Rate Variability Training",
+   "tries": [
+    {
+     "id": 37533350,
+     "at": 1694857119,
+     "points": 3
+    },
+    {
+     "id": 37538028,
+     "at": 1694893695,
+     "points": 348
+    }
+   ]
+  },
+  {
+   "title": "SQL Polyglot",
+   "tries": [
+    {
+     "id": 38652969,
+     "at": 1702638302,
+     "points": 1
+    },
+    {
+     "id": 38663717,
+     "at": 1702729298,
+     "points": 53
+    }
+   ]
+  },
+  {
+   "title": "I wished for a site with a growing list of math problems, I built it",
+   "tries": [
+    {
+     "id": 39105572,
+     "at": 1706027433,
+     "points": 5
+    },
+    {
+     "id": 39113879,
+     "at": 1706073169,
+     "points": 384
+    }
+   ]
+  },
+  {
+   "title": "SlideCross – a combination of a crossword and Rubik's Cube",
+   "tries": [
+    {
+     "id": 39112197,
+     "at": 1706057513,
+     "points": 3
+    },
+    {
+     "id": 39386572,
+     "at": 1708022472,
+     "points": 58
+    }
+   ]
+  },
+  {
+   "title": "An SQS Alternative on Postgres",
+   "tries": [
+    {
+     "id": 39483423,
+     "at": 1708708787,
+     "points": 2
+    },
+    {
+     "id": 40307454,
+     "at": 1715257313,
+     "points": 241
+    }
+   ]
+  },
+  {
+   "title": "My AI writing assistant for Chinese",
+   "tries": [
+    {
+     "id": 39597943,
+     "at": 1709598445,
+     "points": 2
+    },
+    {
+     "id": 39647164,
+     "at": 1709936110,
+     "points": 74
+    }
+   ]
+  },
+  {
+   "title": "Parallel Arabic – Arabic reading and writing practice",
+   "tries": [
+    {
+     "id": 39895115,
+     "at": 1711985038,
+     "points": 98
+    },
+    {
+     "id": 44646724,
+     "at": 1753191406,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Bonk, a command-line tool for X11 window management",
+   "tries": [
+    {
+     "id": 39900099,
+     "at": 1712010185,
+     "points": 4
+    },
+    {
+     "id": 39962756,
+     "at": 1712515183,
+     "points": 72
+    }
+   ]
+  },
+  {
+   "title": "Term-Lisp – A Lisp, based on pattern matching and term rewriting",
+   "tries": [
+    {
+     "id": 39903824,
+     "at": 1712050247,
+     "points": 4
+    },
+    {
+     "id": 42063210,
+     "at": 1730904811,
+     "points": 83
+    }
+   ]
+  },
+  {
+   "title": "I accidentally crated a infinite level for a wolf 3D clone",
+   "tries": [
+    {
+     "id": 40652993,
+     "at": 1718149671,
+     "points": 1
+    },
+    {
+     "id": 40950712,
+     "at": 1720830471,
+     "points": 66
+    }
+   ]
+  },
+  {
+   "title": "A football/soccer pass visualizer made with Three.js",
+   "tries": [
+    {
+     "id": 41088120,
+     "at": 1722101896,
+     "points": 5
+    },
+    {
+     "id": 41095839,
+     "at": 1722199517,
+     "points": 182
+    }
+   ]
+  },
+  {
+   "title": "I made an open-source personal dashboard builder",
+   "tries": [
+    {
+     "id": 41159081,
+     "at": 1722845467,
+     "points": 3
+    },
+    {
+     "id": 41265007,
+     "at": 1723803735,
+     "points": 68
+    }
+   ]
+  },
+  {
+   "title": "HypergraphZ – A Hypergraph Implementation in Zig",
+   "tries": [
+    {
+     "id": 41488738,
+     "at": 1725890949,
+     "points": 65
+    },
+    {
+     "id": 41497634,
+     "at": 1725948475,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Gametje – A casual online gaming platform",
+   "tries": [
+    {
+     "id": 41519878,
+     "at": 1726142962,
+     "points": 5
+    },
+    {
+     "id": 45887709,
+     "at": 1762871791,
+     "points": 112
+    }
+   ]
+  },
+  {
+   "title": "I made a site to quick identify any plant and learn how to care for it",
+   "tries": [
+    {
+     "id": 41884004,
+     "at": 1729289918,
+     "points": 3
+    },
+    {
+     "id": 41890762,
+     "at": 1729371635,
+     "points": 110
+    }
+   ]
+  },
+  {
+   "title": "Handwritten Christmas Card for Hacker News",
+   "tries": [
+    {
+     "id": 42509410,
+     "at": 1735142726,
+     "points": 3
+    },
+    {
+     "id": 42529771,
+     "at": 1735378585,
+     "points": 66
+    }
+   ]
+  },
+  {
+   "title": "Libredesk – Open-source customer support desk. Single binary app",
+   "tries": [
+    {
+     "id": 43158166,
+     "at": 1740395127,
+     "points": 376
+    },
+    {
+     "id": 43165357,
+     "at": 1740433831,
+     "points": 3
+    }
+   ]
+  },
+  {
+   "title": "Shelgon: A Framework for Building Interactive REPL Shells in Rust",
+   "tries": [
+    {
+     "id": 43284227,
+     "at": 1741289532,
+     "points": 130
+    },
+    {
+     "id": 50408717,
+     "at": 1794091211,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "title": "My high school team’s space probe",
+   "tries": [
+    {
+     "id": 43360544,
+     "at": 1741939983,
+     "points": 1
+    },
+    {
+     "id": 43377690,
+     "at": 1742114889,
+     "points": 157
+    }
+   ]
+  },
+  {
+   "title": "Git Game Show – Multiplayer Game in Your Repo",
+   "tries": [
+    {
+     "id": 43622551,
+     "at": 1744124332,
+     "points": 1
+    },
+    {
+     "id": 43638361,
+     "at": 1744235076,
+     "points": 51
+    }
+   ]
+  },
+  {
+   "title": "Journelly for iOS: like tweeting but for your eyes only (in plain text)",
+   "tries": [
+    {
+     "id": 43858534,
+     "at": 1746111556,
+     "points": 2
+    },
+    {
+     "id": 43886023,
+     "at": 1746356710,
+     "points": 81
+    }
+   ]
+  },
+  {
+   "title": "HNRelevant – Add a \"related\" section to Hacker News",
+   "tries": [
+    {
+     "id": 44052669,
+     "at": 1747842024,
+     "points": 3
+    },
+    {
+     "id": 44078024,
+     "at": 1748048828,
+     "points": 122
+    }
+   ]
+  },
+  {
+   "title": "Lazy Tetris",
+   "tries": [
+    {
+     "id": 44103839,
+     "at": 1748318287,
+     "points": 438
+    },
+    {
+     "id": 44488584,
+     "at": 1751882520,
+     "points": 2
+    }
+   ]
+  },
+  {
+   "title": "Fontofweb – Discover Fonts Used on a Website or Websites Using Font(s)",
+   "tries": [
+    {
+     "id": 44138595,
+     "at": 1748628162,
+     "points": 1
+    },
+    {
+     "id": 44144451,
+     "at": 1748701258,
+     "points": 70
+    }
+   ]
+  },
+  {
+   "title": "Ephe – A minimalist open-source Markdown paper for today",
+   "tries": [
+    {
+     "id": 44149385,
+     "at": 1748765514,
+     "points": 3
+    },
+    {
+     "id": 44175557,
+     "at": 1748990493,
+     "points": 143
+    }
+   ]
+  },
+  {
+   "title": "The missing link of a bookstore's tech stack",
+   "tries": [
+    {
+     "id": 44628109,
+     "at": 1753037347,
+     "points": 3
+    },
+    {
+     "id": 44660736,
+     "at": 1753286670,
+     "points": 95
+    }
+   ]
+  },
+  {
+   "title": "Fallinorg - Offline Mac app that organizes files by meaning",
+   "tries": [
+    {
+     "id": 44901205,
+     "at": 1755183619,
+     "points": 4
+    },
+    {
+     "id": 44932375,
+     "at": 1755445204,
+     "points": 88
+    }
+   ]
+  },
+  {
+   "title": "FilterQL – A tiny query language for filtering structured data",
+   "tries": [
+    {
+     "id": 44901514,
+     "at": 1755185039,
+     "points": 1
+    },
+    {
+     "id": 45006686,
+     "at": 1756061701,
+     "points": 77
+    }
+   ]
+  },
+  {
+   "title": "Cadence – A guitar theory app",
+   "tries": [
+    {
+     "id": 45312030,
+     "at": 1758363756,
+     "points": 2
+    },
+    {
+     "id": 45566730,
+     "at": 1760350709,
+     "points": 195
+    }
+   ]
+  },
+  {
+   "title": "Pyversity – Fast Result Diversification for Retrieval and RAG",
+   "tries": [
+    {
+     "id": 45558664,
+     "at": 1760281088,
+     "points": 4
+    },
+    {
+     "id": 45634310,
+     "at": 1760883372,
+     "points": 86
+    }
+   ]
+  },
+  {
+   "title": "Hephaestus – Autonomous Multi-Agent Orchestration Framework",
+   "tries": [
+    {
+     "id": 45789445,
+     "at": 1762081616,
+     "points": 1
+    },
+    {
+     "id": 45796897,
+     "at": 1762157674,
+     "points": 81
+    }
+   ]
+  },
+  {
+   "title": "Nogic – VS Code extension that visualizes your codebase as a graph",
+   "tries": [
+    {
+     "id": 46195601,
+     "at": 1765217321,
+     "points": 2
+    },
+    {
+     "id": 46605675,
+     "at": 1768329808,
+     "points": 135
+    }
+   ]
+  },
+  {
+   "title": "Reversing YouTube’s “Most Replayed” Graph",
+   "tries": [
+    {
+     "id": 46590277,
+     "at": 1768233855,
+     "points": 2
+    },
+    {
+     "id": 46642173,
+     "at": 1768529171,
+     "points": 87
+    }
+   ]
+  },
+  {
+   "title": "Differentiable Quantum Chemistry",
+   "tries": [
+    {
+     "id": 46618839,
+     "at": 1768410943,
+     "points": 2
+    },
+    {
+     "id": 46660016,
+     "at": 1768671366,
+     "points": 52
+    }
+   ]
+  },
+  {
+   "title": "Figma-use – CLI to control Figma for AI agents",
+   "tries": [
+    {
+     "id": 46658962,
+     "at": 1768665042,
+     "points": 1
+    },
+    {
+     "id": 46665169,
+     "at": 1768715748,
+     "points": 115
+    }
+   ]
+  },
+  {
+   "title": "Distr 2.0 – A year of learning how to ship to customer environments",
+   "tries": [
+    {
+     "id": 46887466,
+     "at": 1770220906,
+     "points": 4
+    },
+    {
+     "id": 46958742,
+     "at": 1770725963,
+     "points": 101
+    }
+   ]
+  },
+  {
+   "title": "A real-time strategy game that AI agents can play",
+   "tries": [
+    {
+     "id": 47061773,
+     "at": 1771427324,
+     "points": 4
+    },
+    {
+     "id": 47149586,
+     "at": 1772013765,
+     "points": 220
+    }
+   ]
+  },
+  {
+   "title": "Opening lines of famous literary works",
+   "tries": [
+    {
+     "id": 47692231,
+     "at": 1775664814,
+     "points": 3
+    },
+    {
+     "id": 48908271,
+     "at": 1784042689,
+     "points": 183
+    }
+   ]
+  },
+  {
+   "title": "Git for AI Agents",
+   "tries": [
+    {
+     "id": 48049431,
+     "at": 1778161745,
+     "points": 5
+    },
+    {
+     "id": 48063548,
+     "at": 1778249736,
+     "points": 129
+    }
+   ]
+  },
+  {
+   "title": "Restoredrill – proves your Postgres backups restore",
+   "tries": [
+    {
+     "id": 49230215,
+     "at": 1786272311,
+     "points": 2
+    },
+    {
+     "id": 49465291,
+     "at": 1787840183,
+     "points": 50
+    }
+   ]
+  },
+  {
+   "title": "Let your AI agents paint big arrows, boxes and text on your screen",
+   "tries": [
+    {
+     "id": 50004580,
+     "at": 1791459234,
+     "points": 1
+    },
+    {
+     "id": 50018817,
+     "at": 1791543828,
+     "points": 421
+    }
+   ]
+  },
+  {
+   "title": "Nixorium – NixOS fleet management, in daily use in my school's labs",
+   "tries": [
+    {
+     "id": 50441423,
+     "at": 1794323168,
+     "points": 2
+    },
+    {
+     "id": 50746009,
+     "at": 1796307312,
+     "points": 154
+    }
+   ]
+  }
+ ]
+}

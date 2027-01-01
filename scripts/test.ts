@@ -417,7 +417,7 @@ async function browserTests() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const [state, env, paths] of [
-      ["real", {}, ["/", "/about/", "/pitch/", "/solo-businesses/", "/nope/"]],
+      ["real", {}, ["/", "/about/", "/pitch/", "/solo-businesses/", "/second-try/", "/nope/"]],
       ["day-one", { CONTENT_DIR: dayOne(), ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/001-menu-fix/"]],
       ["sample", { CONTENT_DIR: `./${FIXTURES}`, ALLOW_SAMPLE: "1" }, ["/", "/projects/", "/projects/012-invoice-nag/", "/projects/011-bagel-vase/", "/projects/010-portwho/", "/projects/009-yard-sale-map/", "/projects/008-tape-deck/", "/projects/012-invoice-nag/2026-12-13-follow-up/", "/updates/", "/about/", "/pitch/"]],
     ] as const) {

@@ -15,6 +15,7 @@ export async function GET({ site }: APIContext) {
     url("/about/", overhead.asOf),
     url("/pitch/"),
     url("/solo-businesses/"),
+    url("/second-try/"),
     ...projects.map((p) => url(path(p), p.modifiedAt)),
     ...places(projects).map((x) => url(placePath(x.where), latestChange(x.days))),
     ...(allNews.length ? [url("/updates/", allNews.reduce((d, n) => (n.u.data.at > d ? n.u.data.at : d), new Date(0)))] : []),

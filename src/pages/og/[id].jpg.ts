@@ -30,6 +30,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       },
     },
     { params: { id: "about" }, props: { pageCard: ["About & rules", "100 projects, 100 days.", "Every receipt stays up.", `${SITE.author} · ${SITE.location}`] } },
+    { params: { id: "second-try" }, props: { pageCard: ["Same launch, posted twice", "Which try", "took off?", "100daysofslop.com/second-try"] } },
     { params: { id: "solo-businesses" }, props: { pageCard: ["Which takes in more?", "Vending machines", "or laundromats?", "100daysofslop.com/solo-businesses"] } },
     { params: { id: "pitch" }, props: { pageCard: ["I need 100 of these", "Pitch me a", "business.", "100daysofslop.com/pitch"] } },
     ...projects.map((p) => ({ params: { id: p.id }, props: { p } })),

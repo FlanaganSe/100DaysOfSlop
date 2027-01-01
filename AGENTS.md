@@ -86,6 +86,7 @@ Record the new total each time you look; never edit an old reading.
 - `/pitch/` invites readers to pitch future days via Reddit, X, or email.
 - `/data.json`, `/llms.txt`, and `/projects/<folder>.md` expose machine-readable data and Markdown twins for scripts and coding agents (all carry `X-Robots-Tag: noindex`). Bookkeeping refs are left out. `daysStarted` counts published project write-ups; `daysShipped` is the legacy name for that same count. `updatedAt` is the latest recorded activity, or null if there is none.
 - `/solo-businesses/` is a guessing game and table of what US businesses with no employees take in. New Census data comes out each year: rebuild `src/data/solo-businesses.json` with `scripts/solo-businesses.ts`.
+- `/second-try/` is a game and table of launches posted twice to Hacker News. Counted once; it needs no updating.
 - `/updates/` lists every update, newest first.
 - The feed carries the newest 30 items in full; it is what the email service sends.
 
